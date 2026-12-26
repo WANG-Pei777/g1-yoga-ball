@@ -1,0 +1,9 @@
+.venv*/
+__pycache__/
+*.pyc
+logs/
+jobs/*.out
+jobs/*.err
+wandb/
+.pytest_cache/
+.DS_Store
