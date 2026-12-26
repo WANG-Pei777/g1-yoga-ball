@@ -18,7 +18,8 @@ shift 2
 echo "node $(hostname), job ${SLURM_JOB_ID}, start $(date), policy ${POLICY}"
 cd "${SLURM_SUBMIT_DIR}" || exit 1
 source scripts/env.sh
-[ -f assets/scene_train/scene.xml ] || uv run python scripts/export_scene.py || exit 1
+uv run python scripts/export_scene.py || exit 1
+bash scripts/fetch_menagerie.sh || exit 1
 uv run python -m sim2sim.evaluate --policy "${POLICY}" --out "results/${TAG}.json" \
   --workers "${SLURM_CPUS_PER_TASK}" "$@" || exit 1
 uv run python -m sim2sim.record --policy "${POLICY}" --out "media/${TAG}_uncut.mp4" \

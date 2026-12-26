@@ -1,7 +1,7 @@
 import mujoco
 import pytest
 
-from g1_yoga_ball.ball import BALL_MASS, BALL_RADIUS, get_ball_spec, thin_shell_inertia
+from sim2sim.ball import BALL_MASS, BALL_RADIUS, get_ball_spec, thin_shell_inertia
 
 
 def test_ball_is_a_hollow_sphere_with_rolling_friction():

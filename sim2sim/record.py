@@ -21,7 +21,11 @@ from sim2sim.scene import load_scene
 FPS = 30
 WIDTH, HEIGHT = 1280, 720
 PUSH_DURATION = 0.2  # [s]
-ARROW_LENGTH_PER_NEWTON = 0.004  # [m/N]
+ARROW_LENGTH_PER_NEWTON = 0.006  # [m/N]
+ARROW_WIDTH = 0.05
+CAPTION_TOP = 14
+CAPTION_LINE_HEIGHT = 34
+PUSH_TEXT_RGB = (255, 120, 90)
 ARROW_RGBA = np.array([1.0, 0.2, 0.1, 1.0], dtype=np.float32)
 CAMERA_DISTANCE = 4.2
 CAMERA_ELEVATION = -12.0
@@ -51,16 +55,19 @@ def _add_arrow(scene: mujoco.MjvScene, origin: np.ndarray, force: np.ndarray) ->
   )
   tip = origin
   tail = origin - force * ARROW_LENGTH_PER_NEWTON
-  mujoco.mjv_connector(geom, mujoco.mjtGeom.mjGEOM_ARROW, 0.03, tail, tip)
+  mujoco.mjv_connector(geom, mujoco.mjtGeom.mjGEOM_ARROW, ARROW_WIDTH, tail, tip)
   scene.ngeom += 1
 
 
 def _caption(frame: np.ndarray, lines: list[str], font: ImageFont.ImageFont) -> np.ndarray:
-  image = Image.fromarray(frame)
-  draw = ImageDraw.Draw(image)
+  image = Image.fromarray(frame).convert("RGBA")
+  banner = Image.new("RGBA", image.size, (0, 0, 0, 0))
+  draw = ImageDraw.Draw(banner)
+  draw.rectangle((0, 0, image.width, CAPTION_TOP + CAPTION_LINE_HEIGHT * len(lines) + 8), fill=(0, 0, 0, 140))
   for i, line in enumerate(lines):
-    draw.text((24, 20 + 34 * i), line, fill=(255, 255, 255), font=font, stroke_width=2, stroke_fill=(0, 0, 0))
-  return np.asarray(image)
+    color = PUSH_TEXT_RGB if line.startswith("PUSH") else (255, 255, 255)
+    draw.text((24, CAPTION_TOP + CAPTION_LINE_HEIGHT * i), line, fill=color, font=font)
+  return np.asarray(Image.alpha_composite(image, banner).convert("RGB"))
 
 
 def _load_font() -> ImageFont.ImageFont:

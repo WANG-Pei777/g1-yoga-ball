@@ -68,17 +68,24 @@ def _push_episode(seed: int, force: float) -> EpisodeConfig:
   return EpisodeConfig(duration=PUSH_EPISODE_DURATION, seed=seed, pushes=(push,))
 
 
-def build_jobs(num_stand: int, num_robust: int, num_push: int, num_walk: int) -> list[Job]:
+def build_jobs(
+  num_stand: int, num_robust: int, num_push: int, num_walk: int, num_diag: int
+) -> list[Job]:
   jobs: list[Job] = []
   for cond in (conditions.MATCHED, conditions.NOMINAL):
     jobs += [
       Job("stand", cond.name, cond, EpisodeConfig(duration=STAND_DURATION, seed=s))
       for s in range(num_stand)
     ]
-  for cond in conditions.ROBUSTNESS:
+  for cond in (*conditions.ROBUSTNESS, conditions.MENAGERIE):
     jobs += [
       Job("robustness", cond.name, cond, EpisodeConfig(duration=STAND_DURATION, seed=s))
       for s in range(num_robust)
+    ]
+  for cond in conditions.DIAGNOSTICS:
+    jobs += [
+      Job("diagnostic", cond.name, cond, EpisodeConfig(duration=STAND_DURATION, seed=s))
+      for s in range(num_diag)
     ]
   for force in PUSH_FORCES:
     jobs += [
@@ -126,10 +133,11 @@ def main() -> None:
   parser.add_argument("--num-robust", type=int, default=100)
   parser.add_argument("--num-push", type=int, default=100)
   parser.add_argument("--num-walk", type=int, default=0)
+  parser.add_argument("--num-diag", type=int, default=50)
   parser.add_argument("--workers", type=int, default=mp.cpu_count())
   args = parser.parse_args()
 
-  jobs = build_jobs(args.num_stand, args.num_robust, args.num_push, args.num_walk)
+  jobs = build_jobs(args.num_stand, args.num_robust, args.num_push, args.num_walk, args.num_diag)
   policy_path = str(args.policy.resolve())
   _policy(policy_path)  # Fail fast on a bad file before forking workers.
   with mp.get_context("spawn").Pool(args.workers) as pool:

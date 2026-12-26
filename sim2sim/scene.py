@@ -1,13 +1,20 @@
 """Loads the MuJoCo model for validation and applies per-condition physics settings."""
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 import mujoco
 import numpy as np
 
+from sim2sim.feet import CAPSULE_GEOM_REGEX, CORNER_GEOM_REGEX, FOOT_CONTACT_MODELS, INACTIVE_LIFT
+from sim2sim.ball import BALL_GEOM_NAME, BALL_MATERIAL_NAME, BALL_RADIUS, add_ball, add_ball_material
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TRAIN_SCENE_XML = REPO_ROOT / "assets" / "scene_train" / "scene.xml"
+MENAGERIE_G1_XML = REPO_ROOT / "third_party" / "mujoco_menagerie" / "unitree_g1" / "g1.xml"
+ROBOT_MODELS = ("train", "menagerie")
+GYRO_SENSOR_NAMES = ("imu_ang_vel", "imu-pelvis-angular-velocity")
 
 GRAVITY_DIRECTION = np.array([0.0, 0.0, -1.0])
 FOOT_GEOM_KEYWORD = "_foot"
@@ -18,6 +25,11 @@ class PhysicsCondition:
   """Physics settings of one validation condition. ``None`` keeps the model's value."""
 
   name: str = "nominal"
+  # "train": the MJCF exported from training. "menagerie": the independently
+  # authored G1 model from google-deepmind/mujoco_menagerie.
+  robot_model: str = "train"
+  # Which of the two foot contact models to use on the "train" model (sim2sim/feet.py).
+  foot_contact: str = "capsules"
   timestep: float = 0.002
   control_dt: float = 0.02
   explicit_pd: bool = True
@@ -34,6 +46,10 @@ class PhysicsCondition:
   obs_noise_scale: float = 0.0
   kp_scale: float = 1.0
   kd_scale: float = 1.0
+  # Diagnostics: override joint-level parameters on the robot's actuated joints.
+  joint_frictionloss: float | None = None  # [N·m] dry friction in every joint.
+  joint_armature: float | None = None  # [kg·m²] same rotor inertia on every joint.
+  use_training_armature: bool = False  # Copy per-joint rotor inertia from the training model.
 
   @property
   def decimation(self) -> int:
@@ -68,6 +84,57 @@ def _find(model: mujoco.MjModel, obj_type: mujoco.mjtObj, name: str) -> int:
   raise KeyError(f"{obj_type.name} '{name}' not found in model")
 
 
+def _find_first(model: mujoco.MjModel, obj_type: mujoco.mjtObj, names: tuple[str, ...]) -> int:
+  for name in names:
+    try:
+      return _find(model, obj_type, name)
+    except KeyError:
+      continue
+  raise KeyError(f"None of {names} found in model")
+
+
+def build_menagerie_model(g1_xml: Path = MENAGERIE_G1_XML) -> mujoco.MjModel:
+  """Menagerie G1 + floor + ball, assembled here rather than exported from training."""
+  if not g1_xml.exists():
+    raise FileNotFoundError(f"{g1_xml} not found. Run scripts/fetch_menagerie.sh first.")
+  spec = mujoco.MjSpec.from_file(str(g1_xml))
+  spec.add_texture(
+    name="floor_texture",
+    type=mujoco.mjtTexture.mjTEXTURE_2D,
+    builtin=mujoco.mjtBuiltin.mjBUILTIN_CHECKER,
+    rgb1=(0.25, 0.35, 0.30),
+    rgb2=(0.32, 0.44, 0.38),
+    width=300,
+    height=300,
+  )
+  floor_material = spec.add_material(name="floor_material", texrepeat=(5, 5), texuniform=True)
+  floor_material.textures[mujoco.mjtTextureRole.mjTEXROLE_RGB] = "floor_texture"
+  spec.worldbody.add_geom(
+    name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=(0.0, 0.0, 0.05), material="floor_material"
+  )
+  spec.worldbody.add_light(
+    type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL, dir=(0.3, 0.2, -1.0), diffuse=(0.8, 0.8, 0.8)
+  )
+  add_ball_material(spec)
+  add_ball(spec.worldbody, pos=(0.0, 0.0, BALL_RADIUS), material=BALL_MATERIAL_NAME)
+  return _compile_with_sky(spec)
+
+
+def _compile_with_sky(spec: mujoco.MjSpec) -> mujoco.MjModel:
+  """Add a gradient sky (cosmetic only) and compile."""
+  spec.add_texture(
+    name="sky",
+    type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
+    builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
+    rgb1=(0.55, 0.70, 0.88),
+    rgb2=(0.93, 0.95, 0.98),
+    width=256,
+    height=256 * 6,
+  )
+  spec.visual.headlight.ambient = (0.35, 0.35, 0.35)
+  return spec.compile()
+
+
 def resolve_handles(model: mujoco.MjModel, joint_names: tuple[str, ...]) -> SceneHandles:
   joint_ids = [_find(model, mujoco.mjtObj.mjOBJ_JOINT, n) for n in joint_names]
   actuator_of_joint = {int(model.actuator_trnid[a, 0]): a for a in range(model.nu)}
@@ -76,8 +143,8 @@ def resolve_handles(model: mujoco.MjModel, joint_names: tuple[str, ...]) -> Scen
     raise KeyError(f"Joints without an actuator: {missing}")
 
   pelvis = _find(model, mujoco.mjtObj.mjOBJ_BODY, "pelvis")
-  gyro = _find(model, mujoco.mjtObj.mjOBJ_SENSOR, "imu_ang_vel")
-  ball_geom = _find(model, mujoco.mjtObj.mjOBJ_GEOM, "ball_geom")
+  gyro = _find_first(model, mujoco.mjtObj.mjOBJ_SENSOR, GYRO_SENSOR_NAMES)
+  ball_geom = _find(model, mujoco.mjtObj.mjOBJ_GEOM, BALL_GEOM_NAME)
   robot_bodies = [b for b in range(model.nbody) if model.body_rootid[b] == model.body_rootid[pelvis]]
   return SceneHandles(
     joint_qpos_adr=model.jnt_qposadr[joint_ids].copy(),
@@ -93,7 +160,31 @@ def resolve_handles(model: mujoco.MjModel, joint_names: tuple[str, ...]) -> Scen
   )
 
 
-def _apply_condition(model: mujoco.MjModel, handles: SceneHandles, cond: PhysicsCondition) -> None:
+def _select_foot_contact(model: mujoco.MjModel, foot_contact: str) -> None:
+  """Lift the unused foot geoms out of reach, exactly as training does."""
+  if foot_contact not in FOOT_CONTACT_MODELS:
+    raise ValueError(f"foot_contact must be one of {FOOT_CONTACT_MODELS}, got '{foot_contact}'")
+  inactive = CORNER_GEOM_REGEX if foot_contact == "capsules" else CAPSULE_GEOM_REGEX
+  pattern = re.compile(inactive)
+  lifted = 0
+  for geom_id in range(model.ngeom):
+    name = (mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, geom_id) or "").split("/")[-1]
+    if pattern.match(name):
+      model.geom_pos[geom_id, 2] += INACTIVE_LIFT
+      lifted += 1
+  if lifted == 0:
+    raise KeyError(f"No foot geoms match '{inactive}': re-export the scene (scripts/export_scene.py)")
+
+
+def _training_armature(joint_names: tuple[str, ...]) -> np.ndarray:
+  reference = mujoco.MjModel.from_xml_path(str(TRAIN_SCENE_XML))
+  joint_ids = [_find(reference, mujoco.mjtObj.mjOBJ_JOINT, n) for n in joint_names]
+  return reference.dof_armature[reference.jnt_dofadr[joint_ids]].copy()
+
+
+def _apply_condition(
+  model: mujoco.MjModel, handles: SceneHandles, cond: PhysicsCondition, joint_names: tuple[str, ...]
+) -> None:
   model.opt.timestep = cond.timestep
   # The exported MJCF carries no <option> block, so solver settings must be set here.
   model.opt.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST
@@ -111,8 +202,19 @@ def _apply_condition(model: mujoco.MjModel, handles: SceneHandles, cond: Physics
   if cond.foot_friction is not None:
     for geom_id in range(model.ngeom):
       name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, geom_id) or ""
-      if FOOT_GEOM_KEYWORD in name and name.endswith("_collision"):
+      if FOOT_GEOM_KEYWORD in name and (name.endswith("_collision") or "_corner" in name):
         model.geom_friction[geom_id, 0] = cond.foot_friction
+
+  if cond.robot_model == "train":
+    _select_foot_contact(model, cond.foot_contact)
+
+  dofs = handles.joint_dof_adr
+  if cond.joint_frictionloss is not None:
+    model.dof_frictionloss[dofs] = cond.joint_frictionloss
+  if cond.joint_armature is not None:
+    model.dof_armature[dofs] = cond.joint_armature
+  if cond.use_training_armature:
+    model.dof_armature[dofs] = _training_armature(joint_names)
 
   if cond.explicit_pd:
     # Turn the built-in position servos into plain torque motors; the PD law
@@ -127,9 +229,14 @@ def _apply_condition(model: mujoco.MjModel, handles: SceneHandles, cond: Physics
 def load_scene(
   joint_names: tuple[str, ...], cond: PhysicsCondition, xml_path: Path = TRAIN_SCENE_XML
 ) -> tuple[mujoco.MjModel, SceneHandles]:
-  if not xml_path.exists():
+  if cond.robot_model not in ROBOT_MODELS:
+    raise ValueError(f"robot_model must be one of {ROBOT_MODELS}, got '{cond.robot_model}'")
+  if cond.robot_model == "menagerie":
+    model = build_menagerie_model()
+  elif xml_path.exists():
+    model = _compile_with_sky(mujoco.MjSpec.from_file(str(xml_path)))
+  else:
     raise FileNotFoundError(f"Scene file not found: {xml_path}")
-  model = mujoco.MjModel.from_xml_path(str(xml_path))
   handles = resolve_handles(model, joint_names)
-  _apply_condition(model, handles, cond)
+  _apply_condition(model, handles, cond, joint_names)
   return model, handles

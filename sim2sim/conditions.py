@@ -17,6 +17,7 @@ MATCHED = PhysicsCondition(
 NOMINAL = PhysicsCondition(name="nominal")
 
 ROBUSTNESS: tuple[PhysicsCondition, ...] = (
+  PhysicsCondition(name="corner_feet", foot_contact="corners"),
   PhysicsCondition(name="elliptic_cone", elliptic_cone=True),
   PhysicsCondition(name="action_delay_10ms", action_delay_s=0.010),
   PhysicsCondition(name="action_delay_20ms", action_delay_s=0.020),
@@ -38,4 +39,24 @@ ROBUSTNESS: tuple[PhysicsCondition, ...] = (
   ),
 )
 
-ALL = {c.name: c for c in (MATCHED, NOMINAL, *ROBUSTNESS)}
+# A second, independently authored description of the same robot: different foot
+# contact geometry (4 corner points instead of 7 capsules), different joint
+# armature and 0.3 N·m joint friction that the policy never saw in training.
+MENAGERIE = PhysicsCondition(name="menagerie_model", robot_model="menagerie")
+
+# Diagnostics: apply Menagerie's differences one at a time to find which one matters.
+DIAGNOSTICS: tuple[PhysicsCondition, ...] = (
+  PhysicsCondition(name="train_model+joint_friction_0.3", joint_frictionloss=0.3),
+  PhysicsCondition(name="train_model+joint_friction_0.1", joint_frictionloss=0.1),
+  PhysicsCondition(name="train_model+uniform_armature_0.01", joint_armature=0.01),
+  PhysicsCondition(name="menagerie-joint_friction", robot_model="menagerie", joint_frictionloss=0.0),
+  PhysicsCondition(name="menagerie+training_armature", robot_model="menagerie", use_training_armature=True),
+  PhysicsCondition(
+    name="menagerie_feet_only",
+    robot_model="menagerie",
+    joint_frictionloss=0.0,
+    use_training_armature=True,
+  ),
+)
+
+ALL = {c.name: c for c in (MATCHED, NOMINAL, *ROBUSTNESS, MENAGERIE, *DIAGNOSTICS)}

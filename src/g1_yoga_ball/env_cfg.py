@@ -11,7 +11,10 @@ Built on top of mjlab's flat-ground G1 velocity task. What this file changes:
 """
 
 import math
+from dataclasses import replace
 
+import mujoco
+from mjlab.asset_zoo.robots.unitree_g1 import g1_constants
 from mjlab.entity import EntityCfg
 from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.envs.mdp import dr
@@ -26,7 +29,14 @@ from mjlab.tasks.velocity.config.g1.env_cfgs import unitree_g1_flat_env_cfg
 from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
 
 from g1_yoga_ball import mdp as ball_mdp
-from g1_yoga_ball.ball import BALL_BODY_NAME, BALL_GEOM_NAME, BALL_RADIUS, get_ball_spec
+from sim2sim.feet import (
+  CAPSULE_GEOM_REGEX,
+  CORNER_GEOM_REGEX,
+  INACTIVE_LIFT,
+  add_corner_contacts,
+  corner_geom_names,
+)
+from sim2sim.ball import BALL_BODY_NAME, BALL_GEOM_NAME, BALL_RADIUS, get_ball_spec
 
 # Robot pelvis height above the surface it stands on, in the knees-bent pose.
 PELVIS_STAND_HEIGHT = 0.76
@@ -39,11 +49,18 @@ ACTOR_HISTORY_LENGTH = 5
 # Width of the velocity-tracking reward [m/s]. The flat-ground default (0.5)
 # tolerated a slow drift of the ball; 0.25 makes "stand still" mean still.
 VELOCITY_TRACKING_STD = 0.25
+VELOCITY_TRACKING_WEIGHT = 3.0
 # Random shoves: instantaneous change of the robot's velocity [m/s], every few seconds.
 PUSH_VELOCITY = 0.6
 PUSH_INTERVAL_S = (2.0, 5.0)
 # Motor gain mismatch between simulation and hardware.
 GAIN_SCALE_RANGE = (0.9, 1.1)
+# Latency between policy output and motor, in 5 ms physics steps: 0-20 ms.
+ACTION_DELAY_STEPS = (0, 4)
+# Dry friction in every joint [N·m]; Menagerie's G1 model assumes 0.3.
+JOINT_FRICTION_RANGE = (0.0, 0.3)
+# Share of environments that use the 4-corner foot contact model.
+CORNER_FEET_PROBABILITY = 0.5
 FEET_BALL_SENSOR = "feet_ball_contact"
 
 # Terms of the flat-ground task that rely on foot/ground contact or ground
@@ -77,13 +94,29 @@ _BALANCE_POSE_STD = {
 }
 
 
-def _configure_scene(cfg: ManagerBasedRlEnvCfg) -> None:
-  robot_cfg = cfg.scene.entities["robot"]
-  robot_cfg.init_state.pos = (
-    0.0,
-    0.0,
-    2.0 * BALL_RADIUS + PELVIS_STAND_HEIGHT + SPAWN_CLEARANCE,
+def _g1_spec_with_both_foot_models() -> mujoco.MjSpec:
+  spec = g1_constants.get_spec()
+  add_corner_contacts(spec)
+  return spec
+
+
+def _robot_cfg() -> EntityCfg:
+  base = g1_constants.get_g1_robot_cfg()
+  delayed_actuators = tuple(
+    replace(a, delay_min_lag=ACTION_DELAY_STEPS[0], delay_max_lag=ACTION_DELAY_STEPS[1])
+    for a in base.articulation.actuators
   )
+  spawn_height = 2.0 * BALL_RADIUS + PELVIS_STAND_HEIGHT + SPAWN_CLEARANCE
+  return replace(
+    base,
+    spec_fn=_g1_spec_with_both_foot_models,
+    articulation=replace(base.articulation, actuators=delayed_actuators),
+    init_state=replace(base.init_state, pos=(0.0, 0.0, spawn_height)),
+  )
+
+
+def _configure_scene(cfg: ManagerBasedRlEnvCfg) -> None:
+  cfg.scene.entities["robot"] = _robot_cfg()
   cfg.scene.entities["ball"] = EntityCfg(
     spec_fn=get_ball_spec,
     init_state=EntityCfg.InitialStateCfg(pos=(0.0, 0.0, BALL_RADIUS)),
@@ -180,6 +213,26 @@ def _configure_events(cfg: ManagerBasedRlEnvCfg) -> None:
 
   # Rubber on rubber: the soles do not get very slippery on a yoga ball.
   cfg.events["foot_friction"].params["ranges"] = (0.5, 1.2)
+  foot_geoms = cfg.events["foot_friction"].params["asset_cfg"]
+  foot_geoms.geom_names = tuple(foot_geoms.geom_names) + corner_geom_names()
+  cfg.events["foot_contact_model"] = EventTermCfg(
+    mode="startup",
+    func=ball_mdp.randomize_foot_contact_model,
+    params={
+      "corner_probability": CORNER_FEET_PROBABILITY,
+      "lift": INACTIVE_LIFT,
+      "capsule_cfg": SceneEntityCfg("robot", geom_names=(CAPSULE_GEOM_REGEX,)),
+      "corner_cfg": SceneEntityCfg("robot", geom_names=(CORNER_GEOM_REGEX,)),
+    },
+  )
+  cfg.events["joint_friction"] = EventTermCfg(
+    mode="startup",
+    func=dr.joint_friction,
+    params={
+      "asset_cfg": SceneEntityCfg("robot", joint_names=(".*",)),
+      "ranges": JOINT_FRICTION_RANGE,
+    },
+  )
 
   ball_geom = SceneEntityCfg("ball", geom_names=(BALL_GEOM_NAME,))
   cfg.events["ball_slide_friction"] = EventTermCfg(
@@ -208,6 +261,7 @@ def _configure_rewards(cfg: ManagerBasedRlEnvCfg) -> None:
     del cfg.rewards[name]
 
   cfg.rewards["track_linear_velocity"].params["std"] = VELOCITY_TRACKING_STD
+  cfg.rewards["track_linear_velocity"].weight = VELOCITY_TRACKING_WEIGHT
 
   pose_params = cfg.rewards["pose"].params
   pose_params["std_standing"] = dict(_BALANCE_POSE_STD)

@@ -16,7 +16,7 @@ from mjlab.scene import Scene
 from mjlab.tasks.registry import load_env_cfg
 
 import g1_yoga_ball
-from g1_yoga_ball.ball import BALL_MASS, BALL_RADIUS, thin_shell_inertia
+from sim2sim.ball import BALL_MASS, BALL_RADIUS, thin_shell_inertia
 
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "assets" / "scene_train"
 SCENE_XML = OUTPUT_DIR / "scene.xml"

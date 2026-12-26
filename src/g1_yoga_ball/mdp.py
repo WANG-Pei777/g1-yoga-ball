@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING
 
 import torch
 from mjlab.entity import Entity
+from mjlab.envs.mdp import dr
+from mjlab.envs.mdp.events import resolve_env_ids
+from mjlab.managers.event_manager import requires_model_fields
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.sensor import ContactSensor
 from mjlab.utils.lab_api.math import quat_apply_inverse
@@ -80,6 +83,32 @@ def feet_on_ball(env: ManagerBasedRlEnv, sensor_name: str) -> torch.Tensor:
   found = sensor.data.found
   assert found is not None
   return (found > 0).float().mean(dim=1)
+
+
+##
+# Events.
+##
+
+
+@requires_model_fields("geom_pos")
+def randomize_foot_contact_model(
+  env: ManagerBasedRlEnv,
+  env_ids: torch.Tensor | None,
+  corner_probability: float,
+  lift: float,
+  capsule_cfg: SceneEntityCfg,
+  corner_cfg: SceneEntityCfg,
+) -> None:
+  """Give each environment one of two foot contact models (see sim2sim/feet.py).
+
+  Both geom sets exist in the model; the one an environment does not use is
+  lifted into the foot where the ball cannot reach it.
+  """
+  env_ids = resolve_env_ids(env, env_ids)
+  use_corners = torch.rand(len(env_ids), device=env.device) < corner_probability
+  for ids, inactive_cfg in ((env_ids[use_corners], capsule_cfg), (env_ids[~use_corners], corner_cfg)):
+    if len(ids) > 0:
+      dr.geom_pos(env, ids, ranges=(lift, lift), asset_cfg=inactive_cfg, operation="add", axes=[2])
 
 
 ##
