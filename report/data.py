@@ -42,6 +42,9 @@ class Row:
   mean_ball_travel: float
   mean_tilt_deg: float
   mean_velocity_xy: tuple[float, float]
+  mean_ball_speed: float
+  mean_max_ball_excursion: float
+  mean_heading_velocity_xy: tuple[float, float]
 
   @property
   def success_rate(self) -> float:
@@ -104,6 +107,9 @@ def load_evaluation(path: Path) -> Evaluation:
       mean_ball_travel=s["mean_ball_travel"],
       mean_tilt_deg=s["mean_tilt_deg"],
       mean_velocity_xy=tuple(s["mean_velocity_xy"]),
+      mean_ball_speed=s["mean_ball_speed"],
+      mean_max_ball_excursion=s["mean_max_ball_excursion"],
+      mean_heading_velocity_xy=tuple(s["mean_heading_velocity_xy"]),
     )
     for s in raw["summary"]
   )

@@ -121,6 +121,12 @@ def summarize(episodes: list[dict]) -> list[dict]:
       "mean_ball_travel": float(np.mean([e["ball_travel"] for e in eps])),
       "mean_tilt_deg": float(np.mean([e["mean_tilt_deg"] for e in eps])),
       "mean_velocity_xy": np.mean([e["mean_velocity_xy"] for e in eps], axis=0).tolist(),
+      "mean_ball_displacement": float(np.mean([e["ball_displacement"] for e in eps])),
+      "mean_max_ball_excursion": float(np.mean([e["max_ball_excursion"] for e in eps])),
+      "mean_ball_speed": float(np.mean([e["mean_ball_speed"] for e in eps])),
+      "mean_heading_velocity_xy": np.mean(
+        [e["mean_heading_velocity_xy"] for e in eps], axis=0
+      ).tolist(),
     })
   return rows
 
@@ -161,7 +167,9 @@ def main() -> None:
     print(
       f"{row['suite']:<11}{row['label']:<30} n={row['episodes']:<4} "
       f"success={row['success_rate'] * 100:5.1f}%  mean_time={row['mean_survival_time']:5.1f}s "
-      f"/ {row['duration_cap']:.0f}s  ball_travel={row['mean_ball_travel']:.2f}m"
+      f"/ {row['duration_cap']:.0f}s  ball_speed={row['mean_ball_speed']:.2f}m/s "
+      f"excursion={row['mean_max_ball_excursion']:.2f}m "
+      f"v_heading=({row['mean_heading_velocity_xy'][0]:+.2f},{row['mean_heading_velocity_xy'][1]:+.2f})"
     )
 
 

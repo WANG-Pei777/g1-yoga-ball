@@ -48,6 +48,10 @@ class EpisodeResult:
   max_tilt_deg: float
   mean_abs_torque: float
   mean_velocity_xy: tuple[float, float]
+  max_ball_excursion: float  # Farthest the ball centre got from its start [m].
+  mean_ball_speed: float  # Path length / time [m/s].
+  # Mean pelvis velocity in the robot's own heading frame (what a velocity command asks for).
+  mean_heading_velocity_xy: tuple[float, float]
 
 
 FrameHook = Callable[[mujoco.MjModel, mujoco.MjData, float], None]
@@ -59,6 +63,14 @@ def _quat_rotate_inverse(quat_wxyz: np.ndarray, vec: np.ndarray) -> np.ndarray:
   mujoco.mju_negQuat(inv, quat_wxyz)
   mujoco.mju_rotVecQuat(out, vec, inv)
   return out
+
+
+def _to_heading_frame(quat_wxyz: np.ndarray, vec_xy: np.ndarray) -> np.ndarray:
+  """Rotate a world-frame planar vector into the frame aligned with the robot's yaw."""
+  w, x, y, z = quat_wxyz
+  yaw = np.arctan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
+  cos, sin = np.cos(yaw), np.sin(yaw)
+  return np.array([cos * vec_xy[0] + sin * vec_xy[1], -sin * vec_xy[0] + cos * vec_xy[1]])
 
 
 def _reset_state(
@@ -155,6 +167,9 @@ def run_episode(
   ball_start = data.xpos[handles.ball_body, :2].copy()
   ball_prev = ball_start.copy()
   ball_travel = 0.0
+  max_excursion = 0.0
+  pelvis_prev = data.xpos[handles.pelvis_body, :2].copy()
+  heading_displacement = np.zeros(2)
   tilts: list[float] = []
   torques: list[float] = []
   failure = ""
@@ -183,6 +198,10 @@ def run_episode(
     ball_now = data.xpos[handles.ball_body, :2].copy()
     ball_travel += float(np.linalg.norm(ball_now - ball_prev))
     ball_prev = ball_now
+    max_excursion = max(max_excursion, float(np.linalg.norm(ball_now - ball_start)))
+    pelvis_now = data.xpos[handles.pelvis_body, :2].copy()
+    heading_displacement += _to_heading_frame(data.xquat[handles.pelvis_body], pelvis_now - pelvis_prev)
+    pelvis_prev = pelvis_now
     tilts.append(_tilt(data, handles))
     torques.append(float(np.mean(np.abs(data.actuator_force[handles.actuator_ids]))))
     failure = _failure(data, handles)
@@ -201,4 +220,10 @@ def run_episode(
     max_tilt_deg=float(np.degrees(np.max(tilts))),
     mean_abs_torque=float(np.mean(torques)),
     mean_velocity_xy=(float(net[0] / elapsed), float(net[1] / elapsed)),
+    max_ball_excursion=max_excursion,
+    mean_ball_speed=ball_travel / elapsed,
+    mean_heading_velocity_xy=(
+      float(heading_displacement[0] / elapsed),
+      float(heading_displacement[1] / elapsed),
+    ),
   )

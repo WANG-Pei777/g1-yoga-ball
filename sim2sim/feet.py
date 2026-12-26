@@ -25,7 +25,9 @@ CORNER_POSITIONS = (
 CORNER_RADIUS = 0.005
 CORNER_FRICTION = 0.6
 # The inactive set of geoms is moved this far up into the foot, out of reach of the ball.
-INACTIVE_LIFT = 0.04
+# Do not raise it: at 0.018 m and above the capsules run into the ankle linkage's
+# own collision geometry (tests/test_scene.py guards this).
+INACTIVE_LIFT = 0.015
 
 CAPSULE_GEOM_REGEX = r"^(left|right)_foot[1-7]_collision$"
 CORNER_GEOM_REGEX = r"^(left|right)_foot_corner[1-4]$"
