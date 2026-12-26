@@ -18,10 +18,11 @@ shift 2
 echo "node $(hostname), job ${SLURM_JOB_ID}, start $(date), policy ${POLICY}"
 cd "${SLURM_SUBMIT_DIR}" || exit 1
 source scripts/env.sh
-uv run python scripts/export_scene.py || exit 1
+# The exported scene is committed; re-export (scripts/export_scene.py) only after changing the task.
+[ -f assets/scene_train/scene.xml ] || uv run --extra train python scripts/export_scene.py || exit 1
 bash scripts/fetch_menagerie.sh || exit 1
-uv run python -m sim2sim.evaluate --policy "${POLICY}" --out "results/${TAG}.json" \
+uv run --extra train python -m sim2sim.evaluate --policy "${POLICY}" --out "results/${TAG}.json" \
   --workers "${SLURM_CPUS_PER_TASK}" "$@" || exit 1
-uv run python -m sim2sim.record --policy "${POLICY}" --out "media/${TAG}_uncut.mp4" \
+uv run --extra train python -m sim2sim.record --policy "${POLICY}" --out "media/${TAG}_uncut.mp4" \
   --duration 60 --push 15:100:0 --push 25:100:90 --push 35:150:180 --push 45:150:270 || exit 1
 echo "done $(date)"

@@ -13,7 +13,7 @@ randomizes between the two and validation tests both.
 
 import mujoco
 
-FOOT_CONTACT_MODELS = ("capsules", "corners")
+FOOT_CONTACT_MODELS = ("capsules", "raised_capsules", "corners")
 ANKLE_BODIES = ("left_ankle_roll_link", "right_ankle_roll_link")
 # Corner positions in the ankle-roll-link frame [m] (from Menagerie's g1.xml).
 CORNER_POSITIONS = (
@@ -24,7 +24,8 @@ CORNER_POSITIONS = (
 )
 CORNER_RADIUS = 0.005
 CORNER_FRICTION = 0.6
-# The inactive set of geoms is moved this far up into the foot, out of reach of the ball.
+# Training moves the capsules this far up into the foot in its "corner" environments
+# (see the KNOWN BUG note in src/g1_yoga_ball/env_cfg.py).
 # Do not raise it: at 0.018 m and above the capsules run into the ankle linkage's
 # own collision geometry (tests/test_scene.py guards this).
 INACTIVE_LIFT = 0.015

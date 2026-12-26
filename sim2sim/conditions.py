@@ -17,6 +17,7 @@ MATCHED = PhysicsCondition(
 NOMINAL = PhysicsCondition(name="nominal")
 
 ROBUSTNESS: tuple[PhysicsCondition, ...] = (
+  PhysicsCondition(name="raised_soles_15mm", foot_contact="raised_capsules"),
   PhysicsCondition(name="corner_feet", foot_contact="corners"),
   PhysicsCondition(name="elliptic_cone", elliptic_cone=True),
   PhysicsCondition(name="action_delay_10ms", action_delay_s=0.010),

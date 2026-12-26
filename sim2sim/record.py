@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from sim2sim import conditions
 from sim2sim.policy import OnnxPolicy
-from sim2sim.rollout import EpisodeConfig, Push, run_episode
+from sim2sim.rollout import EpisodeConfig, Push, _command_at, run_episode
 from sim2sim.scene import load_scene
 
 FPS = 30
@@ -89,6 +89,9 @@ def main() -> None:
   parser.add_argument("--seed", type=int, default=0)
   parser.add_argument("--command", type=float, nargs=3, default=(0.0, 0.0, 0.0))
   parser.add_argument("--push", action="append", default=[], help="time:force_N:direction_deg")
+  parser.add_argument(
+    "--command-at", action="append", default=[], help="time:vx:vy:yaw_rate (switch command at time)"
+  )
   parser.add_argument("--title", default="Unitree G1 on a yoga ball - native MuJoCo, uncut")
   args = parser.parse_args()
 
@@ -102,7 +105,11 @@ def main() -> None:
   font = _load_font()
   pushes = tuple(_parse_push(p) for p in args.push)
   episode = EpisodeConfig(
-    duration=args.duration, seed=args.seed, command=tuple(args.command), pushes=pushes
+    duration=args.duration,
+    seed=args.seed,
+    command=tuple(args.command),
+    pushes=pushes,
+    command_schedule=tuple(_parse_command_change(c) for c in args.command_at),
   )
 
   args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -127,6 +134,9 @@ def main() -> None:
       args.title,
       f"t = {time:5.1f} s    ball position = ({ball_xy[0]:+.2f}, {ball_xy[1]:+.2f}) m",
     ]
+    command = _command_at(episode, time)
+    if np.any(command) or episode.command_schedule:
+      lines.append(f"command: vx = {command[0]:+.1f} m/s, vy = {command[1]:+.1f} m/s, yaw = {command[2]:+.1f} rad/s")
     if np.any(force):
       lines.append(f"PUSH {np.linalg.norm(force):.0f} N for {PUSH_DURATION:.1f} s")
     writer.append_data(_caption(renderer.render(), lines, font))

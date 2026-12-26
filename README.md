@@ -5,7 +5,7 @@ Unitree G1 人形机器人在瑜伽球上保持平衡：用 [mjlab](https://gith
 
 - 报告（单文件，双击打开）：[`report/report.html`](report/report.html)
 - 演示视频（不剪辑）：[`media/`](media/)
-- 交付的策略：[`checkpoints/`](checkpoints/)（ONNX，约 1.6 MB）
+- 交付的策略：[`checkpoints/stand_v3b.onnx`](checkpoints/)（站立）；`checkpoints/` 里还有此前各版和行走策略（ONNX，各约 1.6 MB）
 - 全部评测原始数据：[`results/`](results/)（每个回合一条记录）
 
 ## 1. 只验证结果（不需要 GPU，约 5 分钟上手）
@@ -20,27 +20,36 @@ uv sync                      # 或: pip install mujoco onnxruntime numpy imageio
 实时观看（macOS 把 `python` 换成 `mjpython`）：
 
 ```bash
-uv run python -m sim2sim.play --policy checkpoints/stand.onnx
+uv run python -m sim2sim.play --policy checkpoints/stand_v3b.onnx
 ```
 
 录一段带推力的不剪辑视频（`--push 时刻:牛顿:方向角度`）：
 
 ```bash
-uv run python -m sim2sim.record --policy checkpoints/stand.onnx --out media/check.mp4 --duration 60 --push 15:100:0 --push 30:100:90
+uv run python -m sim2sim.record --policy checkpoints/stand_v3b.onnx --out media/check.mp4 --duration 60 --push 15:100:0 --push 30:100:90
 ```
 
-重跑报告里的全部站立、稳健性、抗推测试（随机种子固定，结果应与 `results/` 一致；8 核约 20 分钟）：
+重跑报告里的全部站立、稳健性、抗推测试（随机种子固定，结果应与 `results/stand_v3b.json` 一致，不同平台上个别回合可能有浮点差异；8 核 CPU 约 10–30 分钟，取决于 CPU 型号）：
 
 ```bash
-uv run python -m sim2sim.evaluate --policy checkpoints/stand.onnx --out results/check.json
+uv run python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --out results/check.json
 ```
 
 小样本快速检查：加 `--num-stand 20 --num-robust 10 --num-push 10 --num-diag 0`。
 
-「换一份机器人模型文件」这一项需要先取 Menagerie 的 G1 模型（约 57 MB）：
+「换一份机器人模型文件」这一项需要先取 Menagerie 的 G1 模型（约 57 MB）；没有取的话评测会跳过这一项并给出提示：
 
 ```bash
 bash scripts/fetch_menagerie.sh
+```
+
+报告里两段视频的录制命令：
+
+```bash
+uv run python -m sim2sim.record --policy checkpoints/stand_v3b.onnx --out media/stand_v3b_demo.mp4 --duration 60 \
+  --push 12:100:0 --push 22:100:90 --push 32:100:180 --push 42:100:270 --push 52:100:45
+uv run python -m sim2sim.record --policy checkpoints/walk_v2.onnx --out media/walk_v2_demo.mp4 --duration 60 --seed 1 \
+  --command-at 8:0.2:0:0 --command-at 20:0:0.2:0 --command-at 32:-0.2:0:0 --command-at 44:0:-0.2:0 --command-at 54:0:0:0
 ```
 
 无显示器的服务器上录视频需要 `export MUJOCO_GL=egl`（有 GPU）或 `osmesa`。
@@ -53,7 +62,7 @@ uv run --extra train python scripts/smoke_test.py                     # 确认�
 uv run --extra train python -m mjlab.scripts.train G1-YogaBall-Stand --env.scene.num-envs 4096 --agent.run-name my_run
 ```
 
-单块 RTX 4090/5090 上 6000 轮约 45 分钟。每 250 轮保存一次，ONNX 文件和 `.pt` 一起写在
+单块 RTX 4090/5090 上 6000 轮 45–60 分钟。每 250 轮保存一次，ONNX 文件和 `.pt` 一起写在
 `logs/rsl_rl/g1_yoga_ball/<时间>_my_run/`。两个任务：
 
 | 任务 ID | 说明 |
@@ -83,7 +92,7 @@ uv run python -m report.build_report                                  # 重新�
 | 物理步长 | 5 ms | 2 ms |
 | 电机 | 内置隐式位置伺服 | 每个物理步显式计算 PD 力矩并截断 |
 | 求解器迭代 | 10 / 20 | 100 / 50 |
-| 参数 | 域随机化 | 固定，并逐项设到训练范围之外（`sim2sim/conditions.py`） |
+| 参数 | 域随机化 | 固定，逐项改变，部分设到训练范围之外（`sim2sim/conditions.py`） |
 | 机器人模型 | mjlab 自带 G1 | 同一份导出模型；另加 Menagerie 的 G1 |
 
 `conditions.MATCHED` 是尽量复刻训练设置的对照组，用来区分「引擎差异」和「部署设置差异」。
@@ -93,7 +102,7 @@ uv run python -m report.build_report                                  # 重新�
 ```
 src/g1_yoga_ball/   训练任务：环境配置、奖励/终止/随机化、PPO 配置（依赖 mjlab）
 sim2sim/            原生 MuJoCo 部署与评测（不依赖 mjlab）
-  ball.py feet.py     球和脚底接触模型，训练和验证共用同一份定义
+  ball.py feet.py     球和脚底接触模型，训练和验证共用同一份定义（脚底随机化有一个已知错误，见报告和 env_cfg.py 的 KNOWN BUG）
   policy.py           读取 ONNX 及其元数据（关节顺序、PD 增益、默认姿态、动作缩放）
   observation.py      按训练时的顺序和历史长度拼观测
   scene.py            加载模型，施加每个测试条件的物理设置

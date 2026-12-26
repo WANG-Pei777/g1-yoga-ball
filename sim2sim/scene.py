@@ -160,20 +160,44 @@ def resolve_handles(model: mujoco.MjModel, joint_names: tuple[str, ...]) -> Scen
   )
 
 
-def _select_foot_contact(model: mujoco.MjModel, foot_contact: str) -> None:
-  """Lift the unused foot geoms out of reach, exactly as training does."""
+def _foot_geoms(spec: mujoco.MjSpec, regex: str) -> list:
+  pattern = re.compile(regex)
+  geoms = [g for g in spec.geoms if pattern.match(g.name.split("/")[-1])]
+  if not geoms:
+    raise KeyError(f"No foot geoms match '{regex}': re-export the scene (scripts/export_scene.py)")
+  return geoms
+
+
+def _select_foot_contact(spec: mujoco.MjSpec, foot_contact: str) -> None:
+  """Choose which sole geometry touches the ball (must run before compiling).
+
+  capsules:         7 capsules per foot, as authored in the training model.
+  raised_capsules:  the same capsules moved INACTIVE_LIFT into the foot. This is what the
+                    "corner" environments effectively were during training (see feet.py).
+  corners:          4 small spheres per foot at Menagerie's positions; capsules switched off.
+                    No policy in this repository was trained with this contact model.
+  """
   if foot_contact not in FOOT_CONTACT_MODELS:
     raise ValueError(f"foot_contact must be one of {FOOT_CONTACT_MODELS}, got '{foot_contact}'")
-  inactive = CORNER_GEOM_REGEX if foot_contact == "capsules" else CAPSULE_GEOM_REGEX
-  pattern = re.compile(inactive)
-  lifted = 0
-  for geom_id in range(model.ngeom):
-    name = (mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, geom_id) or "").split("/")[-1]
-    if pattern.match(name):
-      model.geom_pos[geom_id, 2] += INACTIVE_LIFT
-      lifted += 1
-  if lifted == 0:
-    raise KeyError(f"No foot geoms match '{inactive}': re-export the scene (scripts/export_scene.py)")
+  capsules = _foot_geoms(spec, CAPSULE_GEOM_REGEX)
+  corners = _foot_geoms(spec, CORNER_GEOM_REGEX)
+  if foot_contact == "raised_capsules":
+    for geom in capsules:
+      geom.pos = (geom.pos[0], geom.pos[1], geom.pos[2] + INACTIVE_LIFT)
+  if foot_contact == "corners":
+    for geom in corners:
+      geom.contype, geom.conaffinity, geom.condim = capsules[0].contype, capsules[0].conaffinity, capsules[0].condim
+    for geom in capsules:
+      geom.contype, geom.conaffinity = 0, 0
+
+
+def load_train_model(foot_contact: str = "capsules", xml_path: Path = TRAIN_SCENE_XML) -> mujoco.MjModel:
+  """Compile the scene exported from training with the requested sole geometry."""
+  if not xml_path.exists():
+    raise FileNotFoundError(f"Scene file not found: {xml_path}")
+  spec = mujoco.MjSpec.from_file(str(xml_path))
+  _select_foot_contact(spec, foot_contact)
+  return _compile_with_sky(spec)
 
 
 def _training_armature(joint_names: tuple[str, ...]) -> np.ndarray:
@@ -205,9 +229,6 @@ def _apply_condition(
       if FOOT_GEOM_KEYWORD in name and (name.endswith("_collision") or "_corner" in name):
         model.geom_friction[geom_id, 0] = cond.foot_friction
 
-  if cond.robot_model == "train":
-    _select_foot_contact(model, cond.foot_contact)
-
   dofs = handles.joint_dof_adr
   if cond.joint_frictionloss is not None:
     model.dof_frictionloss[dofs] = cond.joint_frictionloss
@@ -233,10 +254,8 @@ def load_scene(
     raise ValueError(f"robot_model must be one of {ROBOT_MODELS}, got '{cond.robot_model}'")
   if cond.robot_model == "menagerie":
     model = build_menagerie_model()
-  elif xml_path.exists():
-    model = _compile_with_sky(mujoco.MjSpec.from_file(str(xml_path)))
   else:
-    raise FileNotFoundError(f"Scene file not found: {xml_path}")
+    model = load_train_model(cond.foot_contact, xml_path)
   handles = resolve_handles(model, joint_names)
   _apply_condition(model, handles, cond, joint_names)
   return model, handles

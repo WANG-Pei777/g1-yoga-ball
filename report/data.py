@@ -5,17 +5,18 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-ROBOT_MASS_KG = 35.0
+ROBOT_MASS_KG = 33.3  # Sum of the body masses in assets/scene_train/scene.xml.
 WILSON_Z = 1.96  # 95 % confidence.
 
 # Plain-language description of every validation condition.
 CONDITION_TEXT = {
   "matched": ("对照组：尽量复刻训练环境", "5 ms 步长、内置位置伺服、与训练相同的求解器设置"),
   "nominal": ("标准验证台", "2 ms 步长、力矩级显式 PD 控制、MuJoCo 默认求解精度"),
-  "corner_feet": ("换一种脚底接触模型", "脚底由 7 条细胶囊换成 4 个角点（平板式接触）"),
+  "raised_soles_15mm": ("脚底碰撞体上移 1.5 cm", "交付版训练时有一半机器人是这种设置（原因见「过程中发现的问题」第 3 条）"),
+  "corner_feet": ("换一种脚底接触模型", "脚底由 7 条细胶囊换成 4 个角点（平板式接触）；所有版本训练时都没见过"),
   "elliptic_cone": ("换一种摩擦模型", "椭圆摩擦锥（训练用金字塔近似）"),
-  "action_delay_10ms": ("指令延迟 10 ms", "模拟通信和电机响应延迟"),
-  "action_delay_20ms": ("指令延迟 20 ms", "训练中从未出现过延迟"),
+  "action_delay_10ms": ("指令延迟 10 ms", "模拟通信和电机响应延迟；在交付版训练范围 0–20 ms 之内"),
+  "action_delay_20ms": ("指令延迟 20 ms", "交付版训练范围的上限；前两版训练时没有延迟"),
   "sensor_noise": ("传感器噪声", "陀螺仪、关节编码器加入与训练同幅度的噪声"),
   "ball_light_0.4x": ("球更轻：1.0 kg", "训练范围 1.2–5.0 kg 之外"),
   "ball_heavy_2.5x": ("球更重：6.25 kg", "训练范围之外"),

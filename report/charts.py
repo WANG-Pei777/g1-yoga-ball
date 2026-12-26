@@ -32,7 +32,7 @@ def _axes(
     parts.append(f'<text x="{sx(value):.1f}" y="{bottom + 18}" text-anchor="middle" class="tick">{escape(label)}</text>')
   parts.append(f'<line x1="{left}" x2="{right}" y1="{bottom}" y2="{bottom}" class="axis"/>')
   parts.append(f'<text x="{(left + right) / 2:.1f}" y="{height - 6}" text-anchor="middle" class="axis-label">{escape(x_label)}</text>')
-  parts.append(f'<text x="{left - 8}" y="{top - 12}" text-anchor="end" class="axis-label">{escape(y_label)}</text>')
+  parts.append(f'<text x="4" y="{top - 14}" text-anchor="start" class="axis-label">{escape(y_label)}</text>')
   return parts, sx, sy
 
 

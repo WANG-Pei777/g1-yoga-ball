@@ -19,7 +19,7 @@ echo "node $(hostname), job ${SLURM_JOB_ID}, start $(date), task ${TASK}, run ${
 nvidia-smi --query-gpu=name --format=csv,noheader
 cd "${SLURM_SUBMIT_DIR}" || exit 1
 source scripts/env.sh
-uv run python -m mjlab.scripts.train "${TASK}" \
+uv run --extra train python -m mjlab.scripts.train "${TASK}" \
   --env.scene.num-envs 4096 \
   --agent.run-name "${RUN}" \
   "$@" || exit 1

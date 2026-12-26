@@ -9,6 +9,7 @@ Usage: uv run python scripts/parity_check.py --policy checkpoints/stand.onnx
 """
 
 import argparse
+from dataclasses import replace
 import json
 from pathlib import Path
 
@@ -40,8 +41,14 @@ def roll_mjlab(policy: OnnxPolicy, num_steps: int, device: str) -> dict:
   cfg = load_env_cfg(g1_yoga_ball.STAND_TASK_ID, play=True)
   cfg.scene.num_envs = 1
   # Remove per-environment randomization so both simulators hold the same model.
-  for name in [n for n, term in cfg.events.items() if term.mode == "startup"]:
+  # The foot contact model is kept but pinned to the capsule soles used by the native conditions.
+  for name in [n for n, term in cfg.events.items() if term.mode == "startup" and n != "foot_contact_model"]:
     del cfg.events[name]
+  cfg.events["foot_contact_model"].params["corner_probability"] = 0.0
+  # Training randomizes the actuation delay per environment; the native side runs without delay.
+  robot = cfg.scene.entities["robot"]
+  undelayed = tuple(replace(a, delay_min_lag=0, delay_max_lag=0) for a in robot.articulation.actuators)
+  cfg.scene.entities["robot"] = replace(robot, articulation=replace(robot.articulation, actuators=undelayed))
   env = ManagerBasedRlEnv(cfg=cfg, device=device)
   obs, _ = env.reset()
   log = {"qpos": [], "qvel": [], "obs": [], "action": []}

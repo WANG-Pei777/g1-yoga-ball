@@ -8,3 +8,4 @@ wandb/
 .pytest_cache/
 .DS_Store
 third_party/
+report/_preview.html

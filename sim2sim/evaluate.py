@@ -11,6 +11,7 @@ import hashlib
 import json
 import multiprocessing as mp
 import platform
+import sys
 from pathlib import Path
 
 import mujoco
@@ -19,7 +20,7 @@ import numpy as np
 from sim2sim import conditions
 from sim2sim.policy import OnnxPolicy
 from sim2sim.rollout import EpisodeConfig, EpisodeResult, Push, run_episode
-from sim2sim.scene import PhysicsCondition, load_scene
+from sim2sim.scene import MENAGERIE_G1_XML, PhysicsCondition, load_scene
 
 STAND_DURATION = 60.0  # [s] episode cap for the standing tests.
 PUSH_DURATION = 0.2  # [s]
@@ -131,6 +132,20 @@ def summarize(episodes: list[dict]) -> list[dict]:
   return rows
 
 
+def _without_unavailable_models(jobs: list[Job]) -> list[Job]:
+  """Drop the conditions that need the Menagerie model when it has not been downloaded."""
+  if MENAGERIE_G1_XML.exists():
+    return jobs
+  kept = [job for job in jobs if job.condition.robot_model != "menagerie"]
+  skipped = sorted({job.label for job in jobs if job.condition.robot_model == "menagerie"})
+  if skipped:
+    print(
+      f"WARNING: skipping {skipped}: {MENAGERIE_G1_XML} not found. Run 'bash scripts/fetch_menagerie.sh' to include them.",
+      file=sys.stderr,
+    )
+  return kept
+
+
 def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("--policy", type=Path, required=True)
@@ -144,6 +159,7 @@ def main() -> None:
   args = parser.parse_args()
 
   jobs = build_jobs(args.num_stand, args.num_robust, args.num_push, args.num_walk, args.num_diag)
+  jobs = _without_unavailable_models(jobs)
   policy_path = str(args.policy.resolve())
   _policy(policy_path)  # Fail fast on a bad file before forking workers.
   with mp.get_context("spawn").Pool(args.workers) as pool:

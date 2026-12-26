@@ -59,7 +59,13 @@ GAIN_SCALE_RANGE = (0.9, 1.1)
 ACTION_DELAY_STEPS = (0, 4)
 # Dry friction in every joint [N·m]; Menagerie's G1 model assumes 0.3.
 JOINT_FRICTION_RANGE = (0.0, 0.3)
-# Share of environments that use the 4-corner foot contact model.
+# Share of environments meant to use the 4-corner foot contact model.
+# KNOWN BUG (found in review, after the delivered policies were trained): the robot's
+# CollisionCfg only enables geoms named "*_collision" and switches every other geom off, so
+# the corner spheres never collide. In these environments the capsules are merely moved
+# INACTIVE_LIFT (1.5 cm) into the foot. The delivered checkpoints were trained with exactly
+# this behaviour, so it is left as is; sim2sim "raised_capsules" reproduces it and sim2sim
+# "corners" is the real corner model, which no policy here has trained on.
 CORNER_FEET_PROBABILITY = 0.5
 FEET_BALL_SENSOR = "feet_ball_contact"
 

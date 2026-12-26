@@ -4,15 +4,22 @@ version = "0.1.0"
 description = "Unitree G1 balancing on a yoga ball: mjlab (MuJoCo-Warp) training + native MuJoCo sim2sim"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  # Everything the native MuJoCo validation (sim2sim/, report/) needs. No GPU, no PyTorch.
+  "mujoco~=3.16.0",
+  "onnxruntime>=1.20",
+  "numpy>=1.26",
+  "imageio[ffmpeg]>=2.34",
+  "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+# Training, scene export and the mjlab-vs-native parity check (NVIDIA GPU recommended).
+train = [
   "mjlab",
   # Declared directly so that our [tool.uv.sources] below apply.
   "torch>=2.14.0",
   "warp-lang>=1.15.0",
   "mujoco-warp~=3.16.0",
-  "mujoco~=3.16.0",
-  "onnxruntime>=1.20",
-  "imageio[ffmpeg]>=2.34",
-  "matplotlib>=3.9",
 ]
 
 [project.entry-points."mjlab.tasks"]
@@ -26,7 +33,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/g1_yoga_ball", "sim2sim"]
+packages = ["src/g1_yoga_ball", "sim2sim", "report"]
 
 [tool.uv.sources]
 mjlab = { git = "https://github.com/mujocolab/mjlab", rev = "8bb2bc9e187797689ec82c78c35019afd2fd0376" }

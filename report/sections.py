@@ -45,6 +45,17 @@ def tile(label: str, value: str, note: str) -> str:
   )
 
 
+def _weakness_tile(evaluation: Evaluation, weakest: Row, weakest_title: str) -> str:
+  if weakest.success_rate < PASS_THRESHOLD:
+    return tile("最薄弱的条件", pct(weakest.success_rate), f"{weakest_title}（{weakest.successes}/{weakest.episodes}）")
+  nominal = evaluation.row("stand", "nominal")
+  return tile(
+    "主要不足：站不定",
+    f"{nominal.mean_ball_speed:.2f} m/s",
+    f"球带着机器人游走，60 秒内平均最远离开出发点 {nominal.mean_max_ball_excursion:.1f} 米",
+  )
+
+
 def summary_tiles(evaluation: Evaluation) -> str:
   nominal = evaluation.row("stand", "nominal")
   push = strongest_passed_push(evaluation)
@@ -66,7 +77,7 @@ def summary_tiles(evaluation: Evaluation) -> str:
     ),
     tile("平均站立时长", f"{nominal.mean_survival_time:.1f} 秒", "每次测试上限 60 秒，到时即停"),
     tile("能扛住的推力", push_value, push_note),
-    tile("最薄弱的条件", pct(weakest.success_rate), f"{weakest_title}（{weakest.successes}/{weakest.episodes}）"),
+    _weakness_tile(evaluation, weakest, weakest_title),
     tile("MuJoCo 测试总回合", f"{evaluation.total_episodes}", "全部由脚本自动运行，结果文件随代码提交"),
   )
   return f'<div class="tiles">{"".join(tiles)}</div>'
@@ -157,25 +168,27 @@ def training_chart(curves: list[tuple[str, dict]], control_dt: float = 0.02) -> 
   )
 
 
-def walk_table(evaluation: Evaluation) -> str:
-  body = []
+def walk_table(policies: list[tuple[str, Evaluation]]) -> str:
+  """One row per commanded direction; per policy: speed achieved along the command, and success."""
   axis = {"forward": (0, 1), "backward": (0, -1), "left": (1, 1), "right": (1, -1)}
-  for r in evaluation.suite("walk"):
-    index, sign = axis[r.label]
-    achieved = r.mean_heading_velocity_xy[index] * sign
-    body.append(
-      "<tr>"
-      f"<td>{WALK_TEXT[r.label]}</td>"
-      f'<td class="num">{evaluation.walk_speed:.2f} m/s</td>'
-      f'<td class="num">{achieved:.2f} m/s</td>'
-      f'<td class="num">{charts.meter(r.success_rate)}{pct(r.success_rate)}</td>'
-      f'<td class="num">{r.successes}/{r.episodes}</td>'
-      "</tr>"
-    )
+  reference = policies[0][1]
+  body = []
+  for row in reference.suite("walk"):
+    index, sign = axis[row.label]
+    cells = [f"<td>{WALK_TEXT[row.label]}</td>", f'<td class="num">{reference.walk_speed:.2f} m/s</td>']
+    for _, evaluation in policies:
+      r = evaluation.row("walk", row.label)
+      achieved = r.mean_heading_velocity_xy[index] * sign
+      cells.append(f'<td class="num">{achieved:.2f} m/s</td>')
+      cells.append(f'<td class="num">{pct(r.success_rate)}（{r.successes}/{r.episodes}）</td>')
+    body.append(f"<tr>{''.join(cells)}</tr>")
+  head = "".join(
+    f'<th class="num">{escape(name)} 实际速度</th><th class="num">{escape(name)} 不掉球</th>'
+    for name, _ in policies
+  )
   return (
     '<div class="table-wrap"><table><thead><tr>'
-    '<th>指令方向</th><th class="num">指令速度</th><th class="num">实际平均速度</th>'
-    '<th class="num">30 秒不掉球</th><th class="num">成功/总数</th>'
+    f'<th>指令方向</th><th class="num">指令速度</th>{head}'
     f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
   )
 
@@ -198,6 +211,7 @@ def version_table(versions: list[tuple[str, str, Evaluation]]) -> str:
       f'<td>{escape(name)}<span class="sub">{escape(change)}</span></td>'
       + cell(evaluation, "stand", "nominal")
       + cell(evaluation, "robustness", "action_delay_20ms")
+      + cell(evaluation, "robustness", "corner_feet")
       + cell(evaluation, "robustness", "menagerie_model")
       + cell(evaluation, "push", "100N")
       + cell(evaluation, "push", "150N")
@@ -207,7 +221,7 @@ def version_table(versions: list[tuple[str, str, Evaluation]]) -> str:
   return (
     '<div class="table-wrap"><table><thead><tr>'
     '<th>策略版本</th><th class="num">标准条件</th><th class="num">延迟 20 ms</th>'
-    '<th class="num">换模型文件</th><th class="num">推 20 N·s</th><th class="num">推 30 N·s</th>'
+    '<th class="num">角点脚</th><th class="num">换模型文件</th><th class="num">推 20 N·s</th><th class="num">推 30 N·s</th>'
     '<th class="num">站立时球速</th>'
     f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
   )

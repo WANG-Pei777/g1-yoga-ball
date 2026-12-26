@@ -17,8 +17,8 @@ TAG=${2:?tag}
 RUN_DIR=${3:?training run dir}
 cd "${SLURM_SUBMIT_DIR}" || exit 1
 source scripts/env.sh
-uv run python scripts/export_scene.py || exit 1
-uv run python scripts/parity_check.py --policy "${POLICY}" --steps 500 --out "results/parity_${TAG}.json" 2>&1 | grep -v "INFO" | tail -40
-uv run python scripts/export_training_curve.py "${RUN_DIR}" "results/curve_${TAG}.json" || exit 1
-uv run pytest -q || exit 1
+[ -f assets/scene_train/scene.xml ] || uv run --extra train python scripts/export_scene.py || exit 1
+uv run --extra train python scripts/parity_check.py --policy "${POLICY}" --steps 500 --out "results/parity_${TAG}.json" 2>&1 | grep -v "INFO" | tail -40
+uv run --extra train python scripts/export_training_curve.py "${RUN_DIR}" "results/curve_${TAG}.json" || exit 1
+uv run --extra train pytest -q || exit 1
 echo "done $(date)"

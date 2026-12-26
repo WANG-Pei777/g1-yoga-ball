@@ -33,6 +33,8 @@ class EpisodeConfig:
   seed: int = 0
   command: tuple[float, float, float] = (0.0, 0.0, 0.0)
   pushes: tuple[Push, ...] = ()
+  # Optional (start_time, command) pairs that override `command` from start_time onwards.
+  command_schedule: tuple[tuple[float, tuple[float, float, float]], ...] = ()
   init_xy_offset: float = 0.04  # Robot starts up to this far off the ball centre [m].
   init_joint_noise: float = 0.05  # [rad]
 
@@ -130,6 +132,14 @@ def _failure(data: mujoco.MjData, handles: SceneHandles) -> str:
   return ""
 
 
+def _command_at(cfg: EpisodeConfig, time: float) -> np.ndarray:
+  command = cfg.command
+  for start_time, scheduled in sorted(cfg.command_schedule):
+    if time >= start_time:
+      command = scheduled
+  return np.asarray(command, dtype=np.float64)
+
+
 def _push_force(pushes: tuple[Push, ...], time: float) -> np.ndarray:
   force = np.zeros(3)
   for push in pushes:
@@ -156,8 +166,9 @@ def run_episode(
   )
   kp = spec.stiffness * cond.kp_scale
   kd = spec.damping * cond.kd_scale
-  torque_limit = model.actuator_forcerange[handles.actuator_ids, 1]
-  command = np.asarray(cfg.command, dtype=np.float64)
+  if not np.all(model.actuator_forcelimited[handles.actuator_ids]):
+    raise ValueError("Every actuated joint needs a force range: it is used as the motor torque limit")
+  torque_limit = np.abs(model.actuator_forcerange[handles.actuator_ids]).min(axis=1)
   last_action = np.zeros(spec.num_joints)
   delay_steps = round(cond.action_delay_s / cond.timestep)
   target_queue: deque[np.ndarray] = deque(
@@ -176,6 +187,7 @@ def run_episode(
   num_control_steps = round(cfg.duration / cond.control_dt)
 
   for _ in range(num_control_steps):
+    command = _command_at(cfg, data.time)
     obs = builder(_read_signals(data, handles, spec.default_joint_pos, last_action, command))
     last_action = np.asarray(policy(obs), dtype=np.float64)
     target = spec.default_joint_pos + spec.action_scale * last_action

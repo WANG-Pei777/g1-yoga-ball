@@ -12,6 +12,6 @@ set -uo pipefail
 echo "node $(hostname), job ${SLURM_JOB_ID}, start $(date)"
 cd "${SLURM_SUBMIT_DIR}" || exit 1
 source scripts/env.sh
-uv sync || exit 1
-uv run python scripts/smoke_test.py --device cpu --num-envs 4 || exit 1
+uv sync --extra train || exit 1
+uv run --extra train python scripts/smoke_test.py --device cpu --num-envs 4 || exit 1
 echo "done $(date)"

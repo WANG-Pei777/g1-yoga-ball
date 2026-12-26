@@ -1,0 +1,6253 @@
+{
+ "policy_file": "stand_v1.onnx",
+ "policy_sha256": "d15d3ffc772c718929481f823d8d7fc9db0380fc3224f3340d87e7f8ad548491",
+ "mujoco_version": "3.16.0",
+ "platform": "Linux-6.8.0-139-generic-x86_64-with-glibc2.39",
+ "push": {
+  "duration_s": 0.2,
+  "time_s": 5.0
+ },
+ "walk_speed": 0.2,
+ "conditions": {
+  "matched": {
+   "name": "matched",
+   "robot_model": "train",
+   "timestep": 0.005,
+   "control_dt": 0.02,
+   "explicit_pd": false,
+   "elliptic_cone": false,
+   "solver_iterations": 10,
+   "ls_iterations": 20,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "nominal": {
+   "name": "nominal",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "elliptic_cone": {
+   "name": "elliptic_cone",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": true,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "action_delay_10ms": {
+   "name": "action_delay_10ms",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.01,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "action_delay_20ms": {
+   "name": "action_delay_20ms",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.02,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "sensor_noise": {
+   "name": "sensor_noise",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 1.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "ball_light_0.4x": {
+   "name": "ball_light_0.4x",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 0.4,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "ball_heavy_2.5x": {
+   "name": "ball_heavy_2.5x",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 2.5,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "ball_low_rolling_resistance": {
+   "name": "ball_low_rolling_resistance",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": 0.002,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "ball_soft_contact": {
+   "name": "ball_soft_contact",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": 0.05,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "slippery_feet_0.4": {
+   "name": "slippery_feet_0.4",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": 0.4,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "weak_motors_kp0.8": {
+   "name": "weak_motors_kp0.8",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 0.8,
+   "kd_scale": 0.8,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "combined_hard": {
+   "name": "combined_hard",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": true,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 0.6,
+   "ball_roll_friction": 0.008,
+   "ball_solref_timeconst": null,
+   "foot_friction": 0.6,
+   "action_delay_s": 0.01,
+   "obs_noise_scale": 1.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "menagerie_model": {
+   "name": "menagerie_model",
+   "robot_model": "menagerie",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "train_model+joint_friction_0.3": {
+   "name": "train_model+joint_friction_0.3",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": 0.3,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "train_model+joint_friction_0.1": {
+   "name": "train_model+joint_friction_0.1",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": 0.1,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "train_model+uniform_armature_0.01": {
+   "name": "train_model+uniform_armature_0.01",
+   "robot_model": "train",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": 0.01,
+   "use_training_armature": false
+  },
+  "menagerie-joint_friction": {
+   "name": "menagerie-joint_friction",
+   "robot_model": "menagerie",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": 0.0,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "menagerie+training_armature": {
+   "name": "menagerie+training_armature",
+   "robot_model": "menagerie",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": true
+  },
+  "menagerie_feet_only": {
+   "name": "menagerie_feet_only",
+   "robot_model": "menagerie",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": 0.0,
+   "joint_armature": null,
+   "use_training_armature": true
+  }
+ },
+ "summary": [
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "episodes": 50,
+   "success_rate": 1.0,
+   "duration_cap": 60.0,
+   "mean_survival_time": 60.000000000027356,
+   "median_survival_time": 60.00000000002736,
+   "min_survival_time": 60.00000000002736,
+   "mean_ball_travel": 6.374649486158684,
+   "mean_tilt_deg": 1.3174162315746485,
+   "mean_velocity_xy": [
+    -0.005934702673715658,
+    -0.005971163104917621
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "episodes": 50,
+   "success_rate": 1.0,
+   "duration_cap": 60.0,
+   "mean_survival_time": 60.000000000027356,
+   "median_survival_time": 60.00000000002736,
+   "min_survival_time": 60.00000000002736,
+   "mean_ball_travel": 6.343599363087706,
+   "mean_tilt_deg": 1.387234602077683,
+   "mean_velocity_xy": [
+    -0.006374480854004166,
+    -0.00591774475168269
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "episodes": 50,
+   "success_rate": 1.0,
+   "duration_cap": 60.0,
+   "mean_survival_time": 60.000000000027356,
+   "median_survival_time": 60.00000000002736,
+   "min_survival_time": 60.00000000002736,
+   "mean_ball_travel": 6.722627699126654,
+   "mean_tilt_deg": 1.5092905796382565,
+   "mean_velocity_xy": [
+    -0.006786581932867099,
+    -0.0070869601853301
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "episodes": 50,
+   "success_rate": 0.16,
+   "duration_cap": 60.0,
+   "mean_survival_time": 27.666800000006027,
+   "median_survival_time": 27.589999999995587,
+   "min_survival_time": 2.3599999999999617,
+   "mean_ball_travel": 12.389270658959301,
+   "mean_tilt_deg": 3.4616763986811487,
+   "mean_velocity_xy": [
+    -0.012675573555623609,
+    -0.009103650973297765
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "episodes": 50,
+   "success_rate": 0.02,
+   "duration_cap": 60.0,
+   "mean_survival_time": 19.91440000000017,
+   "median_survival_time": 15.700000000001573,
+   "min_survival_time": 3.3599999999998515,
+   "mean_ball_travel": 9.382928737790714,
+   "mean_tilt_deg": 3.5327438659277903,
+   "mean_velocity_xy": [
+    -0.010677435847529676,
+    -0.0071403705690706275
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "episodes": 50,
+   "success_rate": 0.08,
+   "duration_cap": 60.0,
+   "mean_survival_time": 23.084800000003508,
+   "median_survival_time": 19.739999999999938,
+   "min_survival_time": 2.6999999999999242,
+   "mean_ball_travel": 9.885833893576553,
+   "mean_tilt_deg": 3.4301311438134707,
+   "mean_velocity_xy": [
+    0.011630749274707714,
+    -0.0026599929697282924
+   ]
+  }
+ ],
+ "episodes": [
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 0,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.291199368899042,
+   "ball_displacement": 4.334683150939866,
+   "mean_tilt_deg": 1.3594190015174517,
+   "max_tilt_deg": 1.8200590622776875,
+   "mean_abs_torque": 2.697269757653747,
+   "mean_velocity_xy": [
+    -0.04432188137469047,
+    -0.05705147045551925
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 1,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.495470479693073,
+   "ball_displacement": 4.554389277162169,
+   "mean_tilt_deg": 1.2983019536092477,
+   "max_tilt_deg": 1.7193519941604205,
+   "mean_abs_torque": 2.736937776663821,
+   "mean_velocity_xy": [
+    -0.019174853317845415,
+    -0.07344467246538496
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 2,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.390525175766602,
+   "ball_displacement": 4.437067892977627,
+   "mean_tilt_deg": 1.3067455926120444,
+   "max_tilt_deg": 1.8477761754841506,
+   "mean_abs_torque": 2.6970112115175535,
+   "mean_velocity_xy": [
+    -0.06283677009129211,
+    0.03899115517600578
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 3,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.351882132171259,
+   "ball_displacement": 4.447336467879186,
+   "mean_tilt_deg": 1.3236298444205299,
+   "max_tilt_deg": 1.8079955433470738,
+   "mean_abs_torque": 2.68595580638971,
+   "mean_velocity_xy": [
+    -0.06015241291529964,
+    0.04331049286576693
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 4,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.175848380167683,
+   "ball_displacement": 4.203720216576397,
+   "mean_tilt_deg": 1.2790030292324934,
+   "max_tilt_deg": 1.6070356694793388,
+   "mean_abs_torque": 2.738155437025803,
+   "mean_velocity_xy": [
+    -0.06309766851380168,
+    -0.03045272693718008
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 5,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.264400624203431,
+   "ball_displacement": 4.229133549377951,
+   "mean_tilt_deg": 1.3493055232064766,
+   "max_tilt_deg": 1.7783377414618717,
+   "mean_abs_torque": 2.7074175319341838,
+   "mean_velocity_xy": [
+    0.0505276943579048,
+    0.04914433998382495
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 6,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.553923288286116,
+   "ball_displacement": 4.558857130526882,
+   "mean_tilt_deg": 1.3375035922037026,
+   "max_tilt_deg": 1.8125105305979972,
+   "mean_abs_torque": 2.730804890880751,
+   "mean_velocity_xy": [
+    0.07062628679161416,
+    -0.028018435136729598
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 7,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.286183860653856,
+   "ball_displacement": 4.306416524831552,
+   "mean_tilt_deg": 1.332850129163339,
+   "max_tilt_deg": 1.736652192790462,
+   "mean_abs_torque": 2.702168329852497,
+   "mean_velocity_xy": [
+    -0.05119642448327836,
+    0.05030285312701806
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 8,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.375444021107985,
+   "ball_displacement": 4.316803348132832,
+   "mean_tilt_deg": 1.317343905684991,
+   "max_tilt_deg": 1.7678978776318832,
+   "mean_abs_torque": 2.699706871197314,
+   "mean_velocity_xy": [
+    0.06165582596723339,
+    -0.03707950914329404
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 9,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.437791939921726,
+   "ball_displacement": 4.548524436799344,
+   "mean_tilt_deg": 1.3162243200546144,
+   "max_tilt_deg": 1.804948580601537,
+   "mean_abs_torque": 2.704928389461312,
+   "mean_velocity_xy": [
+    0.03267324996233469,
+    0.0684063146958784
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 10,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.454470218832433,
+   "ball_displacement": 4.466027744623974,
+   "mean_tilt_deg": 1.3382448842154262,
+   "max_tilt_deg": 1.796197104967276,
+   "mean_abs_torque": 2.7093671290703405,
+   "mean_velocity_xy": [
+    -0.06365079070615264,
+    0.038587132457546636
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 11,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.490658546249595,
+   "ball_displacement": 4.6051494826458415,
+   "mean_tilt_deg": 1.3447439244360337,
+   "max_tilt_deg": 1.8799244206358834,
+   "mean_abs_torque": 2.7075873494470883,
+   "mean_velocity_xy": [
+    0.031956300965468434,
+    0.06978352069967236
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 12,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.407438620465007,
+   "ball_displacement": 4.452143659116699,
+   "mean_tilt_deg": 1.2387132739395668,
+   "max_tilt_deg": 1.66561049087456,
+   "mean_abs_torque": 2.7761570660577104,
+   "mean_velocity_xy": [
+    0.005061871308167222,
+    -0.07402953992474398
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 13,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.432654251620916,
+   "ball_displacement": 4.372993751561261,
+   "mean_tilt_deg": 1.3573407982134693,
+   "max_tilt_deg": 1.8426407619839105,
+   "mean_abs_torque": 2.7105047095177004,
+   "mean_velocity_xy": [
+    -0.06018332813139534,
+    0.041108783885902
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 14,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.186600461583858,
+   "ball_displacement": 4.3313681745371655,
+   "mean_tilt_deg": 1.2552545951761716,
+   "max_tilt_deg": 1.6401271634705135,
+   "mean_abs_torque": 2.766192776810108,
+   "mean_velocity_xy": [
+    -0.01242577874754896,
+    0.07111202106621278
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 15,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.461976348547745,
+   "ball_displacement": 4.572609406054816,
+   "mean_tilt_deg": 1.3281818837250496,
+   "max_tilt_deg": 1.8603416362955463,
+   "mean_abs_torque": 2.696838437955132,
+   "mean_velocity_xy": [
+    0.06914720718619007,
+    -0.032041406537228805
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 16,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.438858592932961,
+   "ball_displacement": 4.5536631724211025,
+   "mean_tilt_deg": 1.3383498000217373,
+   "max_tilt_deg": 1.7961132915765718,
+   "mean_abs_torque": 2.702825287273786,
+   "mean_velocity_xy": [
+    -0.030886118690743054,
+    -0.06932535993383764
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 17,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.45569859481944,
+   "ball_displacement": 4.36780890077576,
+   "mean_tilt_deg": 1.3179267541535955,
+   "max_tilt_deg": 1.847309082218874,
+   "mean_abs_torque": 2.702065099514471,
+   "mean_velocity_xy": [
+    0.041573251140692616,
+    0.059758188272526463
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 18,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2197176149675455,
+   "ball_displacement": 4.203162301075375,
+   "mean_tilt_deg": 1.3609688780969693,
+   "max_tilt_deg": 1.8323476014203288,
+   "mean_abs_torque": 2.6984365031441855,
+   "mean_velocity_xy": [
+    0.054724894301691904,
+    -0.0437329100791646
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 19,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2156324605421345,
+   "ball_displacement": 4.2124883839303715,
+   "mean_tilt_deg": 1.3138772155293543,
+   "max_tilt_deg": 1.7861787939146967,
+   "mean_abs_torque": 2.6920574074085466,
+   "mean_velocity_xy": [
+    0.05135076340744511,
+    -0.04787778171678811
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 20,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.5248446317282145,
+   "ball_displacement": 4.521423416749921,
+   "mean_tilt_deg": 1.3274362889629474,
+   "max_tilt_deg": 1.8509288093748577,
+   "mean_abs_torque": 2.7227802459069634,
+   "mean_velocity_xy": [
+    -0.026777196705820412,
+    -0.07043910680942789
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 21,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.186562331690403,
+   "ball_displacement": 4.261777538305712,
+   "mean_tilt_deg": 1.289982499157479,
+   "max_tilt_deg": 1.685724511922568,
+   "mean_abs_torque": 2.742888631069209,
+   "mean_velocity_xy": [
+    -0.02792752630922753,
+    0.06530896563702497
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 22,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.448985529052562,
+   "ball_displacement": 4.606323237527176,
+   "mean_tilt_deg": 1.3298394359968324,
+   "max_tilt_deg": 1.725725615142279,
+   "mean_abs_torque": 2.7008440747559623,
+   "mean_velocity_xy": [
+    -0.03640699411539775,
+    -0.06759052484281217
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 23,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.419063650609527,
+   "ball_displacement": 4.524592610553655,
+   "mean_tilt_deg": 1.3078292296062224,
+   "max_tilt_deg": 1.807729189589082,
+   "mean_abs_torque": 2.7269096276191473,
+   "mean_velocity_xy": [
+    -0.021087748666150898,
+    -0.07240135621380493
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 24,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.397125343213963,
+   "ball_displacement": 4.458499943946251,
+   "mean_tilt_deg": 1.3052936614924797,
+   "max_tilt_deg": 1.8091231060689354,
+   "mean_abs_torque": 2.707586758937957,
+   "mean_velocity_xy": [
+    0.038844315116541996,
+    0.06334703976554475
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 25,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.215595105952679,
+   "ball_displacement": 4.2594272854864546,
+   "mean_tilt_deg": 1.3021607863734646,
+   "max_tilt_deg": 1.8055855523568605,
+   "mean_abs_torque": 2.7562619309704854,
+   "mean_velocity_xy": [
+    0.026769496029395237,
+    -0.06574981938447066
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 26,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.394786877499871,
+   "ball_displacement": 4.503140488056329,
+   "mean_tilt_deg": 1.3405549093734819,
+   "max_tilt_deg": 1.865996237265828,
+   "mean_abs_torque": 2.6899957758035247,
+   "mean_velocity_xy": [
+    -0.03912373502361617,
+    -0.06404832017755645
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 27,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.434642952977238,
+   "ball_displacement": 4.547410891501708,
+   "mean_tilt_deg": 1.344958197810358,
+   "max_tilt_deg": 1.7601584571634252,
+   "mean_abs_torque": 2.720776769554382,
+   "mean_velocity_xy": [
+    -0.026022951670528472,
+    -0.07118256529477471
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 28,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.294826890781336,
+   "ball_displacement": 4.2918631355706784,
+   "mean_tilt_deg": 1.3582310474706774,
+   "max_tilt_deg": 1.7396407488498646,
+   "mean_abs_torque": 2.708235061740808,
+   "mean_velocity_xy": [
+    -0.04882745417664152,
+    0.052274000764971525
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 29,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2394040325998255,
+   "ball_displacement": 4.251764913514218,
+   "mean_tilt_deg": 1.298906990904007,
+   "max_tilt_deg": 1.7321546850460188,
+   "mean_abs_torque": 2.6954067070817467,
+   "mean_velocity_xy": [
+    0.047700314649775644,
+    0.0524042852788107
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 30,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.416752115437312,
+   "ball_displacement": 4.503340009282213,
+   "mean_tilt_deg": 1.3248014673710886,
+   "max_tilt_deg": 1.768339084814697,
+   "mean_abs_torque": 2.7060068156162504,
+   "mean_velocity_xy": [
+    -0.0341099114811498,
+    -0.06685706440417138
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 31,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.439930480237249,
+   "ball_displacement": 4.504572067275423,
+   "mean_tilt_deg": 1.2505248517528897,
+   "max_tilt_deg": 1.6186561369132917,
+   "mean_abs_torque": 2.762935297791417,
+   "mean_velocity_xy": [
+    0.0025262634951517923,
+    0.07503368555220621
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 32,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.4468898085956035,
+   "ball_displacement": 4.526855481305201,
+   "mean_tilt_deg": 1.3375097352842447,
+   "max_tilt_deg": 1.7769326054071066,
+   "mean_abs_torque": 2.722875092918246,
+   "mean_velocity_xy": [
+    0.07196747744564523,
+    -0.02264997199533598
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 33,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.515227183908949,
+   "ball_displacement": 4.607936839691397,
+   "mean_tilt_deg": 1.3167176307913624,
+   "max_tilt_deg": 1.6943375672685443,
+   "mean_abs_torque": 2.749413370743145,
+   "mean_velocity_xy": [
+    -0.07550007566810146,
+    0.014064739059921023
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 34,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.388189712185395,
+   "ball_displacement": 4.18929931747701,
+   "mean_tilt_deg": 1.3324470275164835,
+   "max_tilt_deg": 1.7941996313377406,
+   "mean_abs_torque": 2.7264298414733803,
+   "mean_velocity_xy": [
+    0.04149563819134657,
+    -0.05615314380071013
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 35,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.340570971156283,
+   "ball_displacement": 4.56476439268901,
+   "mean_tilt_deg": 1.260043268516915,
+   "max_tilt_deg": 1.6676798297949937,
+   "mean_abs_torque": 2.76709532459643,
+   "mean_velocity_xy": [
+    -0.07601532959083329,
+    0.003121821167719422
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 36,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.538893301478142,
+   "ball_displacement": 4.724062450714043,
+   "mean_tilt_deg": 1.303873417061041,
+   "max_tilt_deg": 1.750246015745637,
+   "mean_abs_torque": 2.729905902485604,
+   "mean_velocity_xy": [
+    -0.07589665639865881,
+    0.020947535052815318
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 37,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.3723503661541985,
+   "ball_displacement": 4.416389678770997,
+   "mean_tilt_deg": 1.349781071136105,
+   "max_tilt_deg": 1.8001961508681124,
+   "mean_abs_torque": 2.7016981024131614,
+   "mean_velocity_xy": [
+    -0.036774814942367604,
+    -0.06376150123741037
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 38,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.144121815850296,
+   "ball_displacement": 4.183962873275254,
+   "mean_tilt_deg": 1.2896427781902484,
+   "max_tilt_deg": 1.624989844690006,
+   "mean_abs_torque": 2.7377760452010347,
+   "mean_velocity_xy": [
+    -0.029874399625767996,
+    0.06300929872762485
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 39,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.4506516970978405,
+   "ball_displacement": 4.489281656648447,
+   "mean_tilt_deg": 1.3085543940660382,
+   "max_tilt_deg": 1.7807741197893578,
+   "mean_abs_torque": 2.7252153245262907,
+   "mean_velocity_xy": [
+    -0.02149192084677925,
+    -0.07166821744569948
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 40,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.389215317802012,
+   "ball_displacement": 4.573639764076654,
+   "mean_tilt_deg": 1.2456547990743339,
+   "max_tilt_deg": 1.6871316589708036,
+   "mean_abs_torque": 2.774024965333523,
+   "mean_velocity_xy": [
+    -0.07622727786008426,
+    8.86435958351942e-05
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 41,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.545767970197424,
+   "ball_displacement": 4.557571123980261,
+   "mean_tilt_deg": 1.3029723122414612,
+   "max_tilt_deg": 1.750452928688999,
+   "mean_abs_torque": 2.7239952410691113,
+   "mean_velocity_xy": [
+    -0.025561643984512137,
+    -0.07152937049180169
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 42,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.459579933528505,
+   "ball_displacement": 4.467704374258191,
+   "mean_tilt_deg": 1.3206643686923558,
+   "max_tilt_deg": 1.7902128764185088,
+   "mean_abs_torque": 2.7174449630455784,
+   "mean_velocity_xy": [
+    -0.0689127554369249,
+    0.02820607732423026
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 43,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2970012944059945,
+   "ball_displacement": 4.217725218695885,
+   "mean_tilt_deg": 1.34174724716592,
+   "max_tilt_deg": 1.7640406925009686,
+   "mean_abs_torque": 2.707274926547707,
+   "mean_velocity_xy": [
+    -0.048489673924674535,
+    -0.0508939843150295
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 44,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.602493286410392,
+   "ball_displacement": 4.6462285850929534,
+   "mean_tilt_deg": 1.3131842791320432,
+   "max_tilt_deg": 1.6987351972819247,
+   "mean_abs_torque": 2.748845094093976,
+   "mean_velocity_xy": [
+    0.07568362890971413,
+    -0.016385952648527612
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 45,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.216869174877532,
+   "ball_displacement": 4.304101934699545,
+   "mean_tilt_deg": 1.3476646323711117,
+   "max_tilt_deg": 1.78289889296659,
+   "mean_abs_torque": 2.701468032693274,
+   "mean_velocity_xy": [
+    -0.04973611542237092,
+    0.05169365216231104
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 46,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2539276697457655,
+   "ball_displacement": 4.344890203826381,
+   "mean_tilt_deg": 1.3564127655284834,
+   "max_tilt_deg": 1.7883651220311612,
+   "mean_abs_torque": 2.691666140914448,
+   "mean_velocity_xy": [
+    0.050595128965113145,
+    -0.051807735944499854
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 47,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.236296998094211,
+   "ball_displacement": 4.265509003604781,
+   "mean_tilt_deg": 1.305338240138052,
+   "max_tilt_deg": 1.661309234201893,
+   "mean_abs_torque": 2.7451103521489233,
+   "mean_velocity_xy": [
+    0.06477929229356753,
+    0.02928633974140887
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 48,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2041972650071,
+   "ball_displacement": 4.266947001097964,
+   "mean_tilt_deg": 1.3171856068506027,
+   "max_tilt_deg": 1.7328740244207064,
+   "mean_abs_torque": 2.6968747901461914,
+   "mean_velocity_xy": [
+    0.052036170597439514,
+    0.048473617476581264
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.3",
+   "condition": "train_model+joint_friction_0.3",
+   "seed": 49,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.531335618225989,
+   "ball_displacement": 4.61671801220527,
+   "mean_tilt_deg": 1.3269697394914306,
+   "max_tilt_deg": 1.7686020576952524,
+   "mean_abs_torque": 2.7404276709027715,
+   "mean_velocity_xy": [
+    0.07426000405343924,
+    -0.020150211447337047
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 0,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.241543285672179,
+   "ball_displacement": 4.421882359289213,
+   "mean_tilt_deg": 1.3870241746590868,
+   "max_tilt_deg": 1.6485570006724573,
+   "mean_abs_torque": 2.6847311943885934,
+   "mean_velocity_xy": [
+    -0.05004071543161159,
+    -0.054104785360621674
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 1,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.430236422211393,
+   "ball_displacement": 4.626712647073273,
+   "mean_tilt_deg": 1.3799927364776512,
+   "max_tilt_deg": 1.6901318327386718,
+   "mean_abs_torque": 2.725537062850298,
+   "mean_velocity_xy": [
+    -0.017915465576339624,
+    -0.07500185155867636
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 2,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2905392438667205,
+   "ball_displacement": 4.516371276528519,
+   "mean_tilt_deg": 1.3863780617325818,
+   "max_tilt_deg": 1.6705943588829868,
+   "mean_abs_torque": 2.6854500479052015,
+   "mean_velocity_xy": [
+    -0.06206187304009186,
+    0.04259491232188648
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 3,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.314514149018454,
+   "ball_displacement": 4.568731692840026,
+   "mean_tilt_deg": 1.3623427786953293,
+   "max_tilt_deg": 1.6712130490766168,
+   "mean_abs_torque": 2.6872852443163433,
+   "mean_velocity_xy": [
+    -0.05921497092189086,
+    0.047872003151147396
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 4,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2365732036209875,
+   "ball_displacement": 4.355836545696147,
+   "mean_tilt_deg": 1.3823206612517607,
+   "max_tilt_deg": 1.6716600088840523,
+   "mean_abs_torque": 2.7300303533956414,
+   "mean_velocity_xy": [
+    -0.06508605748891973,
+    -0.03215850693907257
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 5,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.310976131902979,
+   "ball_displacement": 4.467030337928622,
+   "mean_tilt_deg": 1.4023696149269875,
+   "max_tilt_deg": 1.6545380236718807,
+   "mean_abs_torque": 2.699065865892747,
+   "mean_velocity_xy": [
+    0.05523264654616937,
+    0.049922265016550775
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 6,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.418041375775454,
+   "ball_displacement": 4.621250952658728,
+   "mean_tilt_deg": 1.3841175087421054,
+   "max_tilt_deg": 1.6774507852789935,
+   "mean_abs_torque": 2.7190937381164324,
+   "mean_velocity_xy": [
+    0.07087811904611264,
+    -0.030141391037243233
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 7,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.331641519117649,
+   "ball_displacement": 4.528692652845648,
+   "mean_tilt_deg": 1.3824077202657192,
+   "max_tilt_deg": 1.6823337722348326,
+   "mean_abs_torque": 2.700482274342613,
+   "mean_velocity_xy": [
+    -0.05077774883406638,
+    0.05584425253416749
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 8,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.362177946413918,
+   "ball_displacement": 4.489009918838245,
+   "mean_tilt_deg": 1.3847796270808996,
+   "max_tilt_deg": 1.6521382324475045,
+   "mean_abs_torque": 2.6923368581027662,
+   "mean_velocity_xy": [
+    0.06118337270350523,
+    -0.04305987984467437
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 9,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.36402134586499,
+   "ball_displacement": 4.611201336398519,
+   "mean_tilt_deg": 1.4168943189708625,
+   "max_tilt_deg": 1.7036866159820665,
+   "mean_abs_torque": 2.6930136843483043,
+   "mean_velocity_xy": [
+    0.03446614284896946,
+    0.0686915079548412
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 10,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.387208488400389,
+   "ball_displacement": 4.471264098791386,
+   "mean_tilt_deg": 1.3934103865818879,
+   "max_tilt_deg": 1.7361969904160979,
+   "mean_abs_torque": 2.707370480444466,
+   "mean_velocity_xy": [
+    -0.0641395446357296,
+    0.037940854450780145
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 11,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.328904833439986,
+   "ball_displacement": 4.614530020328346,
+   "mean_tilt_deg": 1.385928966800195,
+   "max_tilt_deg": 1.6742590650747726,
+   "mean_abs_torque": 2.6940569335983136,
+   "mean_velocity_xy": [
+    0.034519405547940606,
+    0.0687268458276689
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 12,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.447866147577656,
+   "ball_displacement": 4.630291187652597,
+   "mean_tilt_deg": 1.3758545729862195,
+   "max_tilt_deg": 1.6463065305345477,
+   "mean_abs_torque": 2.7845055558401715,
+   "mean_velocity_xy": [
+    -0.0005315327053725834,
+    -0.07716968925896894
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 13,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.428519274246154,
+   "ball_displacement": 4.56001579036085,
+   "mean_tilt_deg": 1.37549987806773,
+   "max_tilt_deg": 1.6702453267463622,
+   "mean_abs_torque": 2.7001460195471965,
+   "mean_velocity_xy": [
+    -0.06000422477991093,
+    0.04664260939177182
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 14,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.218611888204774,
+   "ball_displacement": 4.416929293647863,
+   "mean_tilt_deg": 1.3839914559059414,
+   "max_tilt_deg": 1.6377108447280502,
+   "mean_abs_torque": 2.765268337714747,
+   "mean_velocity_xy": [
+    -0.01631261228641524,
+    0.07178536610867217
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 15,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.295450976312935,
+   "ball_displacement": 4.532383062105653,
+   "mean_tilt_deg": 1.3854064131367747,
+   "max_tilt_deg": 1.6808910407143602,
+   "mean_abs_torque": 2.693618792455227,
+   "mean_velocity_xy": [
+    0.06652175242942886,
+    -0.03579253279909509
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 16,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.330625359390062,
+   "ball_displacement": 4.622661228068181,
+   "mean_tilt_deg": 1.3934848564179825,
+   "max_tilt_deg": 1.6895416970502186,
+   "mean_abs_torque": 2.690795296550575,
+   "mean_velocity_xy": [
+    -0.037147381790801695,
+    -0.06749744053456898
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 17,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.417138868771591,
+   "ball_displacement": 4.486525618283445,
+   "mean_tilt_deg": 1.3732450697928913,
+   "max_tilt_deg": 1.7404931643504278,
+   "mean_abs_torque": 2.694008568255648,
+   "mean_velocity_xy": [
+    0.04389966972545074,
+    0.060532499343286965
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 18,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.222000451475322,
+   "ball_displacement": 4.448172469621713,
+   "mean_tilt_deg": 1.391565371680475,
+   "max_tilt_deg": 1.6452058010610104,
+   "mean_abs_torque": 2.6914829152396984,
+   "mean_velocity_xy": [
+    0.05273025628692651,
+    -0.052112353457528696
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 19,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.246827896612462,
+   "ball_displacement": 4.439418399294662,
+   "mean_tilt_deg": 1.3881631972283939,
+   "max_tilt_deg": 1.6695941843767346,
+   "mean_abs_torque": 2.6887870476942317,
+   "mean_velocity_xy": [
+    0.05120647156765888,
+    -0.05340845203217672
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 20,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.459225404715103,
+   "ball_displacement": 4.568698740742816,
+   "mean_tilt_deg": 1.3835410281247822,
+   "max_tilt_deg": 1.7174005376805384,
+   "mean_abs_torque": 2.727538482029324,
+   "mean_velocity_xy": [
+    -0.02390278891388854,
+    -0.07229602002135824
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 21,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2869507493173575,
+   "ball_displacement": 4.479199498073859,
+   "mean_tilt_deg": 1.3920633110180198,
+   "max_tilt_deg": 1.6533443575611175,
+   "mean_abs_torque": 2.741091798762896,
+   "mean_velocity_xy": [
+    -0.026172826274575185,
+    0.06991496330227424
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 22,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.358734290803448,
+   "ball_displacement": 4.660159414461933,
+   "mean_tilt_deg": 1.385643435446354,
+   "max_tilt_deg": 1.6936125908063056,
+   "mean_abs_torque": 2.6885008095066225,
+   "mean_velocity_xy": [
+    -0.040255792204643114,
+    -0.06642285012306073
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 23,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.3701417932680595,
+   "ball_displacement": 4.624474321424647,
+   "mean_tilt_deg": 1.3624918835760815,
+   "max_tilt_deg": 1.7023146273451895,
+   "mean_abs_torque": 2.7197756253882837,
+   "mean_velocity_xy": [
+    -0.02354533336643754,
+    -0.07339010103073318
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 24,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.353789011055866,
+   "ball_displacement": 4.583874169761091,
+   "mean_tilt_deg": 1.394128138293797,
+   "max_tilt_deg": 1.6737862085921276,
+   "mean_abs_torque": 2.7043157749700324,
+   "mean_velocity_xy": [
+    0.03938784329156353,
+    0.06546172437048192
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 25,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.312626579260266,
+   "ball_displacement": 4.46978399817162,
+   "mean_tilt_deg": 1.4004475607475533,
+   "max_tilt_deg": 1.6785261260308673,
+   "mean_abs_torque": 2.746913876393306,
+   "mean_velocity_xy": [
+    0.03134573080692883,
+    -0.06758075738399379
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 26,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.298347288310311,
+   "ball_displacement": 4.577478273752582,
+   "mean_tilt_deg": 1.3992182421937274,
+   "max_tilt_deg": 1.6812990013940259,
+   "mean_abs_torque": 2.6812743101804015,
+   "mean_velocity_xy": [
+    -0.04376503469381628,
+    -0.062489878301197295
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 27,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.31899531605666,
+   "ball_displacement": 4.588353391955537,
+   "mean_tilt_deg": 1.4057562750701322,
+   "max_tilt_deg": 1.699911246580271,
+   "mean_abs_torque": 2.706215544193695,
+   "mean_velocity_xy": [
+    -0.028642008202291704,
+    -0.07090618639276156
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 28,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.331728150745479,
+   "ball_displacement": 4.519888765171943,
+   "mean_tilt_deg": 1.3873358272224126,
+   "max_tilt_deg": 1.64343684645321,
+   "mean_abs_torque": 2.7078245533345653,
+   "mean_velocity_xy": [
+    -0.04720000117516587,
+    0.05871108652200702
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 29,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.222607340270965,
+   "ball_displacement": 4.487814008385808,
+   "mean_tilt_deg": 1.3695291089550115,
+   "max_tilt_deg": 1.665828825875051,
+   "mean_abs_torque": 2.6761843115637705,
+   "mean_velocity_xy": [
+    0.05438025664629292,
+    0.05135527195523319
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 30,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.396719257139374,
+   "ball_displacement": 4.665396181657596,
+   "mean_tilt_deg": 1.3976351133370342,
+   "max_tilt_deg": 1.7112562600489487,
+   "mean_abs_torque": 2.700514407398598,
+   "mean_velocity_xy": [
+    -0.03777666117236743,
+    -0.06796332235153416
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 31,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.402544890938456,
+   "ball_displacement": 4.622613978681065,
+   "mean_tilt_deg": 1.3723031336264044,
+   "max_tilt_deg": 1.6722243792770783,
+   "mean_abs_torque": 2.763093813118008,
+   "mean_velocity_xy": [
+    0.008391411150571973,
+    0.07658521612470774
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 32,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.359842434765002,
+   "ball_displacement": 4.6122034711980415,
+   "mean_tilt_deg": 1.3930033262696548,
+   "max_tilt_deg": 1.6899285810631826,
+   "mean_abs_torque": 2.714304773573648,
+   "mean_velocity_xy": [
+    0.07214036105861282,
+    -0.026547581823913518
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 33,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.421699502263926,
+   "ball_displacement": 4.680372659165046,
+   "mean_tilt_deg": 1.3970577567499158,
+   "max_tilt_deg": 1.6842553847434594,
+   "mean_abs_torque": 2.7456728403823365,
+   "mean_velocity_xy": [
+    -0.07614572529860975,
+    0.016935095841139523
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 34,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.452530708989658,
+   "ball_displacement": 4.4179273998917505,
+   "mean_tilt_deg": 1.3976593358413971,
+   "max_tilt_deg": 1.666758567478241,
+   "mean_abs_torque": 2.730790630456715,
+   "mean_velocity_xy": [
+    0.04077926337300406,
+    -0.06130857415614678
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 35,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.398685438094639,
+   "ball_displacement": 4.736733725561721,
+   "mean_tilt_deg": 1.3903953185533118,
+   "max_tilt_deg": 1.6816180123022832,
+   "mean_abs_torque": 2.7691079423080556,
+   "mean_velocity_xy": [
+    -0.07867322968208736,
+    0.006551694858237941
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 36,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.4184518767127114,
+   "ball_displacement": 4.748158069358595,
+   "mean_tilt_deg": 1.3950013841921491,
+   "max_tilt_deg": 1.7049496676008473,
+   "mean_abs_torque": 2.726915483923805,
+   "mean_velocity_xy": [
+    -0.07553556124740991,
+    0.023598313292680483
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 37,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.31088982091904,
+   "ball_displacement": 4.579513454116767,
+   "mean_tilt_deg": 1.4003948284317609,
+   "max_tilt_deg": 1.6765759480767084,
+   "mean_abs_torque": 2.691835713071995,
+   "mean_velocity_xy": [
+    -0.0434422202933984,
+    -0.06275598258764035
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 38,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.202887423948884,
+   "ball_displacement": 4.370473340986821,
+   "mean_tilt_deg": 1.374589974057237,
+   "max_tilt_deg": 1.6272255228806425,
+   "mean_abs_torque": 2.738042123179271,
+   "mean_velocity_xy": [
+    -0.03089322414498477,
+    0.06596553930146429
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 39,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.434627086857093,
+   "ball_displacement": 4.631254518193514,
+   "mean_tilt_deg": 1.3687742118460795,
+   "max_tilt_deg": 1.678519231946865,
+   "mean_abs_torque": 2.7317657648324265,
+   "mean_velocity_xy": [
+    -0.022075641828761237,
+    -0.07396342216956893
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 40,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.302036414860067,
+   "ball_displacement": 4.603554847775053,
+   "mean_tilt_deg": 1.3845859767069646,
+   "max_tilt_deg": 1.661126211720051,
+   "mean_abs_torque": 2.7681922806019936,
+   "mean_velocity_xy": [
+    -0.07649418867427306,
+    -0.005958607058673836
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 41,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.439409792578968,
+   "ball_displacement": 4.596898835317624,
+   "mean_tilt_deg": 1.3876153393406307,
+   "max_tilt_deg": 1.6516808060503432,
+   "mean_abs_torque": 2.7231633764091594,
+   "mean_velocity_xy": [
+    -0.029641471980315637,
+    -0.07064869701155509
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 42,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.407879469610563,
+   "ball_displacement": 4.608530338133376,
+   "mean_tilt_deg": 1.3847198978228261,
+   "max_tilt_deg": 1.6656274368797974,
+   "mean_abs_torque": 2.703707699264139,
+   "mean_velocity_xy": [
+    -0.06970436629595679,
+    0.03226296736232605
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 43,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.342112271106504,
+   "ball_displacement": 4.451698657194536,
+   "mean_tilt_deg": 1.3899604781026242,
+   "max_tilt_deg": 1.6482987878688686,
+   "mean_abs_torque": 2.7010882728325813,
+   "mean_velocity_xy": [
+    -0.05472100727122883,
+    -0.05010495052622932
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 44,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.503723860753345,
+   "ball_displacement": 4.693589113319274,
+   "mean_tilt_deg": 1.399466927879055,
+   "max_tilt_deg": 1.697021305806999,
+   "mean_abs_torque": 2.744939483175583,
+   "mean_velocity_xy": [
+    0.07582794261999785,
+    -0.019222541668536562
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 45,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.206846647357995,
+   "ball_displacement": 4.429979021878016,
+   "mean_tilt_deg": 1.386430495972608,
+   "max_tilt_deg": 1.6518405053570537,
+   "mean_abs_torque": 2.703231793077721,
+   "mean_velocity_xy": [
+    -0.04801384675288563,
+    0.05608903637726086
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 46,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.328999477857429,
+   "ball_displacement": 4.5042156941796305,
+   "mean_tilt_deg": 1.4149923082778069,
+   "max_tilt_deg": 1.7266589012357032,
+   "mean_abs_torque": 2.7032829049211737,
+   "mean_velocity_xy": [
+    0.051479991951654334,
+    -0.05463839859283681
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 47,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.2996611806207765,
+   "ball_displacement": 4.418824854588424,
+   "mean_tilt_deg": 1.374970479243456,
+   "max_tilt_deg": 1.6330629414386708,
+   "mean_abs_torque": 2.7396087095624657,
+   "mean_velocity_xy": [
+    0.06646448973590881,
+    0.03172324275158502
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 48,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.231423933813984,
+   "ball_displacement": 4.461289627343414,
+   "mean_tilt_deg": 1.3716010514011323,
+   "max_tilt_deg": 1.691460296475427,
+   "mean_abs_torque": 2.694609136286063,
+   "mean_velocity_xy": [
+    0.056566038066700824,
+    0.04825892304882124
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+joint_friction_0.1",
+   "condition": "train_model+joint_friction_0.1",
+   "seed": 49,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.382431933497339,
+   "ball_displacement": 4.636524824242877,
+   "mean_tilt_deg": 1.385240584182749,
+   "max_tilt_deg": 1.6668061282291449,
+   "mean_abs_torque": 2.730862758775215,
+   "mean_velocity_xy": [
+    0.07370784886064081,
+    -0.02320867477076058
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 0,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.6429617035900055,
+   "ball_displacement": 4.853539667082066,
+   "mean_tilt_deg": 1.4983261892690027,
+   "max_tilt_deg": 1.7751739357065786,
+   "mean_abs_torque": 2.7164504128362568,
+   "mean_velocity_xy": [
+    -0.05149560881845396,
+    -0.062384060198405825
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 1,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.819234339648122,
+   "ball_displacement": 5.070534849344643,
+   "mean_tilt_deg": 1.5241129192634384,
+   "max_tilt_deg": 1.800562263616376,
+   "mean_abs_torque": 2.7576387539163716,
+   "mean_velocity_xy": [
+    -0.01886826838018731,
+    -0.08237563365528443
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 2,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.664435266535271,
+   "ball_displacement": 4.905690248282655,
+   "mean_tilt_deg": 1.4874828577408736,
+   "max_tilt_deg": 1.7936067525418466,
+   "mean_abs_torque": 2.72140250312745,
+   "mean_velocity_xy": [
+    -0.06911228120267288,
+    0.04368565148732475
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 3,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.68198775919369,
+   "ball_displacement": 4.971502139813401,
+   "mean_tilt_deg": 1.4777984254217664,
+   "max_tilt_deg": 1.7568576257961337,
+   "mean_abs_torque": 2.718134878740882,
+   "mean_velocity_xy": [
+    -0.06636575165546797,
+    0.049609437812005816
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 4,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.61812944662918,
+   "ball_displacement": 4.729987452853128,
+   "mean_tilt_deg": 1.502791900013909,
+   "max_tilt_deg": 1.7641339064277453,
+   "mean_abs_torque": 2.7463108137599885,
+   "mean_velocity_xy": [
+    -0.06832767168521763,
+    -0.039319088944759294
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 5,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.67378068696928,
+   "ball_displacement": 4.867847402395798,
+   "mean_tilt_deg": 1.5090579187291762,
+   "max_tilt_deg": 1.8077527633237798,
+   "mean_abs_torque": 2.7323579229908996,
+   "mean_velocity_xy": [
+    0.05748381393054559,
+    0.057252215926508976
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 6,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.796213230171355,
+   "ball_displacement": 5.055820251601661,
+   "mean_tilt_deg": 1.486666666631067,
+   "max_tilt_deg": 1.7848649454658851,
+   "mean_abs_torque": 2.752771740217208,
+   "mean_velocity_xy": [
+    0.07829968353424131,
+    -0.03113720901491112
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 7,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.713773208774797,
+   "ball_displacement": 4.924628463316844,
+   "mean_tilt_deg": 1.5004100712224304,
+   "max_tilt_deg": 1.7907129705057412,
+   "mean_abs_torque": 2.7236926038536335,
+   "mean_velocity_xy": [
+    -0.05810173434127701,
+    0.05797280009054225
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 8,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.731140209327707,
+   "ball_displacement": 4.906208190413213,
+   "mean_tilt_deg": 1.5019444739193375,
+   "max_tilt_deg": 1.8125355381468364,
+   "mean_abs_torque": 2.729005602767011,
+   "mean_velocity_xy": [
+    0.0687928627261487,
+    -0.044202910111100994
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 9,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.743802032048617,
+   "ball_displacement": 5.040887915143141,
+   "mean_tilt_deg": 1.5244996734987624,
+   "max_tilt_deg": 1.786066221256866,
+   "mean_abs_torque": 2.724159861687886,
+   "mean_velocity_xy": [
+    0.034173241397546704,
+    0.07675073910899814
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 10,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.800614098291702,
+   "ball_displacement": 4.975736511719799,
+   "mean_tilt_deg": 1.5075360161571687,
+   "max_tilt_deg": 1.7838586920834847,
+   "mean_abs_torque": 2.730958164026979,
+   "mean_velocity_xy": [
+    -0.07134173688339562,
+    0.04227961656406665
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 11,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.723001289316522,
+   "ball_displacement": 5.050209630716404,
+   "mean_tilt_deg": 1.5077320042578524,
+   "max_tilt_deg": 1.7858798699398568,
+   "mean_abs_torque": 2.727598277885238,
+   "mean_velocity_xy": [
+    0.034347974994425885,
+    0.07684290815931934
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 12,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.739228179643039,
+   "ball_displacement": 4.904656525274877,
+   "mean_tilt_deg": 1.531782377668749,
+   "max_tilt_deg": 1.8161088037055018,
+   "mean_abs_torque": 2.781070927926961,
+   "mean_velocity_xy": [
+    0.012009157737756392,
+    -0.08085732307322839
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 13,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.813731647241384,
+   "ball_displacement": 4.9551750762456575,
+   "mean_tilt_deg": 1.4737067260944303,
+   "max_tilt_deg": 1.784181404350551,
+   "mean_abs_torque": 2.7330779758481714,
+   "mean_velocity_xy": [
+    -0.06791732390659605,
+    0.04698644498488432
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 14,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.63644295354236,
+   "ball_displacement": 4.777843483776206,
+   "mean_tilt_deg": 1.5354822614422239,
+   "max_tilt_deg": 1.7863946943117701,
+   "mean_abs_torque": 2.7559844224227734,
+   "mean_velocity_xy": [
+    -0.028005918415713447,
+    0.07454341590407897
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 15,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.715545954926079,
+   "ball_displacement": 4.992622226051728,
+   "mean_tilt_deg": 1.5091701126747703,
+   "max_tilt_deg": 1.7933906601812513,
+   "mean_abs_torque": 2.723948064122284,
+   "mean_velocity_xy": [
+    0.07503222172696207,
+    -0.03597403856263176
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 16,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.688561151993173,
+   "ball_displacement": 5.004035625539491,
+   "mean_tilt_deg": 1.5058740047334462,
+   "max_tilt_deg": 1.805731157134471,
+   "mean_abs_torque": 2.726928240345629,
+   "mean_velocity_xy": [
+    -0.03656872924086407,
+    -0.07495590090883016
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 17,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.792639738961715,
+   "ball_displacement": 4.946939290075677,
+   "mean_tilt_deg": 1.478285202787567,
+   "max_tilt_deg": 1.7641183462338577,
+   "mean_abs_torque": 2.7241072018254004,
+   "mean_velocity_xy": [
+    0.05015687873627395,
+    0.0654379336879125
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 18,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.62536065276425,
+   "ball_displacement": 4.850516866702955,
+   "mean_tilt_deg": 1.507259016056913,
+   "max_tilt_deg": 1.771353752344594,
+   "mean_abs_torque": 2.716152017669454,
+   "mean_velocity_xy": [
+    0.060688845704380955,
+    -0.05340678353605107
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 19,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.639362478439521,
+   "ball_displacement": 4.846493148921425,
+   "mean_tilt_deg": 1.4977409484888262,
+   "max_tilt_deg": 1.8009491479577016,
+   "mean_abs_torque": 2.7172649626467784,
+   "mean_velocity_xy": [
+    0.058353447591095405,
+    -0.05585210231236874
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 20,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.802487340825909,
+   "ball_displacement": 5.003161440672985,
+   "mean_tilt_deg": 1.5116914324846058,
+   "max_tilt_deg": 1.7895656204521069,
+   "mean_abs_torque": 2.7504898714785195,
+   "mean_velocity_xy": [
+    -0.027965130131829836,
+    -0.07855686155328917
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 21,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.676864665247827,
+   "ball_displacement": 4.8669414903777755,
+   "mean_tilt_deg": 1.5253727582762362,
+   "max_tilt_deg": 1.7807395935488284,
+   "mean_abs_torque": 2.7528382119086525,
+   "mean_velocity_xy": [
+    -0.03450532693367537,
+    0.07341074731767004
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 22,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.7157106712334125,
+   "ball_displacement": 5.034630028412601,
+   "mean_tilt_deg": 1.5058140415254921,
+   "max_tilt_deg": 1.7602494740779449,
+   "mean_abs_torque": 2.7241856305198957,
+   "mean_velocity_xy": [
+    -0.039752254603304706,
+    -0.07389675462202745
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 23,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.736371443313319,
+   "ball_displacement": 5.0591328826627295,
+   "mean_tilt_deg": 1.5050946880857479,
+   "max_tilt_deg": 1.7825823812531205,
+   "mean_abs_torque": 2.74412942881139,
+   "mean_velocity_xy": [
+    -0.023636570712236044,
+    -0.08093816332081964
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 24,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.797746140477399,
+   "ball_displacement": 5.080793330853671,
+   "mean_tilt_deg": 1.4914267525223273,
+   "max_tilt_deg": 1.7837826497235714,
+   "mean_abs_torque": 2.715550590682806,
+   "mean_velocity_xy": [
+    0.043529463157072276,
+    0.07263518026745623
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 25,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.679981151203546,
+   "ball_displacement": 4.820102688858764,
+   "mean_tilt_deg": 1.5076910342378116,
+   "max_tilt_deg": 1.8030667963168743,
+   "mean_abs_torque": 2.7589087104864207,
+   "mean_velocity_xy": [
+    0.03445685141633895,
+    -0.07257027501521605
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 26,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.7067071004750085,
+   "ball_displacement": 5.007809711899729,
+   "mean_tilt_deg": 1.5169118842959595,
+   "max_tilt_deg": 1.7819944589390415,
+   "mean_abs_torque": 2.7118482665237926,
+   "mean_velocity_xy": [
+    -0.0452605046170694,
+    -0.07012589929921287
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 27,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.720630498226717,
+   "ball_displacement": 5.05999865021328,
+   "mean_tilt_deg": 1.5278835330645535,
+   "max_tilt_deg": 1.7801256812069304,
+   "mean_abs_torque": 2.7363098032006423,
+   "mean_velocity_xy": [
+    -0.0278673842183166,
+    -0.07959595601243447
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 28,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.712558026838253,
+   "ball_displacement": 4.901087370314199,
+   "mean_tilt_deg": 1.5025740956403344,
+   "max_tilt_deg": 1.7464271306411596,
+   "mean_abs_torque": 2.7345000780288906,
+   "mean_velocity_xy": [
+    -0.0544999629990612,
+    0.06084536851404299
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 29,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.598385372002104,
+   "ball_displacement": 4.826939392311399,
+   "mean_tilt_deg": 1.4845584600587496,
+   "max_tilt_deg": 1.7480675543805844,
+   "mean_abs_torque": 2.7186862939548493,
+   "mean_velocity_xy": [
+    0.05591229141110404,
+    0.05784337162161255
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 30,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.746306162934169,
+   "ball_displacement": 5.078763458544078,
+   "mean_tilt_deg": 1.5167847474795089,
+   "max_tilt_deg": 1.7901244568266383,
+   "mean_abs_torque": 2.7170529215383024,
+   "mean_velocity_xy": [
+    -0.03838403623655995,
+    -0.07544283157851805
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 31,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.714635986185783,
+   "ball_displacement": 4.943572398339329,
+   "mean_tilt_deg": 1.5208636620503404,
+   "max_tilt_deg": 1.8055111918070907,
+   "mean_abs_torque": 2.7718759328118443,
+   "mean_velocity_xy": [
+    -0.002301711651090877,
+    0.08236071694097154
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 32,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.7640009903974745,
+   "ball_displacement": 5.04830832475748,
+   "mean_tilt_deg": 1.5205634122941374,
+   "max_tilt_deg": 1.8011325883284306,
+   "mean_abs_torque": 2.7455426005645376,
+   "mean_velocity_xy": [
+    0.0806648602377373,
+    -0.023926194989123097
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 33,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.753712364950135,
+   "ball_displacement": 5.011992584257004,
+   "mean_tilt_deg": 1.5191741875491045,
+   "max_tilt_deg": 1.7862818135297855,
+   "mean_abs_torque": 2.7705435319120926,
+   "mean_velocity_xy": [
+    -0.08284234370420748,
+    0.01072115752408559
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 34,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.863829880128503,
+   "ball_displacement": 4.834214707893511,
+   "mean_tilt_deg": 1.5269623527707037,
+   "max_tilt_deg": 1.8067947711096417,
+   "mean_abs_torque": 2.750747610350758,
+   "mean_velocity_xy": [
+    0.0476526149296157,
+    -0.06496762802291058
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 35,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.736095668331347,
+   "ball_displacement": 5.054852806913045,
+   "mean_tilt_deg": 1.5463110724154931,
+   "max_tilt_deg": 1.796962905419525,
+   "mean_abs_torque": 2.7803185162561217,
+   "mean_velocity_xy": [
+    -0.08416376268694507,
+    -0.003756353169613543
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 36,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.7910952472041455,
+   "ball_displacement": 5.136608932619953,
+   "mean_tilt_deg": 1.5216600435020524,
+   "max_tilt_deg": 1.8046204383942002,
+   "mean_abs_torque": 2.7637149501291787,
+   "mean_velocity_xy": [
+    -0.08282725807795024,
+    0.021650471358007694
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 37,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.632935756589607,
+   "ball_displacement": 4.921876492372015,
+   "mean_tilt_deg": 1.4998363559084087,
+   "max_tilt_deg": 1.773668049606792,
+   "mean_abs_torque": 2.719873906029797,
+   "mean_velocity_xy": [
+    -0.0426065859831913,
+    -0.07009856552111916
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 38,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.60850317835441,
+   "ball_displacement": 4.758241795029008,
+   "mean_tilt_deg": 1.5113453787591653,
+   "max_tilt_deg": 1.7825155958630405,
+   "mean_abs_torque": 2.7491892863667733,
+   "mean_velocity_xy": [
+    -0.038115346760143484,
+    0.06954386746830037
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 39,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.791508877653584,
+   "ball_displacement": 5.0858261907899305,
+   "mean_tilt_deg": 1.5183643431131832,
+   "max_tilt_deg": 1.8043902182591292,
+   "mean_abs_torque": 2.7525960903134896,
+   "mean_velocity_xy": [
+    -0.022394288706744123,
+    -0.08175201839650606
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 40,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.681520215709222,
+   "ball_displacement": 4.931129909833666,
+   "mean_tilt_deg": 1.516683613281104,
+   "max_tilt_deg": 1.7963012405680137,
+   "mean_abs_torque": 2.7712579529719403,
+   "mean_velocity_xy": [
+    -0.08086544680436776,
+    -0.014670912594710409
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 41,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.839256305653951,
+   "ball_displacement": 5.019073406288912,
+   "mean_tilt_deg": 1.5101663285496028,
+   "max_tilt_deg": 1.7855987562592208,
+   "mean_abs_torque": 2.7528577962845278,
+   "mean_velocity_xy": [
+    -0.028074381203895705,
+    -0.07879946892404173
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 42,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.809272289606155,
+   "ball_displacement": 5.045675489905261,
+   "mean_tilt_deg": 1.5024455512403274,
+   "max_tilt_deg": 1.8036535786355485,
+   "mean_abs_torque": 2.7298674521114386,
+   "mean_velocity_xy": [
+    -0.07818201139646754,
+    0.030975367847411804
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 43,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.73061633010785,
+   "ball_displacement": 4.841734187135385,
+   "mean_tilt_deg": 1.4981865112451387,
+   "max_tilt_deg": 1.777077554846397,
+   "mean_abs_torque": 2.7278516499364307,
+   "mean_velocity_xy": [
+    -0.057108959013684416,
+    -0.05701176881476631
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 44,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.879052157719151,
+   "ball_displacement": 5.11796014249957,
+   "mean_tilt_deg": 1.530697336476688,
+   "max_tilt_deg": 1.806014316374123,
+   "mean_abs_torque": 2.7686975116281918,
+   "mean_velocity_xy": [
+    0.08369639320834828,
+    -0.016458749532957975
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 45,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.645192777034409,
+   "ball_displacement": 4.86790684460873,
+   "mean_tilt_deg": 1.5106054621065823,
+   "max_tilt_deg": 1.760040836742005,
+   "mean_abs_torque": 2.723822720804057,
+   "mean_velocity_xy": [
+    -0.05649078756914014,
+    0.0582336394742781
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 46,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.721620555175563,
+   "ball_displacement": 4.915263710324128,
+   "mean_tilt_deg": 1.5353099508988381,
+   "max_tilt_deg": 1.7996933739644096,
+   "mean_abs_torque": 2.7294607811816824,
+   "mean_velocity_xy": [
+    0.05957749332829233,
+    -0.056227952670331864
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 47,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.661715601333155,
+   "ball_displacement": 4.782972113065381,
+   "mean_tilt_deg": 1.5128832339224954,
+   "max_tilt_deg": 1.7743688406436735,
+   "mean_abs_torque": 2.7571221303617452,
+   "mean_velocity_xy": [
+    0.06949180665254456,
+    0.03905843892217987
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 48,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.605881818404957,
+   "ball_displacement": 4.8641731191561055,
+   "mean_tilt_deg": 1.4901456935046271,
+   "max_tilt_deg": 1.7523597353446074,
+   "mean_abs_torque": 2.715345847314116,
+   "mean_velocity_xy": [
+    0.058571162959969975,
+    0.05605079061628729
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "train_model+uniform_armature_0.01",
+   "condition": "train_model+uniform_armature_0.01",
+   "seed": 49,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.747244355007856,
+   "ball_displacement": 5.045261908521263,
+   "mean_tilt_deg": 1.508861298581781,
+   "max_tilt_deg": 1.7747477080932548,
+   "mean_abs_torque": 2.7586862732566977,
+   "mean_velocity_xy": [
+    0.0817289165159719,
+    -0.01977688650928054
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 0,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 27.25947022164257,
+   "ball_displacement": 3.8761885483266427,
+   "mean_tilt_deg": 2.3907704104940524,
+   "max_tilt_deg": 7.681889323875348,
+   "mean_abs_torque": 4.9062435101595385,
+   "mean_velocity_xy": [
+    -0.03760272062610061,
+    -0.05253190857739185
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 1,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.319999999999636,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.6377974140292944,
+   "ball_displacement": 0.9321508578590967,
+   "mean_tilt_deg": 3.7784957741955245,
+   "max_tilt_deg": 44.8998309586528,
+   "mean_abs_torque": 5.2330326408784416,
+   "mean_velocity_xy": [
+    -0.11195453740557064,
+    -0.13478480138491242
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 2,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.539999999999502,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 3.347853439941509,
+   "ball_displacement": 0.8440292201730222,
+   "mean_tilt_deg": 4.598847064717972,
+   "max_tilt_deg": 44.16496975418892,
+   "mean_abs_torque": 5.3986991979480194,
+   "mean_velocity_xy": [
+    -0.12896884525517963,
+    -0.0047545459563446335
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 3,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 4.439999999999733,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.865919197082528,
+   "ball_displacement": 0.6632018316308177,
+   "mean_tilt_deg": 4.818385718160538,
+   "max_tilt_deg": 37.80725393735556,
+   "mean_abs_torque": 5.270130581555966,
+   "mean_velocity_xy": [
+    -0.1462096270274921,
+    0.030562668551506054
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 4,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 4.259999999999753,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.4495514636096278,
+   "ball_displacement": 0.490529635293945,
+   "mean_tilt_deg": 3.756760468031684,
+   "max_tilt_deg": 45.28829111258524,
+   "mean_abs_torque": 4.687313471333548,
+   "mean_velocity_xy": [
+    -0.11224334186916447,
+    0.025699191528024346
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 5,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.999999999999781,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.9584152586630916,
+   "ball_displacement": 1.0390877373928868,
+   "mean_tilt_deg": 4.489751289143894,
+   "max_tilt_deg": 44.138646273140445,
+   "mean_abs_torque": 5.270172840907044,
+   "mean_velocity_xy": [
+    0.24564099968454917,
+    0.08451010086965638
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 6,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 21.779999999998807,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 11.182094983787701,
+   "ball_displacement": 5.02279699492557,
+   "mean_tilt_deg": 3.410257664614528,
+   "max_tilt_deg": 30.612594774120776,
+   "mean_abs_torque": 5.268018138133496,
+   "mean_velocity_xy": [
+    0.18489280771723565,
+    0.13783314724172807
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 7,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 20.97999999999925,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 10.066602067710464,
+   "ball_displacement": 2.3492445230473185,
+   "mean_tilt_deg": 3.758009293061047,
+   "max_tilt_deg": 45.213204085403284,
+   "mean_abs_torque": 5.115430053308531,
+   "mean_velocity_xy": [
+    -0.10833264672311156,
+    -0.02832904155165846
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 8,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 34.99999999999681,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 17.06264519551659,
+   "ball_displacement": 2.2830312186683384,
+   "mean_tilt_deg": 3.0349150795476185,
+   "max_tilt_deg": 41.95351373584686,
+   "mean_abs_torque": 5.1430889007459895,
+   "mean_velocity_xy": [
+    0.06489164690498703,
+    -0.006630011777890531
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 9,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 7.419999999999405,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 3.288534248963853,
+   "ball_displacement": 1.5640544176669753,
+   "mean_tilt_deg": 4.626949618378031,
+   "max_tilt_deg": 27.76457799834191,
+   "mean_abs_torque": 5.208006350615702,
+   "mean_velocity_xy": [
+    -0.10842363585330889,
+    0.18076592557630916
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 10,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 39.56000000000238,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 17.194603123180702,
+   "ball_displacement": 2.7107137388236113,
+   "mean_tilt_deg": 2.4917569503064807,
+   "max_tilt_deg": 15.955016904615109,
+   "mean_abs_torque": 4.891293265722434,
+   "mean_velocity_xy": [
+    -0.035164028668017724,
+    0.058810697423128284
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 11,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 27.000658896317454,
+   "ball_displacement": 3.4102229857465507,
+   "mean_tilt_deg": 2.7632449541833197,
+   "max_tilt_deg": 8.406274227636157,
+   "mean_abs_torque": 4.940920467763888,
+   "mean_velocity_xy": [
+    0.011762526859786118,
+    0.055606593022484566
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 12,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.619999999999493,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.2844333290605903,
+   "ball_displacement": 0.09996463603434805,
+   "mean_tilt_deg": 3.57139852349655,
+   "max_tilt_deg": 38.10903810868925,
+   "mean_abs_torque": 5.1076442127629935,
+   "mean_velocity_xy": [
+    -0.0046536464285524244,
+    -0.014365430745024827
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 13,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 17.720000000001058,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 7.613306943018585,
+   "ball_displacement": 1.3629898053861396,
+   "mean_tilt_deg": 3.9265295670840947,
+   "max_tilt_deg": 43.41024154761415,
+   "mean_abs_torque": 5.246677228185166,
+   "mean_velocity_xy": [
+    -0.07484539313320092,
+    0.01773613692303224
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 14,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.7599999999994775,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.0930851814574747,
+   "ball_displacement": 0.5182793140961397,
+   "mean_tilt_deg": 2.9503392367251893,
+   "max_tilt_deg": 36.91934224266602,
+   "mean_abs_torque": 4.699450961771043,
+   "mean_velocity_xy": [
+    0.0471670070957871,
+    0.060442849846264045
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 15,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 26.13999999999639,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 13.304203692378433,
+   "ball_displacement": 4.029044875389848,
+   "mean_tilt_deg": 3.683759472650073,
+   "max_tilt_deg": 40.90578787837995,
+   "mean_abs_torque": 5.160825183390988,
+   "mean_velocity_xy": [
+    0.10525258604542208,
+    0.11260094215731958
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 16,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 43.84000000000761,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 20.10703762952812,
+   "ball_displacement": 2.4872011750677907,
+   "mean_tilt_deg": 2.8242873975799774,
+   "max_tilt_deg": 52.53397396205639,
+   "mean_abs_torque": 4.938783092155585,
+   "mean_velocity_xy": [
+    -0.02675679638885338,
+    -0.05002774836987726
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 17,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.91999999999957,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.427392929881293,
+   "ball_displacement": 0.48483002173025674,
+   "mean_tilt_deg": 4.470727028564911,
+   "max_tilt_deg": 44.11344675275328,
+   "mean_abs_torque": 5.152562569450995,
+   "mean_velocity_xy": [
+    0.010218363701543625,
+    0.08125698501174346
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 18,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 50.04000000001519,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 22.881489114233847,
+   "ball_displacement": 1.5541781011994478,
+   "mean_tilt_deg": 2.6525955266476036,
+   "max_tilt_deg": 27.770448141128597,
+   "mean_abs_torque": 4.94377311632195,
+   "mean_velocity_xy": [
+    0.002202961641228476,
+    -0.03098048967793689
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 19,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 42.680000000006196,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 19.73289208008925,
+   "ball_displacement": 2.978095156892404,
+   "mean_tilt_deg": 2.7851939578317997,
+   "max_tilt_deg": 46.89063265815838,
+   "mean_abs_torque": 5.0451742256395,
+   "mean_velocity_xy": [
+    0.05232178131769384,
+    -0.04616603482855844
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 20,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 25.77034345178769,
+   "ball_displacement": 3.675756120590924,
+   "mean_tilt_deg": 2.7114773252060296,
+   "max_tilt_deg": 41.05996666004758,
+   "mean_abs_torque": 4.831650672696297,
+   "mean_velocity_xy": [
+    0.043867714250434384,
+    -0.04276365339229023
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 21,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 53.700000000019664,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 25.880497100980744,
+   "ball_displacement": 3.720901709517414,
+   "mean_tilt_deg": 3.450334558619091,
+   "max_tilt_deg": 49.37412943683832,
+   "mean_abs_torque": 5.207452129919091,
+   "mean_velocity_xy": [
+    -0.049290311973631075,
+    0.048699520886315795
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 22,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 33.399999999994854,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 15.622901551372657,
+   "ball_displacement": 2.5134336822520145,
+   "mean_tilt_deg": 3.078553220934016,
+   "max_tilt_deg": 35.0601358852182,
+   "mean_abs_torque": 5.082015682860999,
+   "mean_velocity_xy": [
+    -0.04796062868634278,
+    -0.05798894440766453
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 23,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.2799999999996405,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.27540991093895,
+   "ball_displacement": 0.9945305115669804,
+   "mean_tilt_deg": 3.467851688537011,
+   "max_tilt_deg": 39.14114897336956,
+   "mean_abs_torque": 5.057392254030083,
+   "mean_velocity_xy": [
+    0.013493744745877483,
+    -0.1878740918605528
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 24,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 50.600000000015875,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 20.95967418416692,
+   "ball_displacement": 2.1363294791754206,
+   "mean_tilt_deg": 2.5476324647242525,
+   "max_tilt_deg": 47.70355043618612,
+   "mean_abs_torque": 4.736366918643902,
+   "mean_velocity_xy": [
+    0.01517233885732875,
+    0.039399547293229975
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 25,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 45.32000000000942,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 19.086042597132007,
+   "ball_displacement": 1.9471444595496523,
+   "mean_tilt_deg": 2.784479038591558,
+   "max_tilt_deg": 45.27369404492582,
+   "mean_abs_torque": 4.811528927171075,
+   "mean_velocity_xy": [
+    -0.0019470610012851397,
+    -0.04292021140742774
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 26,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.9799999999997833,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.888539157825734,
+   "ball_displacement": 0.9785213542762453,
+   "mean_tilt_deg": 5.3900432956079545,
+   "max_tilt_deg": 42.082007559217345,
+   "mean_abs_torque": 5.358560489993682,
+   "mean_velocity_xy": [
+    -0.09971925777056316,
+    -0.2247287934687628
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 27,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 26.1396409117865,
+   "ball_displacement": 2.3350916417033893,
+   "mean_tilt_deg": 2.429306922261869,
+   "max_tilt_deg": 8.312602670290815,
+   "mean_abs_torque": 4.856741640807192,
+   "mean_velocity_xy": [
+    0.007153523791177438,
+    -0.03825510323864091
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 28,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.9799999999997833,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.5809614519887794,
+   "ball_displacement": 0.5446591753821236,
+   "mean_tilt_deg": 4.162515214986641,
+   "max_tilt_deg": 40.81481950389945,
+   "mean_abs_torque": 5.16878078610627,
+   "mean_velocity_xy": [
+    -0.05814572523446155,
+    0.12388193622692956
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 29,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 4.659999999999709,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.5245097721666756,
+   "ball_displacement": 0.4401931502388001,
+   "mean_tilt_deg": 3.81939586802258,
+   "max_tilt_deg": 44.58882567287089,
+   "mean_abs_torque": 4.642498459538922,
+   "mean_velocity_xy": [
+    0.08227819478882045,
+    0.04640449806379687
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 30,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 45.88000000001011,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 20.233907769251314,
+   "ball_displacement": 2.884354338288861,
+   "mean_tilt_deg": 2.7407713884366953,
+   "max_tilt_deg": 47.0607661481389,
+   "mean_abs_torque": 4.952564789302936,
+   "mean_velocity_xy": [
+    -0.015049290638221326,
+    -0.0610395234668709
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 31,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 34.89999999999669,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 15.889315933614046,
+   "ball_displacement": 1.9581848407431723,
+   "mean_tilt_deg": 2.954070197227692,
+   "max_tilt_deg": 38.31856557153786,
+   "mean_abs_torque": 5.045487042067287,
+   "mean_velocity_xy": [
+    -0.04968112984787128,
+    0.026075722268648332
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 32,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.699999999999594,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.8424125228521808,
+   "ball_displacement": 0.69485279800741,
+   "mean_tilt_deg": 3.1215222933936406,
+   "max_tilt_deg": 40.04654062599226,
+   "mean_abs_torque": 4.3710987766871785,
+   "mean_velocity_xy": [
+    0.11179083288365053,
+    -0.048614759219316496
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 33,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 39.160000000001894,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 18.14397304923631,
+   "ball_displacement": 3.219429749408749,
+   "mean_tilt_deg": 2.8433728574218837,
+   "max_tilt_deg": 29.126020971937177,
+   "mean_abs_torque": 4.9849409332056,
+   "mean_velocity_xy": [
+    -0.05244857472121597,
+    0.06330871051974024
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 34,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 2.3599999999999617,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 0.8257515995852326,
+   "ball_displacement": 0.27739818161024254,
+   "mean_tilt_deg": 5.585962739955162,
+   "max_tilt_deg": 38.98958757616846,
+   "mean_abs_torque": 5.176476058351543,
+   "mean_velocity_xy": [
+    -0.03259758780717913,
+    -0.11293106551590895
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 35,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 27.295458330740537,
+   "ball_displacement": 6.483619550695476,
+   "mean_tilt_deg": 2.802330678705168,
+   "max_tilt_deg": 11.783382953641505,
+   "mean_abs_torque": 4.949339995876645,
+   "mean_velocity_xy": [
+    -0.10204937046863122,
+    0.03553814863856426
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 36,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 29.039999999994784,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 12.337298219003214,
+   "ball_displacement": 1.713147883386694,
+   "mean_tilt_deg": 2.665070018959192,
+   "max_tilt_deg": 35.299744331572825,
+   "mean_abs_torque": 4.782943355262482,
+   "mean_velocity_xy": [
+    -0.04684646586989315,
+    -0.035854522483307776
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 37,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.219999999999537,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.5740994047662262,
+   "ball_displacement": 1.1001140256597315,
+   "mean_tilt_deg": 3.4367432533145146,
+   "max_tilt_deg": 44.58367196639272,
+   "mean_abs_torque": 4.843930708065793,
+   "mean_velocity_xy": [
+    -0.05694595274311171,
+    -0.16744899901532112
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 38,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 11.38000000000047,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 4.117990919876489,
+   "ball_displacement": 1.3805183904586913,
+   "mean_tilt_deg": 3.6966744991959852,
+   "max_tilt_deg": 31.01794925655819,
+   "mean_abs_torque": 4.78154694455306,
+   "mean_velocity_xy": [
+    -0.11055327176786583,
+    -0.0499431275489986
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 39,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 29.439999999994562,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 12.949061330680943,
+   "ball_displacement": 1.4710298964833712,
+   "mean_tilt_deg": 2.446930608383239,
+   "max_tilt_deg": 39.62862281255968,
+   "mean_abs_torque": 4.925344880056208,
+   "mean_velocity_xy": [
+    -0.020848576084383116,
+    -0.04540972112341012
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 40,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 53.86000000001986,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 24.590180111860416,
+   "ball_displacement": 4.213765768914483,
+   "mean_tilt_deg": 2.772899430817845,
+   "max_tilt_deg": 41.36408954824781,
+   "mean_abs_torque": 4.998346202520949,
+   "mean_velocity_xy": [
+    -0.04953723294965571,
+    -0.06055461224162241
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 41,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 29.51428153806575,
+   "ball_displacement": 6.775389003094744,
+   "mean_tilt_deg": 3.3950179846307544,
+   "max_tilt_deg": 12.62195076775283,
+   "mean_abs_torque": 5.091967309899532,
+   "mean_velocity_xy": [
+    -0.00928977697548329,
+    -0.11254038324666213
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 42,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.4399999999998427,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.1651838811511164,
+   "ball_displacement": 0.3417576860684108,
+   "mean_tilt_deg": 5.2709497539375265,
+   "max_tilt_deg": 42.250174832362,
+   "mean_abs_torque": 4.856234544940265,
+   "mean_velocity_xy": [
+    -0.09679258925909616,
+    0.02238866822574709
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 43,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.5599999999998295,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.1281835539034255,
+   "ball_displacement": 0.45508323989333804,
+   "mean_tilt_deg": 4.057408878510484,
+   "max_tilt_deg": 39.23588505170798,
+   "mean_abs_torque": 4.703360587033486,
+   "mean_velocity_xy": [
+    -0.1107885254818806,
+    -0.06377317331600929
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 44,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 42.58000000000607,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 18.961794499624517,
+   "ball_displacement": 3.1789340024817703,
+   "mean_tilt_deg": 3.028393189803037,
+   "max_tilt_deg": 45.544824877587885,
+   "mean_abs_torque": 4.967204002468252,
+   "mean_velocity_xy": [
+    0.05670992557492553,
+    0.048557064877790365
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 45,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 25.514082111898627,
+   "ball_displacement": 3.0240103587778533,
+   "mean_tilt_deg": 2.296760816145189,
+   "max_tilt_deg": 7.53676441373353,
+   "mean_abs_torque": 4.791842049628007,
+   "mean_velocity_xy": [
+    -0.04583524492429745,
+    0.020959669021813027
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 46,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.6599999999998185,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.3007852847405652,
+   "ball_displacement": 0.5142242999266795,
+   "mean_tilt_deg": 5.0397567696149945,
+   "max_tilt_deg": 43.47846932850785,
+   "mean_abs_torque": 5.068195331060324,
+   "mean_velocity_xy": [
+    0.10875174531812648,
+    -0.08895431560137333
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 47,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 26.49771128439602,
+   "ball_displacement": 1.1301220352806356,
+   "mean_tilt_deg": 2.790203486948488,
+   "max_tilt_deg": 10.161476998473375,
+   "mean_abs_torque": 4.91715053980219,
+   "mean_velocity_xy": [
+    0.014017679204806436,
+    0.01258076823287759
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 48,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 38.360000000000916,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 17.492098689190552,
+   "ball_displacement": 2.8004531797026293,
+   "mean_tilt_deg": 2.8970439724339827,
+   "max_tilt_deg": 41.41221846768018,
+   "mean_abs_torque": 4.969919164623766,
+   "mean_velocity_xy": [
+    0.031407234553429995,
+    0.06590329861503263
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie-joint_friction",
+   "condition": "menagerie-joint_friction",
+   "seed": 49,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.8599999999997965,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.603456413287804,
+   "ball_displacement": 0.45347355310766657,
+   "mean_tilt_deg": 4.617372523316058,
+   "max_tilt_deg": 38.87917951653016,
+   "mean_abs_torque": 5.1181294271599915,
+   "mean_velocity_xy": [
+    0.10870950086563091,
+    -0.044540326262834766
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 0,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 4.259999999999753,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.4452562557062159,
+   "ball_displacement": 0.6791916309406701,
+   "mean_tilt_deg": 3.4413973986995967,
+   "max_tilt_deg": 36.63621857496631,
+   "mean_abs_torque": 4.710726865708821,
+   "mean_velocity_xy": [
+    -0.11082089689234131,
+    -0.11462171729172636
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 1,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 29.519999999994518,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 13.362593755992979,
+   "ball_displacement": 1.7128170863988248,
+   "mean_tilt_deg": 2.5933770740038997,
+   "max_tilt_deg": 43.47704272741123,
+   "mean_abs_torque": 5.049077646458357,
+   "mean_velocity_xy": [
+    0.008092982916300891,
+    -0.05745507958228348
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 2,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 21.599999999998907,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 10.213106514699378,
+   "ball_displacement": 1.741175357910712,
+   "mean_tilt_deg": 2.7038061548555583,
+   "max_tilt_deg": 48.85573045952897,
+   "mean_abs_torque": 5.157303598755352,
+   "mean_velocity_xy": [
+    -0.07680061786364857,
+    0.024487392741577508
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 3,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.7799999999998053,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.584468678917885,
+   "ball_displacement": 0.6076623241357683,
+   "mean_tilt_deg": 3.854464686957266,
+   "max_tilt_deg": 39.411009005401006,
+   "mean_abs_torque": 5.1975016952271975,
+   "mean_velocity_xy": [
+    -0.11171643369015959,
+    0.11559552323974044
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 4,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 38.70000000000133,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 18.4383234533137,
+   "ball_displacement": 0.45067144153306177,
+   "mean_tilt_deg": 2.7531257518544865,
+   "max_tilt_deg": 41.63620767631082,
+   "mean_abs_torque": 5.056313489540521,
+   "mean_velocity_xy": [
+    -0.009700546393826691,
+    -0.006442934706260483
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 5,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 14.640000000001558,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 9.210485954700424,
+   "ball_displacement": 4.684882952499741,
+   "mean_tilt_deg": 4.099261677191228,
+   "max_tilt_deg": 31.817875200145085,
+   "mean_abs_torque": 5.662764573861757,
+   "mean_velocity_xy": [
+    0.19829433788029602,
+    0.2511632575347856
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 6,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 48.300000000013064,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 23.12437865184667,
+   "ball_displacement": 3.0086377534291664,
+   "mean_tilt_deg": 2.712381951461303,
+   "max_tilt_deg": 38.74240533108099,
+   "mean_abs_torque": 5.122697172296562,
+   "mean_velocity_xy": [
+    0.00480867451115725,
+    -0.06210475080094862
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 7,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 28.799999999994917,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 13.997582370818511,
+   "ball_displacement": 3.565209425610575,
+   "mean_tilt_deg": 3.395714194997037,
+   "max_tilt_deg": 36.00987923206011,
+   "mean_abs_torque": 5.207795588304861,
+   "mean_velocity_xy": [
+    -0.12361410120792787,
+    0.006634135014743988
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 8,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 31.539999999993398,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 14.782439465439003,
+   "ball_displacement": 2.1236660358631596,
+   "mean_tilt_deg": 2.637451880026759,
+   "max_tilt_deg": 55.70929097986941,
+   "mean_abs_torque": 5.052601832382771,
+   "mean_velocity_xy": [
+    0.05405492846705322,
+    -0.040146306612908314
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 9,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 31.099999999993642,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 15.497362043138878,
+   "ball_displacement": 3.4732625804255886,
+   "mean_tilt_deg": 3.000289494772656,
+   "max_tilt_deg": 24.290978741884405,
+   "mean_abs_torque": 5.183755878751532,
+   "mean_velocity_xy": [
+    0.07575976917179296,
+    0.08205476519852065
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 10,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 30.519999999993964,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 14.929946982270234,
+   "ball_displacement": 1.775439159526842,
+   "mean_tilt_deg": 2.8138416011130216,
+   "max_tilt_deg": 53.88311552493555,
+   "mean_abs_torque": 5.2112836197063475,
+   "mean_velocity_xy": [
+    -0.03768025216041052,
+    0.044320350569773355
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 11,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 8.199999999999408,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 4.288476698963148,
+   "ball_displacement": 2.1890048779642846,
+   "mean_tilt_deg": 4.921844631290469,
+   "max_tilt_deg": 28.38639454345265,
+   "mean_abs_torque": 5.498722748597494,
+   "mean_velocity_xy": [
+    -0.2307776141881188,
+    0.13418257708647532
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 12,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 37.820000000000256,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 17.929095774244434,
+   "ball_displacement": 0.9434094770040117,
+   "mean_tilt_deg": 3.1674905585696633,
+   "max_tilt_deg": 45.05832293180425,
+   "mean_abs_torque": 5.1000213481728505,
+   "mean_velocity_xy": [
+    0.0175455496364816,
+    -0.017731129789279414
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 13,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.259999999999533,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 3.752218341244633,
+   "ball_displacement": 1.8565207862407032,
+   "mean_tilt_deg": 5.914487944412292,
+   "max_tilt_deg": 33.10397949808202,
+   "mean_abs_torque": 5.781172270592724,
+   "mean_velocity_xy": [
+    -0.27569326147893375,
+    -0.1092990760112321
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 14,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.3599999999998515,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.190951458174713,
+   "ball_displacement": 0.3443289637391737,
+   "mean_tilt_deg": 4.60940320451624,
+   "max_tilt_deg": 46.1874256485446,
+   "mean_abs_torque": 4.753742094532346,
+   "mean_velocity_xy": [
+    0.06590335540302907,
+    0.07847715677836542
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 15,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 28.319999999995183,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 12.919843174613272,
+   "ball_displacement": 2.599469914088298,
+   "mean_tilt_deg": 2.7166402495913533,
+   "max_tilt_deg": 40.18027911806245,
+   "mean_abs_torque": 4.9876861638452015,
+   "mean_velocity_xy": [
+    0.09163293718374539,
+    0.00535355670267971
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 16,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 30.819999999993797,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 13.692294315305444,
+   "ball_displacement": 1.207622320891381,
+   "mean_tilt_deg": 3.006428172653007,
+   "max_tilt_deg": 47.04136014017134,
+   "mean_abs_torque": 4.946342426330167,
+   "mean_velocity_xy": [
+    0.004378285636300884,
+    -0.03893769192775104
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 17,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.199999999999539,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 3.357721608526495,
+   "ball_displacement": 1.2724405935673722,
+   "mean_tilt_deg": 4.006601488687836,
+   "max_tilt_deg": 36.62453593344616,
+   "mean_abs_torque": 5.564798891398657,
+   "mean_velocity_xy": [
+    0.10105164865844585,
+    0.17863057787006323
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 18,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.159999999999544,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.1012518789425725,
+   "ball_displacement": 0.5802518645018596,
+   "mean_tilt_deg": 3.496033126417247,
+   "max_tilt_deg": 39.64782937302179,
+   "mean_abs_torque": 4.983608097673484,
+   "mean_velocity_xy": [
+    0.05603766623250676,
+    -0.07571528340736161
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 19,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 25.839999999996557,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 12.106417112957077,
+   "ball_displacement": 1.6870270937879386,
+   "mean_tilt_deg": 3.5564647383910866,
+   "max_tilt_deg": 54.18235505907566,
+   "mean_abs_torque": 5.160742927143138,
+   "mean_velocity_xy": [
+    0.062317887954272816,
+    -0.01946609526025885
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 20,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.3599999999998515,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.4043262772007843,
+   "ball_displacement": 0.5284435338499393,
+   "mean_tilt_deg": 4.244354449761622,
+   "max_tilt_deg": 41.577209126768054,
+   "mean_abs_torque": 5.135685004430679,
+   "mean_velocity_xy": [
+    -0.06755970203055972,
+    -0.1420248874226839
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 21,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.719999999999592,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.8901384193631154,
+   "ball_displacement": 0.5780923224869611,
+   "mean_tilt_deg": 3.831362941761828,
+   "max_tilt_deg": 42.4694735575543,
+   "mean_abs_torque": 4.856639333023371,
+   "mean_velocity_xy": [
+    0.07593319598078233,
+    0.06669559533051053
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 22,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 12.360000000000797,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 6.440688696764575,
+   "ball_displacement": 2.3105840327401417,
+   "mean_tilt_deg": 3.5805200018702315,
+   "max_tilt_deg": 32.11205818049266,
+   "mean_abs_torque": 5.514042022246492,
+   "mean_velocity_xy": [
+    -0.10268443998084606,
+    -0.15621344299340967
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 23,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.899999999999572,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.2053343854419607,
+   "ball_displacement": 0.5664994609508391,
+   "mean_tilt_deg": 3.6156968722726273,
+   "max_tilt_deg": 41.64190712073703,
+   "mean_abs_torque": 4.981854616206203,
+   "mean_velocity_xy": [
+    -0.052862968837794955,
+    -0.08015449772277303
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 24,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.399999999999627,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.141063909300501,
+   "ball_displacement": 0.9649368554381279,
+   "mean_tilt_deg": 4.052629561213224,
+   "max_tilt_deg": 43.15948372568804,
+   "mean_abs_torque": 5.016340189922227,
+   "mean_velocity_xy": [
+    0.04641083369513612,
+    0.1725597550089401
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 25,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.899999999999792,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.7289459332055925,
+   "ball_displacement": 0.4753642122294278,
+   "mean_tilt_deg": 4.565462464449744,
+   "max_tilt_deg": 41.95891041332833,
+   "mean_abs_torque": 5.449145038697108,
+   "mean_velocity_xy": [
+    0.02455390905008996,
+    -0.1193895027442375
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 26,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.239999999999535,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.972892245086043,
+   "ball_displacement": 1.409685573251691,
+   "mean_tilt_deg": 4.446261013611891,
+   "max_tilt_deg": 45.39191967364478,
+   "mean_abs_torque": 5.230426935634887,
+   "mean_velocity_xy": [
+    -0.039663444044160064,
+    -0.2224020204536999
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 27,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 14.060000000001365,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 7.352888665260101,
+   "ball_displacement": 3.7250341325922163,
+   "mean_tilt_deg": 4.63317828078453,
+   "max_tilt_deg": 28.325751083999982,
+   "mean_abs_torque": 5.3617918430042755,
+   "mean_velocity_xy": [
+    0.09313467270652401,
+    -0.24802882322284803
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 28,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 11.900000000000643,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 5.330665029297457,
+   "ball_displacement": 2.703543960272274,
+   "mean_tilt_deg": 3.5687164343494517,
+   "max_tilt_deg": 28.9816932207401,
+   "mean_abs_torque": 5.272430539694342,
+   "mean_velocity_xy": [
+    -0.11855282637061104,
+    0.1938036966375187
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 29,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 10.800000000000276,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 4.848674761957549,
+   "ball_displacement": 2.142543253059788,
+   "mean_tilt_deg": 3.959628798389487,
+   "max_tilt_deg": 55.022847860083296,
+   "mean_abs_torque": 5.066128614730124,
+   "mean_velocity_xy": [
+    -0.013167590687420953,
+    0.19794615684525851
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 30,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 36.459999999998594,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 17.044214321702324,
+   "ball_displacement": 1.5499763831826174,
+   "mean_tilt_deg": 2.5452177586039313,
+   "max_tilt_deg": 37.690649442977744,
+   "mean_abs_torque": 5.140467185342306,
+   "mean_velocity_xy": [
+    -0.006430692380276122,
+    -0.042022498364155954
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 31,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 39.300000000002065,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 17.206533868987172,
+   "ball_displacement": 2.1259560117470886,
+   "mean_tilt_deg": 2.716462036664301,
+   "max_tilt_deg": 48.556977956744696,
+   "mean_abs_torque": 4.939664568849361,
+   "mean_velocity_xy": [
+    -0.03942001575324469,
+    0.03704582778829914
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 32,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 25.7269961115254,
+   "ball_displacement": 1.7742587527196667,
+   "mean_tilt_deg": 2.291157293661237,
+   "max_tilt_deg": 12.638599854903164,
+   "mean_abs_torque": 4.80954159191918,
+   "mean_velocity_xy": [
+    0.029359634512639357,
+    0.00352911785573193
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 33,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 39.340000000002114,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 20.034410941129334,
+   "ball_displacement": 3.5993423582641797,
+   "mean_tilt_deg": 3.2991489100204325,
+   "max_tilt_deg": 26.401394645007397,
+   "mean_abs_torque": 5.238563930404118,
+   "mean_velocity_xy": [
+    -0.016086876516122447,
+    -0.09006784912908644
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 34,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 4.439999999999733,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.9731257573980825,
+   "ball_displacement": 0.6229342881666676,
+   "mean_tilt_deg": 3.8213473867757695,
+   "max_tilt_deg": 42.43572537775642,
+   "mean_abs_torque": 5.2597034204378295,
+   "mean_velocity_xy": [
+    -0.001331489295477422,
+    -0.14029419711639735
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 35,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 30.439999999994008,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 14.62421909870112,
+   "ball_displacement": 1.6952458634014183,
+   "mean_tilt_deg": 2.6260603313518818,
+   "max_tilt_deg": 47.8665883694802,
+   "mean_abs_torque": 5.104149043737524,
+   "mean_velocity_xy": [
+    -0.037553391115251654,
+    -0.04112509646815659
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 36,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 35.67999999999764,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 17.746334191537738,
+   "ball_displacement": 3.752271332212118,
+   "mean_tilt_deg": 2.7671280192857712,
+   "max_tilt_deg": 19.069792986264613,
+   "mean_abs_torque": 5.24197342882851,
+   "mean_velocity_xy": [
+    -0.09277030005457024,
+    -0.049530345385184804
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 37,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 4.899999999999682,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.9430691744570427,
+   "ball_displacement": 0.8491431735902535,
+   "mean_tilt_deg": 4.602135538859368,
+   "max_tilt_deg": 40.44939803886935,
+   "mean_abs_torque": 4.984399346227186,
+   "mean_velocity_xy": [
+    -0.10004940094629491,
+    -0.14149597111714296
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 38,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 45.3000000000094,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 21.550836794044624,
+   "ball_displacement": 1.4483969872525486,
+   "mean_tilt_deg": 3.063714271027013,
+   "max_tilt_deg": 43.5668980924935,
+   "mean_abs_torque": 5.167150857181334,
+   "mean_velocity_xy": [
+    0.031487369890751876,
+    -0.005553973528515906
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 39,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.6599999999998185,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.7794548279074658,
+   "ball_displacement": 0.6515865219991642,
+   "mean_tilt_deg": 4.482431444275984,
+   "max_tilt_deg": 39.85915569270696,
+   "mean_abs_torque": 5.32636882181462,
+   "mean_velocity_xy": [
+    -0.08867178737448148,
+    -0.1543751149864679
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 40,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 17.12000000000139,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 8.010335245136071,
+   "ball_displacement": 1.695300850715699,
+   "mean_tilt_deg": 2.9378824405167845,
+   "max_tilt_deg": 30.71625419535862,
+   "mean_abs_torque": 5.060523109260723,
+   "mean_velocity_xy": [
+    -0.08423462180228063,
+    -0.05206146760935554
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 41,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 12.060000000000697,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 6.68888090486351,
+   "ball_displacement": 2.4645797231785482,
+   "mean_tilt_deg": 4.284611978005285,
+   "max_tilt_deg": 32.93883054108822,
+   "mean_abs_torque": 5.585423435914079,
+   "mean_velocity_xy": [
+    0.16618902223216528,
+    -0.11892920113676939
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 42,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.719999999999592,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.544089294352012,
+   "ball_displacement": 0.8866905023898438,
+   "mean_tilt_deg": 3.9929337745199223,
+   "max_tilt_deg": 44.07083848857174,
+   "mean_abs_torque": 5.137906369019102,
+   "mean_velocity_xy": [
+    -0.1539955322770806,
+    0.017756157772446508
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 43,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 45.32000000000942,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 21.47056760531207,
+   "ball_displacement": 1.8924504918310001,
+   "mean_tilt_deg": 2.6595944974326056,
+   "max_tilt_deg": 38.39597209149862,
+   "mean_abs_torque": 5.092786011392472,
+   "mean_velocity_xy": [
+    -0.015689626978967523,
+    0.03869787464612725
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 44,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 23.819999999997677,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 11.353544647234543,
+   "ball_displacement": 2.671328313262361,
+   "mean_tilt_deg": 3.1453067705942397,
+   "max_tilt_deg": 40.33669356575964,
+   "mean_abs_torque": 5.077433444112749,
+   "mean_velocity_xy": [
+    0.09040016558340982,
+    0.06636742518835202
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 45,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 21.039999999999218,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 9.227185687478284,
+   "ball_displacement": 1.6723986193546811,
+   "mean_tilt_deg": 3.1427347268345955,
+   "max_tilt_deg": 32.712358968909264,
+   "mean_abs_torque": 4.985115612452243,
+   "mean_velocity_xy": [
+    -0.06384765283526778,
+    0.04734554892611584
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 46,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 22.979999999998142,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 10.445903523789308,
+   "ball_displacement": 1.371667229311671,
+   "mean_tilt_deg": 2.6328308554171684,
+   "max_tilt_deg": 36.19875752205028,
+   "mean_abs_torque": 5.045380149222514,
+   "mean_velocity_xy": [
+    0.04960241326884509,
+    -0.033203163942058335
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 47,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 12.500000000000844,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 6.190156569437255,
+   "ball_displacement": 1.9166195093545055,
+   "mean_tilt_deg": 4.211732068480938,
+   "max_tilt_deg": 53.36739289854185,
+   "mean_abs_torque": 5.327345132764052,
+   "mean_velocity_xy": [
+    0.055416532598724116,
+    0.14296489818838934
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 48,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.499999999999836,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.1522312302223165,
+   "ball_displacement": 0.32773142688210527,
+   "mean_tilt_deg": 4.145755111501011,
+   "max_tilt_deg": 38.62235501115741,
+   "mean_abs_torque": 4.944758687545329,
+   "mean_velocity_xy": [
+    0.05089917046829378,
+    0.07859558076857134
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie+training_armature",
+   "condition": "menagerie+training_armature",
+   "seed": 49,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 16.76000000000159,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 8.194514281626684,
+   "ball_displacement": 1.5458791802745102,
+   "mean_tilt_deg": 3.3706912836346445,
+   "max_tilt_deg": 40.522405307268436,
+   "mean_abs_torque": 5.205157971862616,
+   "mean_velocity_xy": [
+    0.08423934714084708,
+    0.03756666258643555
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 0,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 40.48000000000351,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 16.751421253159908,
+   "ball_displacement": 2.6905556416576255,
+   "mean_tilt_deg": 2.7898051121290335,
+   "max_tilt_deg": 30.16447724978128,
+   "mean_abs_torque": 4.780562690502949,
+   "mean_velocity_xy": [
+    -0.03268838035091778,
+    -0.05787260342275425
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 1,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.599999999999825,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.3866782399317084,
+   "ball_displacement": 0.38959616797703983,
+   "mean_tilt_deg": 3.7466490104602177,
+   "max_tilt_deg": 34.453534523853534,
+   "mean_abs_torque": 5.465130336069425,
+   "mean_velocity_xy": [
+    -0.06419336463949421,
+    -0.08712652251550221
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 2,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 35.03999999999686,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 15.972498443072705,
+   "ball_displacement": 0.5252470195350122,
+   "mean_tilt_deg": 3.3216019179758054,
+   "max_tilt_deg": 45.109253472349394,
+   "mean_abs_torque": 5.0037974614719625,
+   "mean_velocity_xy": [
+    -0.004171723848964389,
+    0.014397729414879901
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 3,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.8799999999997943,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.740589231283726,
+   "ball_displacement": 0.6372518745031814,
+   "mean_tilt_deg": 4.1579556754076075,
+   "max_tilt_deg": 41.91185843341561,
+   "mean_abs_torque": 5.1469158645521675,
+   "mean_velocity_xy": [
+    -0.09057661627351107,
+    0.13700624543346368
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 4,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 7.759999999999367,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.669132998041034,
+   "ball_displacement": 0.754176221054019,
+   "mean_tilt_deg": 3.721481138268899,
+   "max_tilt_deg": 47.867313912378485,
+   "mean_abs_torque": 4.763149868807942,
+   "mean_velocity_xy": [
+    -0.09303730446201054,
+    0.02809805545010277
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 5,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 26.199999999996358,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 11.945003629423928,
+   "ball_displacement": 1.9470125327903856,
+   "mean_tilt_deg": 2.558020888535565,
+   "max_tilt_deg": 48.746817392854794,
+   "mean_abs_torque": 5.015833779285108,
+   "mean_velocity_xy": [
+    0.060756716509177564,
+    0.04279148349784439
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 6,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 25.6474526400271,
+   "ball_displacement": 2.8068857475892415,
+   "mean_tilt_deg": 2.6549556555562437,
+   "max_tilt_deg": 7.675965835811685,
+   "mean_abs_torque": 4.775225263457663,
+   "mean_velocity_xy": [
+    0.04485160310019915,
+    -0.013297962643080686
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 7,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 4.239999999999755,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.744320508097584,
+   "ball_displacement": 0.40627009718481183,
+   "mean_tilt_deg": 4.577058062152138,
+   "max_tilt_deg": 41.65283338929104,
+   "mean_abs_torque": 5.258898145829933,
+   "mean_velocity_xy": [
+    0.004775115771996572,
+    0.09569936111210199
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 8,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.259999999999643,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.41849511560073,
+   "ball_displacement": 1.0984287381291202,
+   "mean_tilt_deg": 4.94087840901115,
+   "max_tilt_deg": 42.82177770067719,
+   "mean_abs_torque": 5.1878914668504,
+   "mean_velocity_xy": [
+    0.20271299771886506,
+    -0.05016029008998898
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 9,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.5599999999998295,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.5076223336878405,
+   "ball_displacement": 0.48812642722944877,
+   "mean_tilt_deg": 4.434689712280965,
+   "max_tilt_deg": 39.02001093562973,
+   "mean_abs_torque": 5.109372701931654,
+   "mean_velocity_xy": [
+    0.09436671687218907,
+    0.09947470521331286
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 10,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 25.28114667053879,
+   "ball_displacement": 1.2749715916412958,
+   "mean_tilt_deg": 2.3991929420815277,
+   "max_tilt_deg": 8.701832324814504,
+   "mean_abs_torque": 4.830550269500136,
+   "mean_velocity_xy": [
+    -0.019447475912318213,
+    0.008563764258557788
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 11,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 20.399999999999572,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 8.60573595989929,
+   "ball_displacement": 1.5163022910681034,
+   "mean_tilt_deg": 3.028025243212757,
+   "max_tilt_deg": 41.61888816390645,
+   "mean_abs_torque": 4.959538294231891,
+   "mean_velocity_xy": [
+    -0.029105146674878592,
+    0.06839314909108447
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 12,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.419999999999515,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.645607253338728,
+   "ball_displacement": 0.7552024171332727,
+   "mean_tilt_deg": 4.36614815898839,
+   "max_tilt_deg": 38.19918559977222,
+   "mean_abs_torque": 5.3308297344188835,
+   "mean_velocity_xy": [
+    0.042841049726581024,
+    -0.10955416136496043
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 13,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 56.140000000022646,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 23.885743110957726,
+   "ball_displacement": 2.2011630025012963,
+   "mean_tilt_deg": 2.5684628382516004,
+   "max_tilt_deg": 28.38593935960118,
+   "mean_abs_torque": 4.915255713653799,
+   "mean_velocity_xy": [
+    0.03784313585712557,
+    0.010256728778025491
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 14,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.3799999999998493,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.1448391530850937,
+   "ball_displacement": 0.38792284956692946,
+   "mean_tilt_deg": 4.449141166124955,
+   "max_tilt_deg": 45.559655293109394,
+   "mean_abs_torque": 4.614836383548615,
+   "mean_velocity_xy": [
+    0.06640775527539178,
+    0.09360651626724817
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 15,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 19.620000000000005,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 7.929821644930277,
+   "ball_displacement": 1.9404951638799242,
+   "mean_tilt_deg": 2.5328432358693207,
+   "max_tilt_deg": 54.206025346761585,
+   "mean_abs_torque": 4.775911389680181,
+   "mean_velocity_xy": [
+    0.096460561664626,
+    0.021848294905624212
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 16,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 42.360000000005805,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 19.08066169483187,
+   "ball_displacement": 2.5788201069687786,
+   "mean_tilt_deg": 3.0371061359859697,
+   "max_tilt_deg": 42.788714291136195,
+   "mean_abs_torque": 5.016890736231576,
+   "mean_velocity_xy": [
+    -0.03242706135225318,
+    -0.05152375311292555
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 17,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 21.979999999998697,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 10.010018509794666,
+   "ball_displacement": 1.3746365101624702,
+   "mean_tilt_deg": 3.413078825496702,
+   "max_tilt_deg": 46.68996783919263,
+   "mean_abs_torque": 5.1926829107451935,
+   "mean_velocity_xy": [
+    -0.010751542975319307,
+    0.06160923245078639
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 18,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 19.91999999999984,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 9.988267038732408,
+   "ball_displacement": 0.6600392252428746,
+   "mean_tilt_deg": 4.020733950933846,
+   "max_tilt_deg": 30.109739284289454,
+   "mean_abs_torque": 5.399459474536827,
+   "mean_velocity_xy": [
+    0.019267025338091874,
+    0.02695694299763928
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 19,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 24.445606424699513,
+   "ball_displacement": 2.1449501821486376,
+   "mean_tilt_deg": 2.6572518770361935,
+   "max_tilt_deg": 8.37194729718791,
+   "mean_abs_torque": 4.789803345128168,
+   "mean_velocity_xy": [
+    0.03530388450182082,
+    -0.0056248443087298285
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 20,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.419999999999845,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.2077359743341916,
+   "ball_displacement": 0.3253988592802989,
+   "mean_tilt_deg": 4.240060753967433,
+   "max_tilt_deg": 41.192204764935994,
+   "mean_abs_torque": 5.120363323822336,
+   "mean_velocity_xy": [
+    -0.05751445163084377,
+    -0.07579461415395589
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 21,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.699999999999594,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.495155124910494,
+   "ball_displacement": 0.6971189944169968,
+   "mean_tilt_deg": 3.58892537977263,
+   "max_tilt_deg": 39.34899969514627,
+   "mean_abs_torque": 5.18699773122323,
+   "mean_velocity_xy": [
+    -0.003916591567392668,
+    0.12223884932349967
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 22,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 16.100000000001955,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 7.019082530553828,
+   "ball_displacement": 3.384044822341601,
+   "mean_tilt_deg": 4.066045759506502,
+   "max_tilt_deg": 40.174079354970374,
+   "mean_abs_torque": 5.142564333355688,
+   "mean_velocity_xy": [
+    0.12165998573920606,
+    -0.17140103203923454
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 23,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.5799999999996075,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.3848387126887967,
+   "ball_displacement": 0.8571343322277017,
+   "mean_tilt_deg": 3.366005156078663,
+   "max_tilt_deg": 32.53738262496489,
+   "mean_abs_torque": 5.160845200483309,
+   "mean_velocity_xy": [
+    -0.00429069868465263,
+    -0.15354836611715755
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 24,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 39.080000000001796,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 16.537296699003633,
+   "ball_displacement": 2.056896926718585,
+   "mean_tilt_deg": 2.6324220856702563,
+   "max_tilt_deg": 37.0706870057403,
+   "mean_abs_torque": 4.820327423636096,
+   "mean_velocity_xy": [
+    0.009462781213683439,
+    0.051775346830370675
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 25,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.6599999999994886,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.152679317740484,
+   "ball_displacement": 0.7047284860236241,
+   "mean_tilt_deg": 3.757102544996814,
+   "max_tilt_deg": 36.57608709523319,
+   "mean_abs_torque": 4.8838966544846185,
+   "mean_velocity_xy": [
+    0.07334420149615516,
+    -0.07627228168574372
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 26,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 48.20000000001294,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 21.588819347824206,
+   "ball_displacement": 3.2969568887558194,
+   "mean_tilt_deg": 3.1549399561779845,
+   "max_tilt_deg": 61.845099126020045,
+   "mean_abs_torque": 4.924720105301776,
+   "mean_velocity_xy": [
+    -0.028670596842662616,
+    -0.062102939567434144
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 27,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 22.059999999998652,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 10.264300173856657,
+   "ball_displacement": 2.502557213864389,
+   "mean_tilt_deg": 3.157832786381187,
+   "max_tilt_deg": 34.67450919448904,
+   "mean_abs_torque": 5.0932272793808915,
+   "mean_velocity_xy": [
+    0.052082461122668296,
+    -0.10078084714624906
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 28,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.999999999999781,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.5370512270313943,
+   "ball_displacement": 0.46789565236765907,
+   "mean_tilt_deg": 3.537914032308873,
+   "max_tilt_deg": 36.942311645005525,
+   "mean_abs_torque": 5.284816583063714,
+   "mean_velocity_xy": [
+    -0.013709695299963713,
+    0.11616772614981528
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 29,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 12.080000000000704,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 4.949919450647161,
+   "ball_displacement": 1.6993352469972978,
+   "mean_tilt_deg": 3.4517047117844855,
+   "max_tilt_deg": 31.165199230829074,
+   "mean_abs_torque": 4.777428134945939,
+   "mean_velocity_xy": [
+    -0.02310711139094433,
+    0.13876267604289302
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 30,
+   "duration_cap": 60.0,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 25.653051750940556,
+   "ball_displacement": 2.174041799587286,
+   "mean_tilt_deg": 2.4568965324470993,
+   "max_tilt_deg": 11.757244086305093,
+   "mean_abs_torque": 4.838872268228866,
+   "mean_velocity_xy": [
+    -0.0004655689112992368,
+    -0.036231038835921575
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 31,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 43.940000000007736,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 20.197409252761833,
+   "ball_displacement": 2.884598002150622,
+   "mean_tilt_deg": 2.915387591327096,
+   "max_tilt_deg": 47.258078594793815,
+   "mean_abs_torque": 5.051828513489178,
+   "mean_velocity_xy": [
+    -0.058459054840567286,
+    0.029870941752648848
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 32,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.359999999999522,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.6574221941718401,
+   "ball_displacement": 0.34540214843498496,
+   "mean_tilt_deg": 3.406528216602776,
+   "max_tilt_deg": 42.6495036602764,
+   "mean_abs_torque": 4.413158381694341,
+   "mean_velocity_xy": [
+    0.04406714539189304,
+    -0.03174116222771093
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 33,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 33.25999999999468,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 13.494260724494055,
+   "ball_displacement": 2.209152536189687,
+   "mean_tilt_deg": 2.8116025913226403,
+   "max_tilt_deg": 44.58963709081262,
+   "mean_abs_torque": 4.798453169786665,
+   "mean_velocity_xy": [
+    -0.06295477941948396,
+    0.02117558389208445
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 34,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.779999999999475,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 3.0141159764432137,
+   "ball_displacement": 0.6767722588778614,
+   "mean_tilt_deg": 3.374355803251142,
+   "max_tilt_deg": 34.6715052377994,
+   "mean_abs_torque": 5.347393412202665,
+   "mean_velocity_xy": [
+    -0.042996841515167854,
+    -0.09008378243841715
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 35,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 19.85999999999987,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 8.106744764893591,
+   "ball_displacement": 1.9070104766011784,
+   "mean_tilt_deg": 2.683263713112926,
+   "max_tilt_deg": 30.491352300250316,
+   "mean_abs_torque": 4.922612998415017,
+   "mean_velocity_xy": [
+    -0.033721746368762434,
+    -0.0899066148686435
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 36,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 28.439999999995116,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 12.504381959489542,
+   "ball_displacement": 1.6128360553410281,
+   "mean_tilt_deg": 2.669701596561233,
+   "max_tilt_deg": 49.59259475276801,
+   "mean_abs_torque": 4.978455446477132,
+   "mean_velocity_xy": [
+    -0.05344215787004283,
+    -0.018972992380633557
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 37,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 34.399999999996076,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 14.519533849259636,
+   "ball_displacement": 1.835705748944336,
+   "mean_tilt_deg": 2.561752378997678,
+   "max_tilt_deg": 37.16936192402378,
+   "mean_abs_torque": 4.80857315390603,
+   "mean_velocity_xy": [
+    -0.0308203667529092,
+    -0.0435634285910484
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 38,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 5.999999999999561,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.6326085164484414,
+   "ball_displacement": 0.1657041195179235,
+   "mean_tilt_deg": 3.7439219815775733,
+   "max_tilt_deg": 43.37296274998834,
+   "mean_abs_torque": 4.669623387097144,
+   "mean_velocity_xy": [
+    0.007201217909531032,
+    0.026661970319536522
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 39,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 53.800000000019786,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 23.46242225426747,
+   "ball_displacement": 2.5698486149493887,
+   "mean_tilt_deg": 2.6139638722853302,
+   "max_tilt_deg": 32.27167800475266,
+   "mean_abs_torque": 4.88033619200221,
+   "mean_velocity_xy": [
+    0.005394725379630615,
+    -0.04746108766255215
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 40,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 40.6400000000037,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 16.680223414351566,
+   "ball_displacement": 1.2325735202601757,
+   "mean_tilt_deg": 2.5779041286216904,
+   "max_tilt_deg": 46.31168359643914,
+   "mean_abs_torque": 4.715728961075726,
+   "mean_velocity_xy": [
+    -0.026492771163780293,
+    -0.014764339994086322
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 41,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 2.6999999999999242,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 0.9602834295353952,
+   "ball_displacement": 0.27569766214658004,
+   "mean_tilt_deg": 5.993125350645956,
+   "max_tilt_deg": 41.52329729344477,
+   "mean_abs_torque": 5.275800685273466,
+   "mean_velocity_xy": [
+    -0.04075766017130981,
+    -0.0936232627087208
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 42,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 25.25999999999688,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 10.688260138556956,
+   "ball_displacement": 1.6211216747490376,
+   "mean_tilt_deg": 3.2467885457083305,
+   "max_tilt_deg": 49.11882973845348,
+   "mean_abs_torque": 4.889444557808437,
+   "mean_velocity_xy": [
+    -0.06334803606734044,
+    -0.010284347121662563
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 43,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 53.14000000001898,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 23.471186370211857,
+   "ball_displacement": 2.8734321115923245,
+   "mean_tilt_deg": 2.846549787242916,
+   "max_tilt_deg": 52.37756189496276,
+   "mean_abs_torque": 4.922399562832163,
+   "mean_velocity_xy": [
+    -0.023389541142197417,
+    -0.048752479195910206
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 44,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 10.280000000000102,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 5.077076519616038,
+   "ball_displacement": 2.0841364811364165,
+   "mean_tilt_deg": 4.036240397984366,
+   "max_tilt_deg": 32.921297561563506,
+   "mean_abs_torque": 5.419018623567908,
+   "mean_velocity_xy": [
+    0.1171877355666156,
+    0.16543678726254174
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 45,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 37.1199999999994,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 15.379533527560087,
+   "ball_displacement": 2.028108946274857,
+   "mean_tilt_deg": 2.6510988745415096,
+   "max_tilt_deg": 45.239543370136936,
+   "mean_abs_torque": 4.828936713223907,
+   "mean_velocity_xy": [
+    -0.04685622102716257,
+    0.028100671984120914
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 46,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 12.64000000000089,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 6.144528369879994,
+   "ball_displacement": 1.5453940696266324,
+   "mean_tilt_deg": 3.710814526125504,
+   "max_tilt_deg": 40.30167934698063,
+   "mean_abs_torque": 5.082497906411166,
+   "mean_velocity_xy": [
+    0.11586062889095651,
+    -0.03904302171909674
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 47,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.299999999999528,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.7144910221588825,
+   "ball_displacement": 0.7647911336331185,
+   "mean_tilt_deg": 3.821439257066251,
+   "max_tilt_deg": 39.446035621118554,
+   "mean_abs_torque": 5.18093824757911,
+   "mean_velocity_xy": [
+    0.11912251117773191,
+    0.02338107891206126
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 48,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 3.91999999999979,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 1.2537819429719597,
+   "ball_displacement": 0.4211033946796965,
+   "mean_tilt_deg": 5.079191060904773,
+   "max_tilt_deg": 41.688571589754304,
+   "mean_abs_torque": 4.834516956400171,
+   "mean_velocity_xy": [
+    0.07067286738244244,
+    0.08090323632115631
+   ]
+  },
+  {
+   "suite": "diagnostic",
+   "label": "menagerie_feet_only",
+   "condition": "menagerie_feet_only",
+   "seed": 49,
+   "duration_cap": 60.0,
+   "survived": false,
+   "survival_time": 6.27999999999953,
+   "failure_reason": "fell_off_ball",
+   "ball_travel": 2.742838289089262,
+   "ball_displacement": 0.9243070232510016,
+   "mean_tilt_deg": 3.977997861943037,
+   "max_tilt_deg": 44.02620286648147,
+   "mean_abs_torque": 5.0359537206512535,
+   "mean_velocity_xy": [
+    0.13120714728495753,
+    -0.06668895023569402
+   ]
+  }
+ ]
+}
