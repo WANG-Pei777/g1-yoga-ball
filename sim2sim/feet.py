@@ -24,8 +24,9 @@ CORNER_POSITIONS = (
 )
 CORNER_RADIUS = 0.005
 CORNER_FRICTION = 0.6
-# Training moves the capsules this far up into the foot in its "corner" environments
-# (see the KNOWN BUG note in src/g1_yoga_ball/env_cfg.py).
+# Training keeps both geom sets collidable and moves the set an environment does not use
+# this far up into the foot. With all 4 corners on a 0.45 m ball the surface bulges 9 mm
+# into the sole, so raised capsules stay 6 mm clear of it.
 # Do not raise it: at 0.018 m and above the capsules run into the ankle linkage's
 # own collision geometry (tests/test_scene.py guards this).
 INACTIVE_LIFT = 0.015
@@ -61,3 +62,17 @@ def add_corner_contacts(spec: mujoco.MjSpec) -> None:
         group=3,
         mass=0.0,
       )
+
+
+def exclude_foot_brace_contacts(spec: mujoco.MjSpec) -> None:
+  """Stop the soles from colliding with the knee link's ankle-linkage brace.
+
+  Raised (inactive) capsules reach that brace when the ankle pitches. The real foot
+  cannot: the ankle's joint limits stop it first.
+  """
+  for side in ("left", "right"):
+    spec.add_exclude(
+      name=f"{side}_sole_brace",
+      bodyname1=f"{side}_knee_link",
+      bodyname2=f"{side}_ankle_roll_link",
+    )

@@ -27,13 +27,16 @@ from mjlab.sensor import ContactMatch, ContactSensorCfg
 from mjlab.tasks.velocity import mdp
 from mjlab.tasks.velocity.config.g1.env_cfgs import unitree_g1_flat_env_cfg
 from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
+from mjlab.utils.spec_config import CollisionCfg
 
 from g1_yoga_ball import mdp as ball_mdp
 from sim2sim.feet import (
   CAPSULE_GEOM_REGEX,
+  CORNER_FRICTION,
   CORNER_GEOM_REGEX,
   INACTIVE_LIFT,
   add_corner_contacts,
+  exclude_foot_brace_contacts,
   corner_geom_names,
 )
 from sim2sim.ball import BALL_BODY_NAME, BALL_GEOM_NAME, BALL_RADIUS, get_ball_spec
@@ -59,15 +62,24 @@ GAIN_SCALE_RANGE = (0.9, 1.1)
 ACTION_DELAY_STEPS = (0, 4)
 # Dry friction in every joint [N·m]; Menagerie's G1 model assumes 0.3.
 JOINT_FRICTION_RANGE = (0.0, 0.3)
-# Share of environments meant to use the 4-corner foot contact model.
-# KNOWN BUG (found in review, after the delivered policies were trained): the robot's
-# CollisionCfg only enables geoms named "*_collision" and switches every other geom off, so
-# the corner spheres never collide. In these environments the capsules are merely moved
-# INACTIVE_LIFT (1.5 cm) into the foot. The delivered checkpoints were trained with exactly
-# this behaviour, so it is left as is; sim2sim "raised_capsules" reproduces it and sim2sim
-# "corners" is the real corner model, which no policy here has trained on.
+# Share of environments that stand on the 4-corner foot contact model.
+# Policies up to stand_v3b / walk_v3b were trained before CORNER_COLLISION below existed:
+# mjlab's CollisionCfg had switched the corner spheres off, so their "corner" environments
+# were really capsule soles moved INACTIVE_LIFT into the foot (sim2sim "raised_capsules").
 CORNER_FEET_PROBABILITY = 0.5
 FEET_BALL_SENSOR = "feet_ball_contact"
+# The robot's own CollisionCfg enables only geoms named "*_collision" and switches every
+# other geom off, corner spheres included. This second policy switches them back on with
+# the same contact settings as the capsule soles.
+CORNER_COLLISION = CollisionCfg(
+  geom_names_expr=(CORNER_GEOM_REGEX,),
+  contype=1,
+  conaffinity=1,
+  condim=3,
+  priority=1,
+  friction=(CORNER_FRICTION,),
+  disable_other_geoms=False,
+)
 
 # Terms of the flat-ground task that rely on foot/ground contact or ground
 # height scans. None of them make sense while standing on a ball.
@@ -103,6 +115,7 @@ _BALANCE_POSE_STD = {
 def _g1_spec_with_both_foot_models() -> mujoco.MjSpec:
   spec = g1_constants.get_spec()
   add_corner_contacts(spec)
+  exclude_foot_brace_contacts(spec)
   return spec
 
 
@@ -116,6 +129,7 @@ def _robot_cfg() -> EntityCfg:
   return replace(
     base,
     spec_fn=_g1_spec_with_both_foot_models,
+    collisions=tuple(base.collisions) + (CORNER_COLLISION,),
     articulation=replace(base.articulation, actuators=delayed_actuators),
     init_state=replace(base.init_state, pos=(0.0, 0.0, spawn_height)),
   )

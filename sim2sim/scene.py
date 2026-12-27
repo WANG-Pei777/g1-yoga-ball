@@ -173,22 +173,25 @@ def _select_foot_contact(spec: mujoco.MjSpec, foot_contact: str) -> None:
 
   capsules:         7 capsules per foot, as authored in the training model.
   raised_capsules:  the same capsules moved INACTIVE_LIFT into the foot. This is what the
-                    "corner" environments effectively were during training (see feet.py).
-  corners:          4 small spheres per foot at Menagerie's positions; capsules switched off.
-                    No policy in this repository was trained with this contact model.
+                    "corner" environments were for policies up to stand_v3b / walk_v3b
+                    (see CORNER_FEET_PROBABILITY in src/g1_yoga_ball/env_cfg.py).
+  corners:          4 small spheres per foot at Menagerie's positions.
+
+  The set that is not selected is switched off, whatever the scene file says.
   """
   if foot_contact not in FOOT_CONTACT_MODELS:
     raise ValueError(f"foot_contact must be one of {FOOT_CONTACT_MODELS}, got '{foot_contact}'")
   capsules = _foot_geoms(spec, CAPSULE_GEOM_REGEX)
   corners = _foot_geoms(spec, CORNER_GEOM_REGEX)
+  contype, conaffinity, condim = capsules[0].contype, capsules[0].conaffinity, capsules[0].condim
+  active, inactive = (corners, capsules) if foot_contact == "corners" else (capsules, corners)
+  for geom in active:
+    geom.contype, geom.conaffinity, geom.condim = contype, conaffinity, condim
+  for geom in inactive:
+    geom.contype, geom.conaffinity = 0, 0
   if foot_contact == "raised_capsules":
     for geom in capsules:
       geom.pos = (geom.pos[0], geom.pos[1], geom.pos[2] + INACTIVE_LIFT)
-  if foot_contact == "corners":
-    for geom in corners:
-      geom.contype, geom.conaffinity, geom.condim = capsules[0].contype, capsules[0].conaffinity, capsules[0].condim
-    for geom in capsules:
-      geom.contype, geom.conaffinity = 0, 0
 
 
 def load_train_model(foot_contact: str = "capsules", xml_path: Path = TRAIN_SCENE_XML) -> mujoco.MjModel:

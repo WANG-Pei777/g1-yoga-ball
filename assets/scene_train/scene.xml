@@ -117,10 +117,10 @@
                   <geom name="robot/left_foot5_collision" class="robot/foot_capsule" size="0.01 0.091" pos="0.039 0.01 -0.025" quat="0.707107 0 -0.707107 0" priority="1" friction="0.6" />
                   <geom name="robot/left_foot6_collision" class="robot/foot_capsule" size="0.01 0.0835" pos="0.0395 0.018 -0.025" quat="0.707107 0 -0.707107 0" priority="1" friction="0.6" />
                   <geom name="robot/left_foot7_collision" class="robot/foot_capsule" size="0.01 0.025" pos="0.075 0.026 -0.025" quat="0.707107 0 0.707107 0" priority="1" friction="0.6" />
-                  <geom name="robot/left_foot_corner1" size="0.005" pos="-0.05 0.025 -0.03" contype="0" conaffinity="0" group="3" priority="1" friction="0.6" mass="0" />
-                  <geom name="robot/left_foot_corner2" size="0.005" pos="-0.05 -0.025 -0.03" contype="0" conaffinity="0" group="3" priority="1" friction="0.6" mass="0" />
-                  <geom name="robot/left_foot_corner3" size="0.005" pos="0.12 0.03 -0.03" contype="0" conaffinity="0" group="3" priority="1" friction="0.6" mass="0" />
-                  <geom name="robot/left_foot_corner4" size="0.005" pos="0.12 -0.03 -0.03" contype="0" conaffinity="0" group="3" priority="1" friction="0.6" mass="0" />
+                  <geom name="robot/left_foot_corner1" size="0.005" pos="-0.05 0.025 -0.03" group="3" priority="1" friction="0.6" mass="0" />
+                  <geom name="robot/left_foot_corner2" size="0.005" pos="-0.05 -0.025 -0.03" group="3" priority="1" friction="0.6" mass="0" />
+                  <geom name="robot/left_foot_corner3" size="0.005" pos="0.12 0.03 -0.03" group="3" priority="1" friction="0.6" mass="0" />
+                  <geom name="robot/left_foot_corner4" size="0.005" pos="0.12 -0.03 -0.03" group="3" priority="1" friction="0.6" mass="0" />
                   <site name="robot/left_foot" pos="0.04 0 -0.037" />
                 </body>
               </body>
@@ -163,10 +163,10 @@
                   <geom name="robot/right_foot5_collision" class="robot/foot_capsule" size="0.01 0.091" pos="0.039 0.01 -0.025" quat="0.707107 0 -0.707107 0" priority="1" friction="0.6" />
                   <geom name="robot/right_foot6_collision" class="robot/foot_capsule" size="0.01 0.0835" pos="0.0395 0.018 -0.025" quat="0.707107 0 -0.707107 0" priority="1" friction="0.6" />
                   <geom name="robot/right_foot7_collision" class="robot/foot_capsule" size="0.01 0.025" pos="0.075 0.026 -0.025" quat="0.707107 0 0.707107 0" priority="1" friction="0.6" />
-                  <geom name="robot/right_foot_corner1" size="0.005" pos="-0.05 0.025 -0.03" contype="0" conaffinity="0" group="3" priority="1" friction="0.6" mass="0" />
-                  <geom name="robot/right_foot_corner2" size="0.005" pos="-0.05 -0.025 -0.03" contype="0" conaffinity="0" group="3" priority="1" friction="0.6" mass="0" />
-                  <geom name="robot/right_foot_corner3" size="0.005" pos="0.12 0.03 -0.03" contype="0" conaffinity="0" group="3" priority="1" friction="0.6" mass="0" />
-                  <geom name="robot/right_foot_corner4" size="0.005" pos="0.12 -0.03 -0.03" contype="0" conaffinity="0" group="3" priority="1" friction="0.6" mass="0" />
+                  <geom name="robot/right_foot_corner1" size="0.005" pos="-0.05 0.025 -0.03" group="3" priority="1" friction="0.6" mass="0" />
+                  <geom name="robot/right_foot_corner2" size="0.005" pos="-0.05 -0.025 -0.03" group="3" priority="1" friction="0.6" mass="0" />
+                  <geom name="robot/right_foot_corner3" size="0.005" pos="0.12 0.03 -0.03" group="3" priority="1" friction="0.6" mass="0" />
+                  <geom name="robot/right_foot_corner4" size="0.005" pos="0.12 -0.03 -0.03" group="3" priority="1" friction="0.6" mass="0" />
                   <site name="robot/right_foot" pos="0.04 0 -0.037" />
                 </body>
               </body>
@@ -287,6 +287,8 @@
     <exclude body1="robot/right_elbow_link" body2="robot/right_wrist_pitch_link" />
     <exclude body1="robot/pelvis" body2="robot/right_hip_roll_link" />
     <exclude body1="robot/pelvis" body2="robot/left_hip_roll_link" />
+    <exclude name="robot/left_sole_brace" body1="robot/left_knee_link" body2="robot/left_ankle_roll_link" />
+    <exclude name="robot/right_sole_brace" body1="robot/right_knee_link" body2="robot/right_ankle_roll_link" />
   </contact>
   <actuator>
     <general name="robot/left_shoulder_pitch_joint" joint="robot/left_shoulder_pitch_joint" ctrlrange="-4.84351 4.42471" ctrllimited="false" forcelimited="true" forcerange="-25 25" biastype="affine" gainprm="14.2506" biasprm="0 -14.2506 -0.907223" />
