@@ -13,7 +13,7 @@ Unitree G1 人形机器人在瑜伽球上保持平衡：用 [mjlab](https://gith
 验证程序 `sim2sim/` 不依赖 mjlab、PyTorch 或 GPU。
 
 ```bash
-git clone <this-repo> && cd g1-yoga-ball
+git clone https://github.com/WANG-Pei777/g1-yoga-ball.git && cd g1-yoga-ball
 uv sync                      # 或: pip install mujoco onnxruntime numpy imageio[ffmpeg] pillow
 ```
 

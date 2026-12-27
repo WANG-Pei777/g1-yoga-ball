@@ -1,7 +1,7 @@
 {
   "author": "王佩",
   "date": "2026 年 12 月 27 日",
-  "repo_url": "",
+  "repo_url": "https://github.com/WANG-Pei777/g1-yoga-ball",
   "video": "media/stand_v3b_demo_small.mp4",
   "video_description": "交付策略在标准验证条件下连续运行 60 秒，其间在第 12、22、32、42、52 秒从五个不同方向各推一次（100 N，持续 0.2 秒）。",
   "parity": "results/parity_stand_v3b.json",
