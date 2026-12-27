@@ -8,6 +8,12 @@ Unitree G1 人形机器人在瑜伽球上保持平衡：用 [mjlab](https://gith
 - 交付的策略：[`checkpoints/stand_v3b.onnx`](checkpoints/)（站立）；`checkpoints/` 里还有此前各版和行走策略（ONNX，各约 1.6 MB）
 - 全部评测原始数据：[`results/`](results/)（每个回合一条记录）
 
+> **当前状态（2026-12-28）**：报告里写的“脚底接触随机化错误”已在训练代码中修复（角点球现在真的参与碰撞，
+> `tests/test_train_env.py` 和训练前的 GPU 检查都确认每个环境只踩自己那组脚底）。
+> 仓库里现有的策略和报告结果都是**修复前**训练的；修复后的重训（`stand_v4`、`walk_v4`）正在进行，
+> 结果出来后会更新报告。修复同时重新导出了 `assets/scene_train/scene.xml`（多了脚底与膝部连杆支架的接触排除），
+> 报告中的评测数字是用旧场景文件得到的。
+
 ## 1. 只验证结果（不需要 GPU，约 5 分钟上手）
 
 验证程序 `sim2sim/` 不依赖 mjlab、PyTorch 或 GPU。
@@ -102,7 +108,7 @@ uv run python -m report.build_report                                  # 重新�
 ```
 src/g1_yoga_ball/   训练任务：环境配置、奖励/终止/随机化、PPO 配置（依赖 mjlab）
 sim2sim/            原生 MuJoCo 部署与评测（不依赖 mjlab）
-  ball.py feet.py     球和脚底接触模型，训练和验证共用同一份定义（脚底随机化有一个已知错误，见报告和 env_cfg.py 的 KNOWN BUG）
+  ball.py feet.py     球和脚底接触模型，训练和验证共用同一份定义（脚底随机化的错误已修，见下方“当前状态”）
   policy.py           读取 ONNX 及其元数据（关节顺序、PD 增益、默认姿态、动作缩放）
   observation.py      按训练时的顺序和历史长度拼观测
   scene.py            加载模型，施加每个测试条件的物理设置
