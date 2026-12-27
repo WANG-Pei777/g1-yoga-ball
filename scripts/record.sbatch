@@ -10,14 +10,24 @@
 #SBATCH --gres=gpu:1
 # Record one uncut MuJoCo episode and a small copy for embedding in the report.
 # Usage: sbatch scripts/record.sbatch <policy.onnx> <name> [sim2sim.record args...]
+set -euo pipefail
 POLICY=${1:?policy onnx}
 NAME=${2:?output name}
 shift 2
-cd "${SLURM_SUBMIT_DIR}" || exit 1
+[[ $NAME =~ ^[A-Za-z0-9_-]+$ ]] || { echo "invalid video name" >&2; exit 1; }
+cd "${SLURM_SUBMIT_DIR}"
 source scripts/env.sh
-export MUJOCO_GL=egl
-uv run --extra train python -m sim2sim.record --policy "${POLICY}" --out "media/${NAME}.mp4" "$@" || exit 1
-FFMPEG=$(uv run --extra train python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
-"${FFMPEG}" -y -loglevel error -i "media/${NAME}.mp4" -vf scale=960:540 -c:v libx264 -crf 30 -preset slow \
-  -pix_fmt yuv420p -movflags +faststart -an "media/${NAME}_small.mp4" || exit 1
-ls -la "media/${NAME}.mp4" "media/${NAME}_small.mp4"
+mkdir -p media
+full="media/$NAME.mp4"
+small="media/${NAME}_small.mp4"
+[[ ! -e $full && ! -e $small ]] || { echo "video already exists" >&2; exit 1; }
+stage=$(mktemp -d media/.video.XXXXXXXX)
+trap 'rm -f "$stage/full.mp4" "$stage/small.mp4"; rmdir "$stage"' EXIT
+uv run --locked --extra train python -m sim2sim.record "$@" \
+  --policy "$POLICY" --out "$stage/full.mp4" --require-full-duration
+FFMPEG=$(uv run --locked --extra train python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
+"$FFMPEG" -nostdin -n -xerror -loglevel error -i "$stage/full.mp4" -vf scale=960:540 \
+  -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart -an "$stage/small.mp4"
+ln "$stage/full.mp4" "$full"
+ln "$stage/small.mp4" "$small"
+ls -lh "$full" "$small"

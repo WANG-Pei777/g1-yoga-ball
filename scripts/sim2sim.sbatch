@@ -11,18 +11,16 @@
 #SBATCH --exclude=liver
 # Native-MuJoCo sim2sim: batch evaluation + uncut demo video (GPU only used for EGL rendering).
 # Usage: sbatch scripts/sim2sim.sbatch <policy.onnx> <tag> [evaluate args...]
-set -uo pipefail
-POLICY=${1:?policy onnx}
-TAG=${2:?tag}
-shift 2
-echo "node $(hostname), job ${SLURM_JOB_ID}, start $(date), policy ${POLICY}"
-cd "${SLURM_SUBMIT_DIR}" || exit 1
-source scripts/env.sh
-# The exported scene is committed; re-export (scripts/export_scene.py) only after changing the task.
-[ -f assets/scene_train/scene.xml ] || uv run --extra train python scripts/export_scene.py || exit 1
-bash scripts/fetch_menagerie.sh || exit 1
-uv run --extra train python -m sim2sim.evaluate --policy "${POLICY}" --out "results/${TAG}.json" \
-  --workers "${SLURM_CPUS_PER_TASK}" "$@" || exit 1
-uv run --extra train python -m sim2sim.record --policy "${POLICY}" --out "media/${TAG}_uncut.mp4" \
-  --duration 60 --push 15:100:0 --push 25:100:90 --push 35:150:180 --push 45:150:270 || exit 1
+set -euo pipefail
+# Share exactly the same strict, staged evaluation as the CPU-only job. The sourced
+# script sets POLICY, TAG and task from the given arguments and the training task.
+source "${SLURM_SUBMIT_DIR}/scripts/evaluate_cpu.sbatch" "$@"
+if [[ $task == walk ]]; then
+  demo=(--seed 1 --command-at 8:0.2:0:0 --command-at 20:0:0.2:0 --command-at 32:-0.2:0:0
+        --command-at 44:0:-0.2:0 --command-at 54:0:0:0)
+else
+  demo=(--seed 0 --push 12:100:0 --push 22:100:90 --push 32:100:180
+        --push 42:100:270 --push 52:100:45)
+fi
+bash scripts/record.sbatch "$POLICY" "${TAG}_uncut" --duration 60 "${demo[@]}"
 echo "done $(date)"

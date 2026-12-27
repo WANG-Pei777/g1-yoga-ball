@@ -56,7 +56,9 @@ def line_chart(
           f"<title>{escape(tip)}</title></circle>"
         )
     end_x, end_y = coords[-1]
-    parts.append(f'<text x="{end_x + 10:.1f}" y="{end_y + 4 + s.get("label_dy", 0):.1f}" class="direct-label">{escape(s["name"])}</text>')
+    label_y = end_y + s.get("label_dy", 0)
+    parts.append(f'<path d="M{end_x + 12:.1f},{label_y:.1f}h14" class="line {cls}"/>')
+    parts.append(f'<text x="{end_x + 32:.1f}" y="{label_y + 4:.1f}" class="direct-label">{escape(s["name"])}</text>')
   return (
     f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="{escape(title)}" class="chart">'
     + "".join(parts) + "</svg>"
@@ -67,3 +69,81 @@ def meter(fraction: float) -> str:
   """Inline horizontal bar for a table cell."""
   pct = max(0.0, min(1.0, fraction)) * 100
   return f'<span class="meter"><span class="meter-fill" style="width:{pct:.1f}%"></span></span>'
+
+
+def excursion_plot(data: dict) -> str:
+  """One dot per 60-second trial, grouped by command source."""
+  from math import ceil
+
+  nominal = [e for e in data["episodes"] if e["case"] == "nominal"]
+  groups = [
+    ("零指令", [e for e in nominal if not e["assisted"]]),
+    ("仅固定偏置", data["nominal_bias_only"]),
+    ("偏置＋定位反馈", [e for e in nominal if e["assisted"]]),
+  ]
+  bound = max(2, ceil(max(e["max_ball_excursion"] for _, group in groups for e in group)))
+  unit = 480 / bound
+  parts = [
+    '<svg class="chart" viewBox="0 0 720 202" role="img" aria-label="标准条件下球心最远偏移的分布">',
+    '<text x="132" y="18" class="axis-label">球心最远偏移（米）</text>',
+    '<text x="707" y="18" text-anchor="end" class="axis-label">均值</text>',
+    f'<rect x="132" y="30" width="{unit}" height="144" fill="var(--good)" opacity=".08"/>',
+  ]
+  for tick in range(bound + 1):
+    x = 132 + unit * tick
+    parts.append(f'<path d="M{x} 30v144" class="grid"/>')
+    parts.append(f'<text x="{x}" y="191" text-anchor="middle" class="tick">{tick}</text>')
+  for index, (label, eps) in enumerate(groups):
+    y = 54 + 48 * index
+    parts.append(f'<text x="12" y="{y+5}" class="direct-label">{label}</text>')
+    color = "var(--series-1)" if index == 2 else "var(--ink-soft)"
+    for i, ep in enumerate(sorted(eps, key=lambda e: e["seed"])):
+      distance = ep["max_ball_excursion"]
+      x = 132 + distance * unit
+      cy = y + (i % 5 - 2) * 5
+      parts.append(
+        f'<circle cx="{x:.2f}" cy="{cy}" r="3.8" fill="{color}" opacity=".74">'
+        f'<title>种子 {ep["seed"]} · {distance:.2f} 米</title></circle>'
+      )
+    avg = sum(e["max_ball_excursion"] for e in eps) / len(eps)
+    parts.append(f'<text x="707" y="{y+5}" text-anchor="end" class="direct-label">{avg:.2f} 米</text>')
+  return "".join(parts) + "</svg>"
+
+
+def track_plot(episodes: list[dict], interval_s: float, size: int = 460) -> str:
+  """Top view of the ball's path, one line per long episode, all shifted to a common start."""
+  from math import ceil
+
+  tracks = [
+    [(x - e["ball_track"][0][0], y - e["ball_track"][0][1]) for x, y in e["ball_track"]]
+    for e in episodes
+  ]
+  bound = max(2, ceil(max(max(abs(x), abs(y)) for t in tracks for x, y in t)))
+  step = 1 if bound <= 5 else 2
+  bound = ceil(bound / step) * step
+  lo, hi = 44, size - 16
+
+  def sx(v: float) -> float:
+    return _scale(v, -bound, bound, lo, hi)
+
+  def sy(v: float) -> float:
+    return _scale(v, -bound, bound, hi - 24, lo - 24)
+
+  parts = [
+    f'<svg class="chart square" viewBox="0 0 {size} {size}" role="img" aria-label="球心轨迹俯视图">'
+  ]
+  for tick in range(-bound, bound + 1, step):
+    parts.append(f'<path d="M{sx(tick):.1f} {sy(-bound):.1f}V{sy(bound):.1f}M{sx(-bound):.1f} {sy(tick):.1f}H{sx(bound):.1f}" class="grid"/>')
+    parts.append(f'<text x="{sx(tick):.1f}" y="{sy(-bound) + 17:.1f}" text-anchor="middle" class="tick">{tick}</text>')
+    parts.append(f'<text x="{lo - 8}" y="{sy(tick) + 4:.1f}" text-anchor="end" class="tick">{tick}</text>')
+  for episode, track in zip(episodes, tracks, strict=True):
+    path = "".join(f"{'M' if i == 0 else 'L'}{sx(x):.1f},{sy(y):.1f}" for i, (x, y) in enumerate(track))
+    parts.append(
+      f'<path d="{path}" class="track"><title>种子 {episode["seed"]}，每 {interval_s:.0f} 秒取一点</title></path>'
+    )
+  for track in tracks:
+    parts.append(f'<circle cx="{sx(track[-1][0]):.1f}" cy="{sy(track[-1][1]):.1f}" r="3" class="track-end"/>')
+  radius = sx(1.0) - sx(0.0)
+  parts.append(f'<circle cx="{sx(0):.1f}" cy="{sy(0):.1f}" r="{radius:.1f}" class="limit"/>')
+  parts.append(f'<text x="{(lo + hi) / 2:.1f}" y="{size - 4}" text-anchor="middle" class="axis-label">相对起点的位置（米）</text>')
+  return "".join(parts) + "</svg>"

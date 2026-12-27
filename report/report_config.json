@@ -1,40 +1,59 @@
 {
   "author": "王佩",
-  "date": "2026 年 12 月 27 日",
+  "date": "2026 年 12 月 28 日",
   "repo_url": "https://github.com/WANG-Pei777/g1-yoga-ball",
   "video": "media/stand_v3b_demo_small.mp4",
-  "video_description": "交付策略在标准验证条件下连续运行 60 秒，其间在第 12、22、32、42、52 秒从五个不同方向各推一次（100 N，持续 0.2 秒）。",
+  "video_description": "标准条件，种子 0。第 12、22、32、42、52 秒各推一次，方向依次为 0°、90°、180°、270°、45°，每次 100 N、0.2 秒。每次推完后，右上角的文字会多留约 1 秒，注明这次推力已结束。",
+  "hold": "results/position_hold.json",
   "parity": "results/parity_stand_v3b.json",
   "walk": [
     {
       "name": "行走 A",
-      "evaluation": "results/walk_v2.json"
+      "evaluation": "results/directions_walk_v2.json"
     },
     {
       "name": "行走 B",
-      "evaluation": "results/walk_v3b.json"
+      "evaluation": "results/directions_walk_v3b.json"
     }
   ],
   "versions": [
     {
-      "name": "第一版",
-      "change": "基础任务：站稳得分，球的质量、摩擦和脚底摩擦随机化",
-      "evaluation": "results/stand_v1.json",
-      "curve": "results/curve_stand_v1.json"
-    },
-    {
-      "name": "第二版",
-      "change": "加强「保持原地」奖励；训练中的随机推搡加大；电机增益 ±10% 随机",
-      "evaluation": "results/stand_v2.json",
-      "curve": "results/curve_stand_v2.json"
-    },
-    {
-      "name": "交付版",
-      "change": "0–20 ms 随机动作延迟；关节摩擦随机；脚底碰撞体高度随机（原计划是两种脚底模型，实现有误，见上文第 3 条）",
+      "name": "站立 v3b",
+      "change": "0–20 ms 随机动作延迟；关节摩擦随机；脚底碰撞体高度随机（原计划是两种脚底模型，实现有误）",
       "evaluation": "results/stand_v3b.json",
       "curve": "results/curve_stand_v3b.json"
     }
   ],
   "walk_video": "media/walk_v2_demo_small.mp4",
-  "walk_video_description": "行走 A 的一段 60 秒不剪辑录像：先原地站 8 秒，然后依次给出向前、向左、向后、向右 0.2 m/s 的指令（各 10–12 秒），最后停下。画面左上角显示当前指令和球心位置。向前和向左跟得比较准；向后、向右明显偏慢，且机器人朝向在过程中会慢慢转动（指令是相对机器人朝向给的）。"
+  "walk_video_description": "行走 A 连续运行 60 秒，未剪辑。前 8 秒指令为零，然后依次向前、向左、向后、向右各 0.2 m/s（各 10–12 秒），最后回到零。画面上方显示当前指令和球心位置。指令相对机器人自身的朝向给出，机器人转身后，画面里的移动方向也会跟着变。",
+  "before_fix": "results/archive_524da5e/stand_v3b_macos.json",
+  "hold_before_fix": "results/archive_524da5e/position_hold.json",
+  "cross_platform": "results/archive_524da5e/replay_macos.json",
+  "soft_contact": "results/soft_contact_stand_v3b.json",
+  "endurance": "results/endurance_stand_v3b.json",
+  "torque": "results/torque_stand_v3b.json",
+  "history": [
+    {
+      "name": "第一版",
+      "change": "基础任务：站稳得分，球的质量、摩擦和脚底摩擦随机变化",
+      "evaluation": "results/archive_524da5e/stand_v1.json",
+      "curve": "results/curve_stand_v1.json"
+    },
+    {
+      "name": "第二版",
+      "change": "加强「保持原地」奖励；训练中的随机推搡加大；电机增益 ±10% 随机",
+      "evaluation": "results/archive_524da5e/stand_v2.json",
+      "curve": "results/curve_stand_v2.json"
+    },
+    {
+      "name": "第三版 v3b",
+      "change": "0–20 ms 随机动作延迟；关节摩擦随机；脚底碰撞体高度随机（原计划是两种脚底模型，实现有误）",
+      "evaluation": "results/archive_524da5e/stand_v3b.json",
+      "curve": "results/curve_stand_v3b.json"
+    }
+  ],
+  "after_sync": "results/archive_a6278df/stand_v3b.json",
+  "hold_after_sync": "results/archive_a6278df/position_hold.json",
+  "feet": "results/diagnostics/feet.json",
+  "quick": "results/diagnostics/quick_stand_v3b.json"
 }

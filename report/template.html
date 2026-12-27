@@ -7,13 +7,13 @@
 <style>
 /* Layout idea: one reading column (max 46rem) with wider figures; summary first, evidence after. */
 :root {
-  --bg: #f6f7f9;
+  --bg: #f4f7f6;
   --surface: #ffffff;
-  --ink: #171a1f;
+  --ink: #132c31;
   --ink-soft: #5b6470;
   --rule: #dfe3e8;
-  --accent: #1f6fd1;
-  --series-1: #257de0;
+  --accent: #075e65;
+  --series-1: #117c84;
   --series-2: #f47230;
   --good: #0a7d32;
   --warn: #a35f00;
@@ -76,6 +76,10 @@ video { width: 100%; height: auto; border-radius: 4px; background: #000; display
 .chart .marker { stroke: var(--surface); stroke-width: 2; }
 .chart .marker.series-1 { fill: var(--series-1); }
 .chart .marker.series-2 { fill: var(--series-2); }
+.chart.square { max-width: 30rem; margin: 0 auto; }
+.chart .track { fill: none; stroke: var(--series-1); stroke-width: 1; opacity: .45; }
+.chart .track-end { fill: var(--series-1); }
+.chart .limit { fill: var(--good); fill-opacity: .15; stroke: var(--good); stroke-width: 1.5; }
 .chart .marker:hover { stroke: var(--ink); }
 
 .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
@@ -99,6 +103,41 @@ td .sub { display: block; color: var(--ink-soft); font-size: 0.82rem; line-heigh
 .callout.warn { border-left-color: var(--warn); }
 footer { color: var(--ink-soft); font-size: 0.85rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
 @media (max-width: 30rem) { h1 { font-size: 1.55rem; } .tile .value { font-size: 1.6rem; } }
+pre { margin: 0; padding: .8rem 1rem; overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; line-height: 1.6; }
+pre code { border: 0; padding: 0; background: none; overflow-wrap: normal; }
+details > p, details > ul, details > ol { max-width: 46rem; margin: 0; }
+details > :not(summary) + * { margin-top: 1rem; }
+details { margin: 1rem 0; border-top: 1px solid var(--rule); }
+summary { padding: .85rem 0; color: var(--accent); cursor: pointer; font-weight: 600; }
+code, .meta { overflow-wrap: anywhere; }
+main > *, section > *, header > *, details > * { min-width: 0; }
+h2, h3 { scroll-margin-top: 1.5rem; }
+header { border-top: 4px solid var(--accent); padding-top: 1rem; }
+header .meta { color: var(--accent); font-weight: 600; }
+header .lead { font-size: 1.16rem; max-width: 45rem; }
+nav { display: flex; gap: .45rem 1.25rem; flex-wrap: wrap; font-size: .93rem; }
+nav a { text-underline-offset: .22em; }
+h2 { padding-top: .9rem; }
+video { aspect-ratio: 16 / 9; }
+.table-wrap { scrollbar-color: var(--ink-soft) var(--surface); }
+.table-wrap th:first-child { min-width: 7rem; }
+.table-wrap td:first-child:not(.num) { min-width: 9rem; }
+.table-wrap td .sub { min-width: 10rem; }
+tr:hover { background-color: var(--bg); }
+@media (max-width: 38rem) {
+  body { font-size: 15px; } main { padding: 1.1rem .9rem 3rem; gap: 1.9rem; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .tile { padding: .68rem; } .tile:last-child { grid-column: 1 / -1; }
+  .tile:last-child .note { display: none; } .tile .value { font-size: 1.4rem; }
+  figure { padding: .55rem; overflow-x: auto; } figure > video { min-width: 0; }
+  .chart:not(.square) { min-width: 32rem; } th, td { padding: .45rem .55rem; }
+}
+@media print {
+  main { display: block; padding: 0; } section { margin-top: 1.6rem; }
+  figure, tr, h2, h3 { break-inside: avoid; } h2, h3 { break-after: avoid; }
+  .table-wrap { overflow: visible; } th, td { font-size: 9pt; padding: .2rem; }
+  th { white-space: normal; } .meter { display: none; }
+}
 </style>
 </head>
 <body>

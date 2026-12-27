@@ -7,11 +7,15 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
-from sim2sim.observation import ObservationBuilder, RawSignals
+from sim2sim.monitor import EpisodeMonitor, MonitorResult
+from sim2sim.observation import ObservationBuilder
 from sim2sim.policy import OnnxPolicy
 from sim2sim.scene import GRAVITY_DIRECTION, PhysicsCondition, SceneHandles
+from sim2sim.sensing import SyncedState, quat_rotate_inverse, read_signals
 
-# Failure criteria, identical to the training terminations.
+# Failure criteria, identical to the training terminations. Like training, they are checked on
+# the body poses mj_step leaves behind, i.e. one physics step old. mjlab documents this lag as
+# intentional; only the observations are refreshed (see sensing.py).
 MIN_PELVIS_HEIGHT_ABOVE_BALL = 0.45  # [m]
 MAX_TILT = np.radians(60.0)
 PELVIS_STAND_HEIGHT = 0.76  # [m]
@@ -40,7 +44,7 @@ class EpisodeConfig:
 
 
 @dataclass(frozen=True)
-class EpisodeResult:
+class EpisodeResult(MonitorResult):
   survived: bool
   survival_time: float
   failure_reason: str
@@ -57,14 +61,9 @@ class EpisodeResult:
 
 
 FrameHook = Callable[[mujoco.MjModel, mujoco.MjData, float], None]
-
-
-def _quat_rotate_inverse(quat_wxyz: np.ndarray, vec: np.ndarray) -> np.ndarray:
-  out = np.zeros(3)
-  inv = np.zeros(4)
-  mujoco.mju_negQuat(inv, quat_wxyz)
-  mujoco.mju_rotVecQuat(out, vec, inv)
-  return out
+# (requested torque, applied torque, joint velocity), policy joint order, before every physics
+# step. The requested torque is the PD output before the motor limit. Explicit PD only.
+TorqueHook = Callable[[np.ndarray, np.ndarray, np.ndarray], None]
 
 
 def _to_heading_frame(quat_wxyz: np.ndarray, vec_xy: np.ndarray) -> np.ndarray:
@@ -99,25 +98,8 @@ def _reset_state(
   mujoco.mj_forward(model, data)
 
 
-def _read_signals(
-  data: mujoco.MjData,
-  handles: SceneHandles,
-  default_joint_pos: np.ndarray,
-  last_action: np.ndarray,
-  command: np.ndarray,
-) -> RawSignals:
-  return RawSignals(
-    base_ang_vel=data.sensordata[handles.gyro_adr : handles.gyro_adr + 3].copy(),
-    projected_gravity=_quat_rotate_inverse(data.xquat[handles.pelvis_body], GRAVITY_DIRECTION),
-    joint_pos=data.qpos[handles.joint_qpos_adr] - default_joint_pos,
-    joint_vel=data.qvel[handles.joint_dof_adr].copy(),
-    actions=last_action.copy(),
-    command=command,
-  )
-
-
 def _tilt(data: mujoco.MjData, handles: SceneHandles) -> float:
-  gravity_b = _quat_rotate_inverse(data.xquat[handles.pelvis_body], GRAVITY_DIRECTION)
+  gravity_b = quat_rotate_inverse(data.xquat[handles.pelvis_body], GRAVITY_DIRECTION)
   return float(np.arccos(np.clip(-gravity_b[2], -1.0, 1.0)))
 
 
@@ -155,11 +137,18 @@ def run_episode(
   cond: PhysicsCondition,
   cfg: EpisodeConfig,
   frame_hook: FrameHook | None = None,
+  *,
+  torque_hook: TorqueHook | None = None,
+  command_source: Callable[[np.ndarray, np.ndarray, float], np.ndarray] | None = None,
 ) -> EpisodeResult:
   spec = policy.spec
   rng = np.random.default_rng(cfg.seed)
   data = mujoco.MjData(model)
   _reset_state(model, data, handles, spec.default_joint_pos, cfg, rng)
+  if torque_hook is not None and not cond.explicit_pd:
+    raise ValueError("torque_hook needs a condition with explicit_pd")
+  synced_state = SyncedState(model)
+  monitor = EpisodeMonitor(model, handles)
 
   builder = ObservationBuilder(
     spec.observation_names, spec.history_lengths, noise_scale=cond.obs_noise_scale, rng=rng
@@ -187,8 +176,14 @@ def run_episode(
   num_control_steps = round(cfg.duration / cond.control_dt)
 
   for _ in range(num_control_steps):
-    command = _command_at(cfg, data.time)
-    obs = builder(_read_signals(data, handles, spec.default_joint_pos, last_action, command))
+    synced = synced_state.update(data)
+    if command_source is None:
+      command = _command_at(cfg, data.time)
+    else:
+      command = command_source(
+        synced.xpos[handles.pelvis_body, :2], synced.xquat[handles.pelvis_body], cond.control_dt
+      )
+    obs = builder(read_signals(synced, handles, spec.default_joint_pos, last_action, command))
     last_action = np.asarray(policy(obs), dtype=np.float64)
     target = spec.default_joint_pos + spec.action_scale * last_action
 
@@ -198,12 +193,16 @@ def run_episode(
       if cond.explicit_pd:
         q = data.qpos[handles.joint_qpos_adr]
         qd = data.qvel[handles.joint_dof_adr]
-        torque = np.clip(kp * (active_target - q) - kd * qd, -torque_limit, torque_limit)
+        requested = kp * (active_target - q) - kd * qd
+        torque = np.clip(requested, -torque_limit, torque_limit)
         data.ctrl[handles.actuator_ids] = torque
+        if torque_hook is not None:
+          torque_hook(requested, torque, qd)
       else:
         data.ctrl[handles.actuator_ids] = active_target
       data.xfrc_applied[handles.torso_body, :3] = _push_force(cfg.pushes, data.time)
       mujoco.mj_step(model, data)
+      monitor.update(data)
       if frame_hook is not None:
         frame_hook(model, data, data.time)
 
@@ -223,6 +222,7 @@ def run_episode(
   elapsed = max(data.time, 1e-9)
   net = data.xpos[handles.ball_body, :2] - ball_start
   return EpisodeResult(
+    **vars(monitor.result(data)),
     survived=not failure,
     survival_time=float(data.time),
     failure_reason=failure,

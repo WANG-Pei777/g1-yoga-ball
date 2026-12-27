@@ -51,3 +51,54 @@ def test_noise_stays_within_training_bounds():
   obs = builder(_signals(0.0))
 
   assert np.all(np.abs(obs) <= 0.01) and np.any(obs != 0.0)
+
+
+def _command_signals(command: np.ndarray) -> RawSignals:
+  zeros = np.zeros(2)
+  return RawSignals(np.zeros(3), np.zeros(3), zeros, zeros, zeros, command)
+
+
+def test_history_keeps_snapshots_when_the_caller_reuses_its_array():
+  """Regression: all five history slots pointed at one array and showed its latest value."""
+  builder = ObservationBuilder(("command",), (5,))
+  shared = np.zeros(3)
+  for value in (1.0, 2.0, 3.0, 4.0, 5.0):
+    shared[:] = value
+    obs = builder(_command_signals(shared))
+
+  np.testing.assert_array_equal(obs.reshape(5, 3)[:, 0], [1.0, 2.0, 3.0, 4.0, 5.0])
+
+
+@pytest.mark.parametrize("name", list(RawSignals.__dataclass_fields__))
+def test_no_term_aliases_its_input(name):
+  builder = ObservationBuilder((name,), (2,))
+  signals = _signals(1.0)
+  first = builder(signals)
+
+  getattr(signals, name)[:] = 99.0
+
+  second = builder(_signals(1.0))
+  np.testing.assert_array_equal(first, second)
+
+
+def test_reset_starts_a_new_history():
+  builder = ObservationBuilder(("command",), (3,))
+  builder(_command_signals(np.full(3, 1.0)))
+  builder.reset()
+
+  obs = builder(_command_signals(np.full(3, 7.0)))
+
+  np.testing.assert_array_equal(obs, np.full(9, 7.0))
+
+
+def test_position_hold_history_holds_five_different_commands():
+  from sim2sim.position_hold import PositionHold
+
+  builder, controller, sent = ObservationBuilder(("command",), (5,)), PositionHold(), []
+  for i in range(5):
+    command = controller(np.array([0.003 * i, 0.0]), np.array([1.0, 0.0, 0.0, 0.0]), 0.02)
+    sent.append(float(command[0]))
+    obs = builder(_command_signals(command))
+
+  assert len(set(sent)) == 5
+  np.testing.assert_array_equal(obs.reshape(5, 3)[:, 0], sent)

@@ -99,10 +99,11 @@ def randomize_foot_contact_model(
   capsule_cfg: SceneEntityCfg,
   corner_cfg: SceneEntityCfg,
 ) -> None:
-  """Give each environment one of two foot contact models (see sim2sim/feet.py).
+  """Lift the alternate foot geometry at startup, with both sets enabled in env_cfg.
 
-  Both geom sets exist in the model; the one an environment does not use is
-  lifted into the foot where the ball cannot reach it.
+  The offset approximates a switch. Deep or oblique contact can still load both sets.
+  The legacy v3b policy was trained with corner collisions off, so the same lift
+  then only changed the capsule height. Native evaluation disables unused geoms.
   """
   env_ids = resolve_env_ids(env, env_ids)
   use_corners = torch.rand(len(env_ids), device=env.device) < corner_probability

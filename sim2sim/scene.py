@@ -40,8 +40,11 @@ class PhysicsCondition:
   ccd_iterations: int = 50
   ball_mass_scale: float = 1.0
   ball_roll_friction: float | None = None
+  # Set on the ball's own geom. What a contact ends up with also depends on the other geom:
+  # ball/floor averages the two, foot/ball ignores this value (the soles have priority).
   ball_solref_timeconst: float | None = None
   foot_friction: float | None = None
+  foot_solref_timeconst: float | None = None  # Softness of the sole/ball contact.
   action_delay_s: float = 0.0
   obs_noise_scale: float = 0.0
   kp_scale: float = 1.0
@@ -209,6 +212,14 @@ def _training_armature(joint_names: tuple[str, ...]) -> np.ndarray:
   return reference.dof_armature[reference.jnt_dofadr[joint_ids]].copy()
 
 
+def _sole_geom_ids(model: mujoco.MjModel) -> list[int]:
+  names = [mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, g) or "" for g in range(model.ngeom)]
+  return [
+    g for g, name in enumerate(names)
+    if FOOT_GEOM_KEYWORD in name and (name.endswith("_collision") or "_corner" in name)
+  ]
+
+
 def _apply_condition(
   model: mujoco.MjModel, handles: SceneHandles, cond: PhysicsCondition, joint_names: tuple[str, ...]
 ) -> None:
@@ -227,10 +238,9 @@ def _apply_condition(
   if cond.ball_solref_timeconst is not None:
     model.geom_solref[handles.ball_geom, 0] = cond.ball_solref_timeconst
   if cond.foot_friction is not None:
-    for geom_id in range(model.ngeom):
-      name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, geom_id) or ""
-      if FOOT_GEOM_KEYWORD in name and (name.endswith("_collision") or "_corner" in name):
-        model.geom_friction[geom_id, 0] = cond.foot_friction
+    model.geom_friction[_sole_geom_ids(model), 0] = cond.foot_friction
+  if cond.foot_solref_timeconst is not None:
+    model.geom_solref[_sole_geom_ids(model), 0] = cond.foot_solref_timeconst
 
   dofs = handles.joint_dof_adr
   if cond.joint_frictionloss is not None:

@@ -56,7 +56,7 @@ def test_capsule_modes_touch_the_ball_with_capsules_only(foot_contact):
 
 
 def test_corner_mode_touches_the_ball_with_corner_spheres_only():
-  """Regression: the corner spheres were exported with collisions switched off."""
+  """Native corner mode must disable the capsule contacts in either exported scene."""
   touching = _settled_foot_contacts("corners")
 
   assert touching, "the feet never touched the ball"

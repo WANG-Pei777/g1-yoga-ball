@@ -7,6 +7,7 @@ Usage:
 
 import argparse
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import imageio.v2 as imageio
 import mujoco
@@ -25,7 +26,10 @@ ARROW_LENGTH_PER_NEWTON = 0.006  # [m/N]
 ARROW_WIDTH = 0.05
 CAPTION_TOP = 14
 CAPTION_LINE_HEIGHT = 34
+CAPTION_MARGIN = 24
+TEXT_RGB = (255, 255, 255)
 PUSH_TEXT_RGB = (255, 120, 90)
+PUSH_DONE_DURATION = 1.0  # [s] the "push finished" note stays on screen
 ARROW_RGBA = np.array([1.0, 0.2, 0.1, 1.0], dtype=np.float32)
 CAMERA_DISTANCE = 4.2
 CAMERA_ELEVATION = -12.0
@@ -59,14 +63,33 @@ def _add_arrow(scene: mujoco.MjvScene, origin: np.ndarray, force: np.ndarray) ->
   scene.ngeom += 1
 
 
-def _caption(frame: np.ndarray, lines: list[str], font: ImageFont.ImageFont) -> np.ndarray:
+def _push_note(pushes: tuple[Push, ...], time: float, is_active: bool) -> str:
+  """Text about the push at ``time``: while the force acts, and for one second after it."""
+  for number, push in enumerate(pushes, start=1):
+    count = f"PUSH {number}/{len(pushes)}"
+    force = np.hypot(*push.force_xy)
+    end = push.start_time + push.duration
+    if is_active and push.start_time <= time <= end + 0.01:
+      return f"{count}: {force:.0f} N for {push.duration:.1f} s"
+    if not is_active and end - 0.01 <= time < end + PUSH_DONE_DURATION:
+      return f"{count} finished"
+  return ""
+
+
+def _caption(
+  frame: np.ndarray, lines: list[str], status: str, push_note: str, font: ImageFont.ImageFont
+) -> np.ndarray:
   image = Image.fromarray(frame).convert("RGBA")
   banner = Image.new("RGBA", image.size, (0, 0, 0, 0))
   draw = ImageDraw.Draw(banner)
-  draw.rectangle((0, 0, image.width, CAPTION_TOP + CAPTION_LINE_HEIGHT * len(lines) + 8), fill=(0, 0, 0, 140))
+  bottom = CAPTION_TOP + CAPTION_LINE_HEIGHT * len(lines) + 8
+  draw.rectangle((0, 0, image.width, bottom), fill=(0, 0, 0, 140))
   for i, line in enumerate(lines):
-    color = PUSH_TEXT_RGB if line.startswith("PUSH") else (255, 255, 255)
-    draw.text((24, CAPTION_TOP + CAPTION_LINE_HEIGHT * i), line, fill=color, font=font)
+    draw.text((CAPTION_MARGIN, CAPTION_TOP + CAPTION_LINE_HEIGHT * i), line, fill=TEXT_RGB, font=font)
+  # Right-aligned on the same two lines, so the banner never grows down over the robot.
+  for i, (text, color) in enumerate(((status, TEXT_RGB), (push_note, PUSH_TEXT_RGB))):
+    position = (image.width - CAPTION_MARGIN, CAPTION_TOP + CAPTION_LINE_HEIGHT * i)
+    draw.text(position, text, fill=color, font=font, anchor="ra")
   return np.asarray(Image.alpha_composite(image, banner).convert("RGB"))
 
 
@@ -78,6 +101,21 @@ def _load_font() -> ImageFont.ImageFont:
     if Path(path).exists():
       return ImageFont.truetype(path, 26)
   return ImageFont.load_default()
+
+
+def _publish_recording(staged: Path, target: Path, result, duration: float, require_full: bool) -> None:
+  """Only expose a closed, decodable clip. A hard link atomically refuses overwrites."""
+  from imageio_ffmpeg import count_frames_and_secs
+
+  if require_full and (not result.survived or abs(result.survival_time - duration) > 1e-6):
+    raise RuntimeError(
+      f"Incomplete episode: {result.survival_time:.3f}/{duration:.3f}s, {result.failure_reason}"
+    )
+  frames, _ = count_frames_and_secs(staged)
+  # The first and last sampled frame may both be included.
+  if frames <= 0 or abs(frames - result.survival_time * FPS) > 1.001:
+    raise RuntimeError(f"Video length mismatch: {frames} frames for {result.survival_time:.3f}s")
+  target.hardlink_to(staged)
 
 
 def main() -> None:
@@ -93,13 +131,28 @@ def main() -> None:
     "--command-at", action="append", default=[], help="time:vx:vy:yaw_rate (switch command at time)"
   )
   parser.add_argument("--title", default="Unitree G1 on a yoga ball - native MuJoCo, uncut")
+  parser.add_argument("--position-hold", action="store_true", help="Use simulator pelvis pose with walk_v3b")
+  parser.add_argument(
+    "--require-full-duration", action="store_true",
+    help="Fail and leave no output MP4 if the robot falls or the rollout is short",
+  )
   args = parser.parse_args()
+  if args.out.exists() or args.out.is_symlink():
+    parser.error(f"Refusing to overwrite {args.out}")
+  if not np.isfinite(args.duration) or args.duration <= 0:
+    parser.error("--duration must be finite and positive")
+  controller = None
+  if args.position_hold:
+    from sim2sim.position_hold import PositionHold
+
+    if args.policy.name != "walk_v3b.onnx" or args.command_at or any(args.command):
+      parser.error("--position-hold requires walk_v3b.onnx without manual commands")
+    controller = PositionHold()
 
   cond = conditions.ALL[args.condition]
   policy = OnnxPolicy(args.policy)
   model, handles = load_scene(policy.spec.joint_names, cond)
   model.vis.global_.offwidth, model.vis.global_.offheight = WIDTH, HEIGHT
-  renderer = mujoco.Renderer(model, HEIGHT, WIDTH)
   camera = mujoco.MjvCamera()
   camera.distance, camera.elevation, camera.azimuth = CAMERA_DISTANCE, CAMERA_ELEVATION, CAMERA_AZIMUTH
   font = _load_font()
@@ -113,7 +166,6 @@ def main() -> None:
   )
 
   args.out.parent.mkdir(parents=True, exist_ok=True)
-  writer = imageio.get_writer(args.out, fps=FPS, codec="libx264", quality=7, macro_block_size=16)
   state = {"next_frame_time": 0.0, "lookat": None}
 
   def on_step(model: mujoco.MjModel, data: mujoco.MjData, time: float) -> None:
@@ -134,15 +186,25 @@ def main() -> None:
       args.title,
       f"t = {time:5.1f} s    ball position = ({ball_xy[0]:+.2f}, {ball_xy[1]:+.2f}) m",
     ]
+    status = ""
     command = _command_at(episode, time)
-    if np.any(command) or episode.command_schedule:
-      lines.append(f"command: vx = {command[0]:+.1f} m/s, vy = {command[1]:+.1f} m/s, yaw = {command[2]:+.1f} rad/s")
-    if np.any(force):
-      lines.append(f"PUSH {np.linalg.norm(force):.0f} N for {PUSH_DURATION:.1f} s")
-    writer.append_data(_caption(renderer.render(), lines, font))
+    if controller is not None:
+      status = f"sim pose feedback, {np.linalg.norm(ball_xy):.2f} m from start"
+    elif np.any(command) or episode.command_schedule:
+      status = f"command vx {command[0]:+.1f}, vy {command[1]:+.1f} m/s, yaw {command[2]:+.1f} rad/s"
+    note = _push_note(pushes, time, bool(np.any(force)))
+    writer.append_data(_caption(renderer.render(), lines, status, note, font))
 
-  result = run_episode(model, handles, policy, cond, episode, frame_hook=on_step)
-  writer.close()
+  with TemporaryDirectory(dir=args.out.parent, prefix=".record-") as temp:
+    staged = Path(temp) / "episode.mp4"
+    with (
+      mujoco.Renderer(model, HEIGHT, WIDTH) as renderer,
+      imageio.get_writer(staged, fps=FPS, codec="libx264", quality=7, macro_block_size=16) as writer,
+    ):
+      result = run_episode(
+        model, handles, policy, cond, episode, frame_hook=on_step, command_source=controller
+      )
+    _publish_recording(staged, args.out, result, args.duration, args.require_full_duration)
   print(f"wrote {args.out}: survived={result.survived} time={result.survival_time:.1f}s "
         f"reason='{result.failure_reason}' ball_travel={result.ball_travel:.2f}m")
 

@@ -1,0 +1,261 @@
+"""Report sections with the results: summary, demo, standing, drift, endurance, walking."""
+
+from html import escape
+
+from report import charts, sections
+from report.data import CONDITION_TEXT, Evaluation, push_impulse
+from report.inputs import ReportInputs
+from report.sections import pct
+
+HOLD_CASES = {
+  "nominal": "标准条件",
+  "action_delay_20ms": "动作延迟 20 ms",
+  "menagerie_model": "换 G1 模型",
+  "combined_hard": "多项叠加",
+  "five_pushes": "连续五推",
+}
+# Shown outside the collapsed table: the tests closest to what changes on a real robot.
+REPRESENTATIVE = ("menagerie_model", "action_delay_20ms", "corner_feet", "combined_hard")
+
+
+def _hold_rows(data: dict) -> dict:
+  return {(r["case"], r["assisted"]): r for r in data["summary"]}
+
+
+def _robustness_verdict(final: Evaluation) -> str:
+  rows = final.suite("robustness")
+  failed = [r for r in rows if r.success_rate < sections.PASS_THRESHOLD]
+  if not failed:
+    lowest = sections.weakest_condition(final)
+    return f"{len(rows)} 项全部达到项目的 95% 门槛，最低的一项是 {lowest.successes}/{lowest.episodes}。"
+  names = "、".join(f"「{CONDITION_TEXT[r.label][0]}」（{r.successes}/{r.episodes}）" for r in failed)
+  return f"{len(rows)} 项里有 {len(rows) - len(failed)} 项的成功率在 95% 以上，没有达到的是{names}。"
+
+
+def _push_sentence(final: Evaluation) -> str:
+  push = sections.strongest_passed_push(final)
+  if push is None:
+    return "单次推力测试的各个档位成功率都低于 95%"
+  impulse = push_impulse(push.label, final.push_duration_s)
+  return f"躯干被推一下（冲量 {impulse:.0f} N·s）时，{push.episodes} 次里有 {push.successes} 次没有掉下来"
+
+
+def _push_limit(final: Evaluation) -> str:
+  weak = [r for r in final.suite("push") if r.success_rate < sections.PASS_THRESHOLD]
+  if not weak:
+    return ""
+  limit = min(weak, key=lambda r: push_impulse(r.label, final.push_duration_s))
+  impulse = push_impulse(limit.label, final.push_duration_s)
+  return f"。加到 {impulse:.0f} N·s 时是 {limit.successes}/{limit.episodes}"
+
+
+def header(inputs: ReportInputs) -> str:
+  final = inputs.final.evaluation
+  nominal = final.row("stand", "nominal")
+  url = escape(inputs.repo_url)
+  return f"""
+<header>
+  <p class="meta">宇树 G1 &nbsp; / &nbsp; MuJoCo 仿真验证 &nbsp; / &nbsp; {escape(inputs.author)} · {escape(inputs.date)}</p>
+  <h1>G1 能站在瑜伽球上，但会随球移动</h1>
+  <p class="lead">在直径 90 厘米、可以自由滚动的刚性球上，G1 有 {nominal.successes}/{nominal.episodes} 次站满一分钟。
+  这段时间内，球心离起点最远平均 {nominal.mean_max_ball_excursion:.2f} 米。机器人从球顶起步，还没有上过真机。<br>
+  单次水平推力持续 0.2 秒，每回合共 15 秒。用 100 牛推，{final.row("push", "100N").successes}/{final.row("push", "100N").episodes} 次站到测试结束。加到 150 牛，只剩 {final.row("push", "150N").successes}/{final.row("push", "150N").episodes} 次。</p>
+  {sections.summary_tiles(final)}
+  <p class="callout">本次交付 <strong>stand_v3b</strong>。它在脚底接触代码修正前训练。下文使用修正后的场景重新验证同一份策略，未采用 v4 的结果。
+  复现请用随附源码包，<a href="{url}">项目仓库</a>需要访问权限，版本也可能不同。</p>
+  <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#drift">漂移</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
+</header>"""
+
+
+def demo(inputs: ReportInputs) -> str:
+  return f"""
+<section>
+  <h2 id="demo">一分钟演示</h2>
+  <p>以下录像完整展示一次连续 60 秒的仿真运行，由验证程序直接渲染，按原速播放，未剪辑或拼接。左上角显示仿真时间和球心位置，红色箭头表示实际施加的推力。</p>
+  <figure>
+    <video controls muted playsinline preload="metadata" src="{inputs.video_data_uri}"></video>
+    <figcaption>{escape(inputs.video_description)}</figcaption>
+  </figure>
+</section>"""
+
+
+def capabilities(inputs: ReportInputs) -> str:
+  final = inputs.final.evaluation
+  nominal = final.row("stand", "nominal")
+  robustness = final.suite("robustness")
+  passed = sum(r.success_rate >= sections.PASS_THRESHOLD for r in robustness)
+  long = inputs.endurance["summary"]
+  rows = [
+    ("站住不掉", "能", f"{nominal.successes}/{nominal.episodes} 次站满 60 秒"),
+    ("站更久", "能" if long["survived"] == long["episodes"] else "部分",
+     f"{long['survived']}/{long['episodes']} 次站满 {long['duration_cap'] / 60:.0f} 分钟"),
+    ("条件变化后仍能站住", "能" if passed == len(robustness) else "多数能",
+     f"{len(robustness)} 项改变条件的测试中，{passed} 项成功率不低于 95%"),
+    ("被推后不掉", "有限",
+     _push_sentence(final) + _push_limit(final)),
+    ("留在原地", "不能", f"{final.within_one_metre}/{nominal.episodes} 次全程留在起点 1 米内"),
+    ("按指令走", "初步", "另外训练的行走策略能接收速度指令，实测速度和目标有偏差"),
+    ("自己上球、下球", "没有做", "每次测试都从站在球顶开始"),
+    ("真机", "没有测", "上真机前要做的工作见后文"),
+  ]
+  return f"""
+<section>
+  <h2>能做什么，不能做什么</h2>
+  {sections.table(("能力", "现状", "依据"), rows, text_columns=3)}
+  <p>本报告把成功率不低于 95% 记为「通过」。这是项目自己定的线，不是行业标准。</p>
+</section>"""
+
+
+def _credibility(final: Evaluation) -> str:
+  c = final.credibility
+  other = (
+    "没有一次用脚以外的部位碰过球或地面"
+    if c.episodes_with_other_contact == 0
+    else f"有 {c.episodes_with_other_contact} 次曾用脚以外的部位碰到球或地面，仍按原标准计为成功"
+  )
+  numerical = (
+    "MuJoCo 没有报告任何数值警告或自动重置"
+    if c.numerical_events == 0
+    else f"MuJoCo 共报告 {c.numerical_events} 次数值异常"
+  )
+  return f"""
+  <p>为避免把短时腾空误读为持续支撑，我们逐个物理步检查了主评测中 {c.successes} 个成功回合的接触情况。{other}。
+  双脚同时离开球面最长 {c.longest_airborne_s * 1000:.0f} 毫秒，开局时机器人从球面上方一点落下，这段也算在内；每个回合至少有 {pct(c.min_foot_contact_fraction)} 的时间有脚踩在球上。
+  骨盆偏离球心正上方最多 {c.max_pelvis_offset * 100:.0f} 厘米，每 20 毫秒采样的最大身体倾角为 {c.max_tilt_deg:.0f}°。{numerical}。</p>"""
+
+
+def standing(inputs: ReportInputs) -> str:
+  final = inputs.final.evaluation
+  nominal = final.row("stand", "nominal")
+  robustness = final.suite("robustness")
+  shown = tuple(final.row("robustness", label) for label in REPRESENTATIVE)
+  soft = inputs.soft_contact.suite("supplementary")
+  push_rows = final.suite("push")
+  return f"""
+<section>
+  <h2 id="tests">站立、条件变化和抗推</h2>
+  <p>每次测试，机器人都从球顶附近的随机位置和随机朝向出发，关节角度也略有偏差。骨盆掉到离球顶不足 45 厘米，或者身体倾斜超过 60°，就算失败。每 20 毫秒检查一次。判定使用上一个物理步的姿态，标准条件下相差 2 毫秒。另逐步记录脚部接触等异常，不用这些记录改变判定。</p>
+  <h3>能站多久</h3>
+  <p>每次最长 60 秒，站满即停。标准测试 {nominal.episodes} 次，平均站立 {nominal.mean_survival_time:.1f} 秒，最短 {nominal.min_survival_time:.1f} 秒。
+  即使这批样本全部站满，也不能保证下一次一定成功。按同样条件估算，成功率的 95% 置信区间下限为 {pct(nominal.wilson_lower)}。</p>
+  {sections.condition_table(final.suite("stand"))}
+  {_credibility(final)}
+  <h3>条件变化后还能站住吗</h3>
+  <p>真实世界的参数不会和仿真完全一样。我们改变了 {len(robustness)} 种条件，每种测 {robustness[0].episodes} 次，每次 60 秒。{_robustness_verdict(final)}下面是四项代表性测试。不同条件重复使用相同的种子，因此不能把全部回合当作同一条件下的独立样本。</p>
+  {sections.condition_table(shown)}
+  <details><summary>查看全部 {len(robustness)} 项条件和参数</summary>
+  {sections.condition_table(robustness)}
+  </details>
+  <p class="callout warn"><strong>脚下接触变软时，漂移加大。</strong>这批测试中的软接触项只改变球和地面之间的接触。
+  另做 {soft[0].episodes} 次补测，同时调软脚与球的接触，{soft[0].successes} 次站满。平均最远偏移为 {soft[0].mean_max_ball_excursion:.2f} 米，标准条件为 {nominal.mean_max_ball_excursion:.2f} 米。
+  球仍然不会变形。这项补测单列。</p>
+  <details><summary>软接触补测参数</summary>{sections.condition_table(soft)}</details>
+  <h3>推一把</h3>
+  <p>机器人站 5 秒后，在躯干上施加一个水平推力，持续 {final.push_duration_s} 秒，方向随机，然后再观察约 10 秒，每回合共 {push_rows[0].duration_cap:.0f} 秒。每回合只推一次，每个力度测 {push_rows[0].episodes} 次。
+  冲量等于力乘以时间，例如 100 N 推 {final.push_duration_s} 秒是 {100 * final.push_duration_s:.0f} N·s。开头视频里的连续五推是演示，不计入这里的统计。</p>
+  <figure>{sections.push_chart([(inputs.final.name, final)])}
+  <figcaption>横轴是推力冲量，纵轴是到回合结束仍站在球上的比例。鼠标悬停在圆点上可以看到具体次数。</figcaption></figure>
+  {sections.push_table(final)}
+</section>"""
+
+
+def drift(inputs: ReportInputs) -> str:
+  final = inputs.final.evaluation
+  nominal = final.row("stand", "nominal")
+  rows = []
+  for r in final.suite("stand"):
+    rows.append((
+      CONDITION_TEXT[r.label][0], f"{r.mean_ball_speed:.3f} m/s", f"{r.mean_max_ball_excursion:.2f} 米",
+    ))
+  long = inputs.endurance["summary"]
+  return f"""
+<section>
+  <h2 id="drift">漂移和场地需求</h2>
+  <p>机器人靠连续的小碎步保持平衡，球会带着它慢慢移动。标准测试中球的平均速度是 {nominal.mean_ball_speed:.2f} m/s，60 秒内离起点最远平均 {nominal.mean_max_ball_excursion:.2f} 米。
+  主策略没有对地位置和对地线速度信息，它不知道自己已经离开了起点。</p>
+  {sections.table(("同一份策略", "平均球速", "60 秒内平均最远偏移"), rows)}
+  <p>平均球速和最远偏移是两回事。来回晃动的球可以滚得快却走不远，慢慢朝一个方向滚的球反而走得远，因此需要分别看速度和距离。</p>
+  <figure>{charts.track_plot(inputs.endurance["episodes"], inputs.endurance["track_interval_s"])}
+  <figcaption>交付策略 {long["episodes"]} 次 {long["duration_cap"] / 60:.0f} 分钟测试的球心轨迹俯视图，起点对齐到中心，圆点是结束位置，绿圈是 1 米范围。
+  离起点最远平均 {long["mean_max_excursion"]:.1f} 米，最大 {long["max_excursion"]:.1f} 米。</figcaption></figure>
+  <p>这里的最大值只覆盖已测样本，不能用来确定真机的安全场地半径。加上定位能改善多少，见后面的补充实验。</p>
+</section>"""
+
+
+def _torque_sentence(group: dict, what: str) -> str:
+  saturated = (
+    "没有一次达到上限"
+    if group["episodes_with_saturation"] == 0
+    else f"有 {group['episodes_with_saturation']} 次达到上限并被截断"
+  )
+  return (
+    f"{what} {group['episodes']} 次，单个关节最高用到模型上限的 {pct(group['worst_utilization'])}"
+    f"（{sections.joint_text(group['worst_joint'])}，种子 {group['worst_seed']}），{saturated}。"
+  )
+
+
+def endurance_and_torque(inputs: ReportInputs) -> str:
+  long, torque = inputs.endurance["summary"], inputs.torque["summary"]
+  near = max(j["max_near_limit_s"] for j in torque["push"]["joints"])
+  threshold = inputs.torque["near_limit_threshold"]
+  return f"""
+<section>
+  <h2>长时间站立和关节力矩</h2>
+  <p>把时间上限从 60 秒延长到 {long["duration_cap"] / 60:.0f} 分钟，测 {long["episodes"]} 次，{long["survived"]} 次站满，平均 {long["mean_survival_time"]:.0f} 秒，最短 {long["min_survival_time"]:.0f} 秒。
+  这组测试只用标准条件，没有推力，也没有模拟电机发热。</p>
+  <p>关节力矩每 2 毫秒记录一次。{_torque_sentence(torque["stand"], "静站 60 秒")}{_torque_sentence(torque["push"], "推 20 N·s")}
+  推力测试中，单个关节在一个回合里超过上限 {threshold:.0%} 的时间最长 {near * 1000:.0f} 毫秒。</p>
+  {sections.torque_table(inputs.torque)}
+  <p>表中是推力测试里最接近上限的六个关节，峰值取所有回合的最大值。「模型上限」是仿真模型里写的数值。真实电机能给出多大力矩还取决于转速、温度和持续时间，所以这些数字不能证明真机有余量。</p>
+</section>"""
+
+
+def _walking(inputs: ReportInputs) -> str:
+  reference = inputs.walk[0][1]
+  backward = reference.row("walk", "backward").mean_heading_velocity_xy
+  left_b = inputs.walk[1][1].row("walk", "left").mean_heading_velocity_xy
+  return f"""
+  <h3>按指令移动，仍是初步结果</h3>
+  <p>另测两份能接收速度指令的策略，行走 A（walk_v2）和行走 B（walk_v3b）。前、后、左、右各测 {reference.suite("walk")[0].episodes} 次，每次 30 秒。
+  速度指令为 {reference.walk_speed} m/s。表中只列沿指令方向的速度，负值代表反向移动，该列不含横向偏差。不掉球也可能走错方向。</p>
+  {sections.walk_table(list(inputs.walk))}
+  <p>例如让行走 A 向后移动时，向后分量平均为 {-backward[0]:.2f} m/s，另有向左 {backward[1]:.2f} m/s 的偏移。
+  行走 B 收到向左指令时，向左分量为 {left_b[1]:.2f} m/s，同时还向前移动了 {left_b[0]:.2f} m/s。两份策略均未作为主交付。这组测试没有叠加推力。</p>
+  <details><summary>观看行走 A 的四向指令演示</summary>
+  <figure>
+    <video controls muted playsinline preload="metadata" src="{inputs.walk_video_data_uri}"></video>
+    <figcaption>{escape(inputs.walk_video_description)}</figcaption>
+  </figure>
+  </details>"""
+
+
+def _position_hold(inputs: ReportInputs) -> str:
+  data = inputs.hold
+  pairs = _hold_rows(data)
+  base, aided = pairs["nominal", False], pairs["nominal", True]
+  second, pushes = pairs["menagerie_model", True], pairs["five_pushes", True]
+  rows = []
+  for case, title in HOLD_CASES.items():
+    cells = [title]
+    for assisted in (False, True):
+      r = pairs[case, assisted]
+      cells += [f"{r['survived']}/{r['n']}", f"{r['within_1m']}/{r['n']}"]
+    rows.append(tuple(cells))
+  return f"""
+  <h3>补充实验：告诉它自己在哪里，能留在原地吗</h3>
+  <p class="callout">这组实验用的是行走 B，不是交付的站立策略。网络权重没有改动，额外加了一层控制程序，读取仿真器给出的准确位置和朝向，再给出往起点走的速度指令。它的结果不计入站立策略的成绩。</p>
+  <p>标准条件下，有定位时 {aided["within_1m"]}/{aided["n"]} 次全程留在 1 米内；同样初始状态、不给定位时是 {base["within_1m"]}/{base["n"]}。最远偏移的平均值从 {sections.hold_excursion(data, False):.2f} 米变为 {sections.hold_excursion(data, True):.2f} 米。</p>
+  <p><strong>换模型或受推后，定位效果下降。</strong>换另一份 G1 模型后，只有 {second["within_1m"]}/{second["n"]} 次站满并留在 1 米内。连续五次受推后为 {pushes["within_1m"]}/{pushes["n"]}。</p>
+  <figure>{charts.excursion_plot(data)}
+  <figcaption>每点是一个 60 秒回合，浅色区为起点 1 米内。三组使用相同的 {base["n"]} 个初始状态。中间一组只给固定的反向指令，不看位置。</figcaption></figure>
+  {sections.table(("测试", "无定位 · 站满", "无定位 · 1 米内", "有定位 · 站满", "有定位 · 1 米内"), rows)}
+  <p>「1 米内」要求全程没有摔倒。这里用的是仿真器给出的理想定位，没有噪声、丢失和延迟，真实定位下的效果还没有测过。控制参数是在修正观测错误之前用另外 8 个种子选定的，这次没有重新调整。</p>"""
+
+
+def walking_and_position_hold(inputs: ReportInputs) -> str:
+  return f"""
+<section>
+  <h2>行走和定位辅助</h2>
+  {_walking(inputs)}
+  {_position_hold(inputs)}
+</section>"""

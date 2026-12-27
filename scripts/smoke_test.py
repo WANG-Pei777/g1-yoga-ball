@@ -1,6 +1,6 @@
-"""Build the environment, step it with zero actions and print what happens.
+"""Check the mjlab environment and sample sole contacts with zero actions.
 
-Usage: uv run python scripts/smoke_test.py [--device cpu] [--num-envs 8]
+Usage: uv run --locked --extra train python scripts/smoke_test.py --num-envs 64
 """
 
 import argparse
@@ -8,88 +8,126 @@ import re
 
 import mujoco
 import numpy as np
-import torch
-from mjlab.envs import ManagerBasedRlEnv
-from mjlab.tasks.registry import load_env_cfg
 
-import g1_yoga_ball
-from sim2sim.feet import CAPSULE_GEOM_REGEX, CORNER_GEOM_REGEX
+from sim2sim.feet import CAPSULE_GEOM_REGEX, CORNER_GEOM_REGEX, INACTIVE_LIFT
 
 NUM_STEPS = 150
-FOOT_CHECK_STEP = 25  # 0.5 s after the reset: the robot has landed and is still standing.
 BALL_GEOM = "ball/ball_geom"
 
 
 def _geom_ids(model: mujoco.MjModel, regex: str) -> np.ndarray:
   pattern = re.compile(regex)
-  names = (mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, g) or "" for g in range(model.ngeom))
-  return np.array([g for g, name in enumerate(names) if pattern.match(name.split("/")[-1])])
-
-
-def check_foot_contact_models(env: ManagerBasedRlEnv) -> None:
-  """Every environment must stand on the foot model it was assigned, and only on that one."""
-  mj_model = env.sim.mj_model
-  capsules, corners = _geom_ids(mj_model, CAPSULE_GEOM_REGEX), _geom_ids(mj_model, CORNER_GEOM_REGEX)
-  ball = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_GEOM, BALL_GEOM)
-  default_z = mj_model.geom_pos[capsules[0], 2]
-  capsule_z = env.sim.wp_model.geom_pos.numpy()[:, capsules[0], 2]
-  uses_corners = capsule_z > default_z + 1e-4
-
-  data = env.sim.wp_data
-  count = int(data.nacon.numpy()[0])
-  geoms = data.contact.geom.numpy()[:count]
-  worlds = data.contact.worldid.numpy()[:count]
-  touching = data.contact.dist.numpy()[:count] < 0.0
-  with_ball = (geoms == ball).any(axis=1) & touching
-  on_capsules = np.zeros(env.num_envs, dtype=bool)
-  on_corners = np.zeros(env.num_envs, dtype=bool)
-  on_capsules[worlds[with_ball & np.isin(geoms, capsules).any(axis=1)]] = True
-  on_corners[worlds[with_ball & np.isin(geoms, corners).any(axis=1)]] = True
-
-  print(
-    f"foot models: {uses_corners.sum()} corner envs, {(~uses_corners).sum()} capsule envs | "
-    f"corner envs on corners {on_corners[uses_corners].sum()}, on capsules {on_capsules[uses_corners].sum()} | "
-    f"capsule envs on capsules {on_capsules[~uses_corners].sum()}, on corners {on_corners[~uses_corners].sum()}"
+  return np.array(
+    [i for i in range(model.ngeom) if pattern.fullmatch(model.geom(i).name.split("/")[-1])],
+    dtype=int,
   )
-  assert uses_corners.any() and (~uses_corners).any(), "need both foot models: raise --num-envs"
-  assert on_corners[uses_corners].all() and not on_capsules[uses_corners].any()
-  assert on_capsules[~uses_corners].all() and not on_corners[~uses_corners].any()
+
+
+class FootContacts:
+  """Inspect geometric contact once per control step, up to each world's first reset.
+
+  Negative distance means overlap. It says nothing about the normal load, or contacts
+  between snapshots. Use audit_feet.py for native per-physics-step force measurements.
+  """
+
+  def __init__(self, model: mujoco.MjModel, positions: np.ndarray, n: int):
+    self.ball = model.geom(BALL_GEOM).id
+    self.capsules = _geom_ids(model, CAPSULE_GEOM_REGEX)
+    self.corners = _geom_ids(model, CORNER_GEOM_REGEX)
+    if len(self.capsules) != 14 or len(self.corners) != 8:
+      raise RuntimeError("Expected 14 capsules and 8 corner spheres")
+    ids = np.concatenate((self.capsules, self.corners))
+    if not (model.geom_contype[ids].all() and model.geom_conaffinity[ids].all()):
+      raise RuntimeError("At least one training sole geom has collisions disabled")
+    if positions.shape != (n, model.ngeom, 3):
+      raise RuntimeError(f"Expected one geom_pos array per world, got {positions.shape}")
+    # The event raises the unused set in each world. Verify every geom on both feet.
+    dz = positions[:, ids, 2] - model.geom_pos[ids, 2]
+    self.uses_corners = dz[:, 0] > INACTIVE_LIFT / 2
+    expected = np.where(
+      self.uses_corners[:, None] == (np.arange(len(ids)) < len(self.capsules)), INACTIVE_LIFT, 0
+    )
+    if not np.allclose(dz, expected, atol=1e-6):
+      raise RuntimeError("Inconsistent per-world sole heights")
+    if self.uses_corners.all() or not self.uses_corners.any():
+      raise RuntimeError("Both foot models are required. Increase --num-envs")
+    self.samples = np.zeros(n, dtype=int)
+    self.assigned_only = np.zeros(n, dtype=int)
+    self.both = np.zeros(n, dtype=int)
+    self.other_only = np.zeros(n, dtype=int)
+
+  def update(self, data, active: np.ndarray) -> None:
+    count = int(data.nacon.numpy()[0])
+    geoms = data.contact.geom.numpy()
+    if not 0 <= count <= len(geoms):
+      raise RuntimeError(f"Invalid contact count {count}, capacity {len(geoms)}")
+    geoms = geoms[:count]
+    worlds = data.contact.worldid.numpy()[:count]
+    touching = data.contact.dist.numpy()[:count] < 0.0
+    with_ball = (geoms == self.ball).any(axis=1) & touching
+    capsules = np.zeros_like(self.uses_corners)
+    corners = np.zeros_like(self.uses_corners)
+    capsules[worlds[with_ball & np.isin(geoms, self.capsules).any(axis=1)]] = True
+    corners[worlds[with_ball & np.isin(geoms, self.corners).any(axis=1)]] = True
+    assigned = np.where(self.uses_corners, corners, capsules)
+    self.samples += active
+    self.assigned_only += active & assigned & (corners ^ capsules)
+    self.both += active & corners & capsules
+    self.other_only += active & ~assigned & (corners | capsules)
+
+  def validate(self) -> None:
+    for name, group in (("corners", self.uses_corners), ("capsules", ~self.uses_corners)):
+      print(
+        f"{name}: worlds={group.sum()}, pre-reset control samples={self.samples[group].sum()}, "
+        f"assigned only={self.assigned_only[group].sum()}, both sets={self.both[group].sum()}, "
+        f"other only={self.other_only[group].sum()}"
+      )
+    # Occasional mixed contacts do not establish that a whole model is disabled.
+    missing = np.flatnonzero(self.assigned_only == 0)
+    if missing.size:
+      raise RuntimeError(f"No assigned-only landing sample in worlds {missing.tolist()}")
 
 
 def main() -> None:
+  import torch
+  from mjlab.envs import ManagerBasedRlEnv
+  from mjlab.tasks.registry import load_env_cfg
+
+  import g1_yoga_ball
+
   parser = argparse.ArgumentParser()
   parser.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
-  parser.add_argument("--num-envs", type=int, default=8)
+  parser.add_argument("--num-envs", type=int, default=64)
+  parser.add_argument("--seed", type=int, default=0, help="Seed for this preflight only")
   parser.add_argument("--task", default=g1_yoga_ball.STAND_TASK_ID)
   args = parser.parse_args()
 
   cfg = load_env_cfg(args.task)
+  # The foot assignments are drawn at startup, before the first env.reset().
+  cfg.seed = args.seed
   cfg.scene.num_envs = args.num_envs
   env = ManagerBasedRlEnv(cfg=cfg, device=args.device)
-  obs, _ = env.reset()
-  print({k: tuple(v.shape) for k, v in obs.items()})
-
-  robot, ball = env.scene["robot"], env.scene["ball"]
-  action = torch.zeros(args.num_envs, env.action_manager.total_action_dim, device=args.device)
-  steps_alive = torch.zeros(args.num_envs)
-  done_once = torch.zeros(args.num_envs, dtype=torch.bool)
-  for step in range(NUM_STEPS):
-    obs, rew, terminated, truncated, _ = env.step(action)
-    done = (terminated | truncated).cpu()
-    steps_alive[~done_once] += 1
-    done_once |= done
-    if step == FOOT_CHECK_STEP:
-      check_foot_contact_models(env)
-    if step % 25 == 0:
-      print(
-        f"step {step:3d} pelvis_z {robot.data.root_link_pos_w[0, 2]:.3f} "
-        f"ball_xy {ball.data.root_link_pos_w[0, :2].cpu().numpy().round(3)} "
-        f"rew {rew.mean():.3f} feet_on_ball "
-        f"{(env.scene['feet_ball_contact'].data.found > 0).float().mean():.2f}"
-      )
-  print("zero-action survival [s]:", (steps_alive * env.step_dt).numpy().round(2))
-  assert torch.isfinite(obs["actor"]).all()
-  env.close()
+  try:
+    obs, _ = env.reset()
+    print(f"{args.task} on {args.device}, sample interval {env.step_dt:.4f} s")
+    print({k: tuple(v.shape) for k, v in obs.items()})
+    contacts = FootContacts(env.sim.mj_model, env.sim.wp_model.geom_pos.numpy(), env.num_envs)
+    action = torch.zeros(args.num_envs, env.action_manager.total_action_dim, device=args.device)
+    steps_alive = np.zeros(args.num_envs, dtype=int)
+    active = np.ones(args.num_envs, dtype=bool)
+    for _ in range(NUM_STEPS):
+      obs, rew, terminated, truncated, _ = env.step(action)
+      if not all(torch.isfinite(x).all() for x in (obs["actor"], obs["critic"], rew)):
+        raise RuntimeError("Non-finite observation or reward")
+      steps_alive += active
+      # mjlab returns post-reset contacts for terminated worlds.
+      active &= ~(terminated | truncated).cpu().numpy()
+      if active.any():
+        contacts.update(env.sim.wp_data, active)
+    print("zero-action survival [s]:", (steps_alive * env.step_dt).round(2))
+    contacts.validate()
+  finally:
+    env.close()
 
 
 if __name__ == "__main__":

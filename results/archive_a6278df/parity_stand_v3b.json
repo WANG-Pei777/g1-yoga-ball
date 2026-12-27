@@ -1,0 +1,179 @@
+{
+ "policy_file": "stand_v3b.onnx",
+ "policy_sha256": "5e9e3730ddbaa620b60cb8b5d075c04824e5f682692a0cae2a4ac55c974b8130",
+ "mujoco_version": "3.16.0",
+ "platform": "macOS-27.3.1-arm64-arm-64bit",
+ "software": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "onnxruntime": "1.32.0",
+  "machine": "arm64"
+ },
+ "code": {
+  "simulation_sha256": "57ec8748bac7635d3a2075a6e7eb45cd50f555c507dc39e6fc6ea04bc98b0aa6",
+  "git_commit": "0fe06499ba25b765357ea06143659ac67226fef6",
+  "observation_sync": "derived quantities recomputed at the current qpos/qvel (separate MjData)"
+ },
+ "failure_criteria": {
+  "min_pelvis_height_above_ball_top_m": 0.45,
+  "max_tilt_deg": 60.0,
+  "note": "checked every 20 ms on body poses one physics step old, as in training"
+ },
+ "training_device": "cpu",
+ "control_steps": 500,
+ "condition": "matched",
+ "training_options": {
+  "timestep": 0.005,
+  "integrator": 3,
+  "cone": 0,
+  "solver": 2,
+  "iterations": 10,
+  "ls_iterations": 20,
+  "tolerance": 1e-08,
+  "impratio": 1.0,
+  "noslip_iterations": 0,
+  "ccd_iterations": 50,
+  "jacobian": 2,
+  "disableflags": 0,
+  "enableflags": 0
+ },
+ "native_options": {
+  "timestep": 0.005,
+  "integrator": 3,
+  "cone": 0,
+  "solver": 2,
+  "iterations": 10,
+  "ls_iterations": 20,
+  "tolerance": 1e-08,
+  "impratio": 1.0,
+  "noslip_iterations": 0,
+  "ccd_iterations": 50,
+  "jacobian": 2,
+  "disableflags": 0,
+  "enableflags": 0
+ },
+ "divergence": [
+  {
+   "step": 0,
+   "obs": 2.95639037695139e-08,
+   "action": 5.960464477539062e-07,
+   "qpos": 0.0
+  },
+  {
+   "step": 1,
+   "obs": 0.009600063234738165,
+   "action": 0.001214742660522461,
+   "qpos": 0.00035364984531233157
+  },
+  {
+   "step": 2,
+   "obs": 0.021574046522248036,
+   "action": 0.003657817840576172,
+   "qpos": 0.00057028907720931
+  },
+  {
+   "step": 5,
+   "obs": 0.03274075748012972,
+   "action": 0.006941795349121094,
+   "qpos": 0.0024724942770026903
+  },
+  {
+   "step": 10,
+   "obs": 0.02877270776700014,
+   "action": 0.011491775512695312,
+   "qpos": 0.005206485455249932
+  },
+  {
+   "step": 25,
+   "obs": 0.022316932678222656,
+   "action": 0.022802352905273438,
+   "qpos": 0.007047439329247895
+  },
+  {
+   "step": 50,
+   "obs": 0.17615817508570641,
+   "action": 0.04106760025024414,
+   "qpos": 0.006084235350400591
+  },
+  {
+   "step": 100,
+   "obs": 0.387792008334918,
+   "action": 0.07926368713378906,
+   "qpos": 0.011348093455540553
+  },
+  {
+   "step": 150,
+   "obs": 0.7845686282819242,
+   "action": 0.08416938781738281,
+   "qpos": 0.011653877321773538
+  },
+  {
+   "step": 200,
+   "obs": 0.550371706978791,
+   "action": 0.09625434875488281,
+   "qpos": 0.02601716532942483
+  },
+  {
+   "step": 499,
+   "obs": 2.5174217286624385,
+   "action": 0.9354899823665619,
+   "qpos": 0.09837530024411026
+  }
+ ],
+ "one_step_error": {
+  "metadata_action_scale": {
+   "qpos": {
+    "median": 0.001124843055106517,
+    "p95": 0.0011779097562603091,
+    "max": 0.0012852479916803938
+   },
+   "gyro_synced": {
+    "median": 0.0005567111774118505,
+    "p95": 0.0008664339275843286,
+    "max": 0.02303343835496996
+   },
+   "gravity_synced": {
+    "median": 6.722282851150726e-06,
+    "p95": 1.3373479694674115e-05,
+    "max": 0.0002965898447380407
+   },
+   "gyro_stale": {
+    "median": 0.06530147456461205,
+    "p95": 0.18423660210346446,
+    "max": 0.24741793771760645
+   },
+   "gravity_stale": {
+    "median": 0.0014251606932805423,
+    "p95": 0.0034607497928580795,
+    "max": 0.005934452685053972
+   }
+  },
+  "exact_action_scale": {
+   "qpos": {
+    "median": 1.7018220370423887e-07,
+    "p95": 3.6215756447598165e-07,
+    "max": 0.00035364984531233157
+   },
+   "gyro_synced": {
+    "median": 3.574591726868137e-06,
+    "p95": 1.0526318760741004e-05,
+    "max": 2.689997127597321e-05
+   },
+   "gravity_synced": {
+    "median": 5.183917801271365e-08,
+    "p95": 1.461210210818714e-07,
+    "max": 2.3655137541649107e-07
+   },
+   "gyro_stale": {
+    "median": 0.06546786179699399,
+    "p95": 0.18389977035890023,
+    "max": 0.2477927032712549
+   },
+   "gravity_stale": {
+    "median": 0.001430301952135643,
+    "p95": 0.003469875048507379,
+    "max": 0.005950413368914935
+   }
+  }
+ }
+}

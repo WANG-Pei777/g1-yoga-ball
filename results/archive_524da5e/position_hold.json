@@ -1,0 +1,5295 @@
+{
+ "policy_sha256": "388ad3f1a661d76eaba8a4bd7648ce8bc4edf95dfd5f7f8d144576c4698e768a",
+ "policy_file": "walk_v3b.onnx",
+ "platform": "macOS-27.3.1-arm64-arm-64bit",
+ "mujoco_version": "3.16.0",
+ "conditions": {
+  "nominal": {
+   "name": "nominal",
+   "robot_model": "train",
+   "foot_contact": "capsules",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "action_delay_20ms": {
+   "name": "action_delay_20ms",
+   "robot_model": "train",
+   "foot_contact": "capsules",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.02,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "menagerie_model": {
+   "name": "menagerie_model",
+   "robot_model": "menagerie",
+   "foot_contact": "capsules",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "combined_hard": {
+   "name": "combined_hard",
+   "robot_model": "train",
+   "foot_contact": "capsules",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": true,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 0.6,
+   "ball_roll_friction": 0.008,
+   "ball_solref_timeconst": null,
+   "foot_friction": 0.6,
+   "action_delay_s": 0.01,
+   "obs_noise_scale": 1.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  },
+  "five_pushes": {
+   "name": "nominal",
+   "robot_model": "train",
+   "foot_contact": "capsules",
+   "timestep": 0.002,
+   "control_dt": 0.02,
+   "explicit_pd": true,
+   "elliptic_cone": false,
+   "solver_iterations": 100,
+   "ls_iterations": 50,
+   "ccd_iterations": 50,
+   "ball_mass_scale": 1.0,
+   "ball_roll_friction": null,
+   "ball_solref_timeconst": null,
+   "foot_friction": null,
+   "action_delay_s": 0.0,
+   "obs_noise_scale": 0.0,
+   "kp_scale": 1.0,
+   "kd_scale": 1.0,
+   "joint_frictionloss": null,
+   "joint_armature": null,
+   "use_training_armature": false
+  }
+ },
+ "duration": 60,
+ "five_pushes": [
+  {
+   "start_time": 12,
+   "duration": 0.2,
+   "force_xy": [
+    100.0,
+    0.0
+   ]
+  },
+  {
+   "start_time": 22,
+   "duration": 0.2,
+   "force_xy": [
+    6.123233995736766e-15,
+    100.0
+   ]
+  },
+  {
+   "start_time": 32,
+   "duration": 0.2,
+   "force_xy": [
+    -100.0,
+    1.2246467991473532e-14
+   ]
+  },
+  {
+   "start_time": 42,
+   "duration": 0.2,
+   "force_xy": [
+    -1.8369701987210297e-14,
+    -100.0
+   ]
+  },
+  {
+   "start_time": 52,
+   "duration": 0.2,
+   "force_xy": [
+    70.71067811865476,
+    70.71067811865474
+   ]
+  }
+ ],
+ "feedback": {
+  "bias": [
+   -0.075,
+   -0.02
+  ],
+  "gains": [
+   0.26,
+   0.2275
+  ],
+  "lookahead": 0.5,
+  "alpha": 0.08,
+  "limit": 0.25
+ },
+ "summary": [
+  {
+   "case": "nominal",
+   "assisted": false,
+   "n": 20,
+   "survived": 20,
+   "within_1m": 0,
+   "mean_excursion_survivors": 3.994673913638998,
+   "mean_speed_survivors": 0.23437259215822456
+  },
+  {
+   "case": "nominal",
+   "assisted": true,
+   "n": 20,
+   "survived": 20,
+   "within_1m": 20,
+   "mean_excursion_survivors": 0.5506166041537698,
+   "mean_speed_survivors": 0.153714302636638
+  },
+  {
+   "case": "action_delay_20ms",
+   "assisted": false,
+   "n": 20,
+   "survived": 20,
+   "within_1m": 0,
+   "mean_excursion_survivors": 2.225359789507737,
+   "mean_speed_survivors": 0.2165364870271086
+  },
+  {
+   "case": "action_delay_20ms",
+   "assisted": true,
+   "n": 20,
+   "survived": 20,
+   "within_1m": 20,
+   "mean_excursion_survivors": 0.336617504491034,
+   "mean_speed_survivors": 0.15081532662336014
+  },
+  {
+   "case": "menagerie_model",
+   "assisted": false,
+   "n": 20,
+   "survived": 20,
+   "within_1m": 0,
+   "mean_excursion_survivors": 2.466184608830797,
+   "mean_speed_survivors": 0.22151944159698542
+  },
+  {
+   "case": "menagerie_model",
+   "assisted": true,
+   "n": 20,
+   "survived": 19,
+   "within_1m": 0,
+   "mean_excursion_survivors": 1.2279570495254606,
+   "mean_speed_survivors": 0.25461657480697975
+  },
+  {
+   "case": "combined_hard",
+   "assisted": false,
+   "n": 20,
+   "survived": 20,
+   "within_1m": 0,
+   "mean_excursion_survivors": 5.502314049382892,
+   "mean_speed_survivors": 0.2463395862840014
+  },
+  {
+   "case": "combined_hard",
+   "assisted": true,
+   "n": 20,
+   "survived": 20,
+   "within_1m": 20,
+   "mean_excursion_survivors": 0.6468760774995986,
+   "mean_speed_survivors": 0.22421871667996732
+  },
+  {
+   "case": "five_pushes",
+   "assisted": false,
+   "n": 20,
+   "survived": 20,
+   "within_1m": 0,
+   "mean_excursion_survivors": 4.472543862353185,
+   "mean_speed_survivors": 0.2767143774793326
+  },
+  {
+   "case": "five_pushes",
+   "assisted": true,
+   "n": 20,
+   "survived": 20,
+   "within_1m": 0,
+   "mean_excursion_survivors": 1.4327852816033577,
+   "mean_speed_survivors": 0.27281519610951444
+  }
+ ],
+ "episodes": [
+  {
+   "case": "nominal",
+   "seed": 1000,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.03860781692579,
+   "ball_displacement": 0.12780798574908975,
+   "mean_tilt_deg": 2.8784805905839392,
+   "max_tilt_deg": 3.611874469784744,
+   "mean_abs_torque": 3.744021148705974,
+   "mean_velocity_xy": [
+    0.0015353918158901173,
+    0.0014764955054429997
+   ],
+   "max_ball_excursion": 4.005882507146322,
+   "mean_ball_speed": 0.23397679694865647,
+   "mean_heading_velocity_xy": [
+    0.20845326356586097,
+    0.001250902921450791
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1000,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.84338288982201,
+   "ball_displacement": 0.4418014053440764,
+   "mean_tilt_deg": 1.7658338268865053,
+   "max_tilt_deg": 7.018761798887849,
+   "mean_abs_torque": 3.9599169703276336,
+   "mean_velocity_xy": [
+    -0.007359245637763568,
+    -0.00024602104631702863
+   ],
+   "max_ball_excursion": 0.5203548040944667,
+   "mean_ball_speed": 0.1473897148302996,
+   "mean_heading_velocity_xy": [
+    -0.011173159048983266,
+    0.006523218766617366
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1001,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.260122079741857,
+   "ball_displacement": 0.4945463182718847,
+   "mean_tilt_deg": 2.9350220350021394,
+   "max_tilt_deg": 4.119052316839478,
+   "mean_abs_torque": 3.7567133044340952,
+   "mean_velocity_xy": [
+    0.0010046654752489663,
+    -0.008180980502467076
+   ],
+   "max_ball_excursion": 3.935805444686694,
+   "mean_ball_speed": 0.23766870132892257,
+   "mean_heading_velocity_xy": [
+    0.2120246559265107,
+    0.00014154903874986452
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1001,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.594304067468146,
+   "ball_displacement": 0.2650324422548748,
+   "mean_tilt_deg": 1.9256733370164498,
+   "max_tilt_deg": 7.504448019151963,
+   "mean_abs_torque": 3.9618944605377733,
+   "mean_velocity_xy": [
+    0.0041225456125194545,
+    -0.0015862971444029327
+   ],
+   "max_ball_excursion": 0.45192330388967156,
+   "mean_ball_speed": 0.14323840112440378,
+   "mean_heading_velocity_xy": [
+    0.014149635663328643,
+    0.028282372942113027
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1002,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.171816447490922,
+   "ball_displacement": 0.3016022599717553,
+   "mean_tilt_deg": 2.87581902537175,
+   "max_tilt_deg": 3.604711575326963,
+   "mean_abs_torque": 3.7377717671994395,
+   "mean_velocity_xy": [
+    -0.004063375745627648,
+    0.0029591779263574932
+   ],
+   "max_ball_excursion": 4.05797210782299,
+   "mean_ball_speed": 0.23619694079140766,
+   "mean_heading_velocity_xy": [
+    0.21062333405123207,
+    0.0013594845584325593
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1002,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.845393541817097,
+   "ball_displacement": 0.42261245423801475,
+   "mean_tilt_deg": 1.5893711792604783,
+   "max_tilt_deg": 5.610198217972869,
+   "mean_abs_torque": 3.6602727801039623,
+   "mean_velocity_xy": [
+    -0.006686461837807222,
+    0.002214203368563384
+   ],
+   "max_ball_excursion": 0.4876777515163565,
+   "mean_ball_speed": 0.16408989236354346,
+   "mean_heading_velocity_xy": [
+    0.024482755491156707,
+    0.056347596560618045
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1003,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.84609136987103,
+   "ball_displacement": 0.12773949087340805,
+   "mean_tilt_deg": 2.913709767548592,
+   "max_tilt_deg": 4.726423591482612,
+   "mean_abs_torque": 3.738897081099578,
+   "mean_velocity_xy": [
+    -0.001882862445858542,
+    0.0009936970760882392
+   ],
+   "max_ball_excursion": 4.023391701855151,
+   "mean_ball_speed": 0.23076818949774525,
+   "mean_heading_velocity_xy": [
+    0.2054298521731993,
+    0.0012395047881731578
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1003,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.922509562510493,
+   "ball_displacement": 0.3498614840462941,
+   "mean_tilt_deg": 1.8679430910428143,
+   "max_tilt_deg": 7.2700199638899035,
+   "mean_abs_torque": 3.7967601735077094,
+   "mean_velocity_xy": [
+    0.0021619533946662787,
+    -0.005415423064637063
+   ],
+   "max_ball_excursion": 0.4522138975509577,
+   "mean_ball_speed": 0.1487084927084404,
+   "mean_heading_velocity_xy": [
+    0.02339144007345383,
+    0.04016053635950271
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1004,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.213525151244713,
+   "ball_displacement": 0.4018296627027496,
+   "mean_tilt_deg": 2.920029126123318,
+   "max_tilt_deg": 4.411208808126036,
+   "mean_abs_torque": 3.7571391198986874,
+   "mean_velocity_xy": [
+    -0.0039050605683575226,
+    -0.005440815014379521
+   ],
+   "max_ball_excursion": 4.026917542275192,
+   "mean_ball_speed": 0.23689208585397054,
+   "mean_heading_velocity_xy": [
+    0.21128384697913463,
+    0.0008154723462736454
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1004,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.440242173532262,
+   "ball_displacement": 0.22008195797939292,
+   "mean_tilt_deg": 1.9826442777148738,
+   "max_tilt_deg": 8.870529006801473,
+   "mean_abs_torque": 3.900104535793494,
+   "mean_velocity_xy": [
+    -0.0027537973048788237,
+    0.002423027816660086
+   ],
+   "max_ball_excursion": 0.5821497708587878,
+   "mean_ball_speed": 0.1573373695587993,
+   "mean_heading_velocity_xy": [
+    -6.482381574026525e-05,
+    0.015882672886818838
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1005,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.801043584739624,
+   "ball_displacement": 0.29140089281902243,
+   "mean_tilt_deg": 2.9048272847520296,
+   "max_tilt_deg": 4.543667488994344,
+   "mean_abs_torque": 3.7499920641163067,
+   "mean_velocity_xy": [
+    -0.0023500820620165667,
+    0.004250231752572853
+   ],
+   "max_ball_excursion": 3.8198964404990488,
+   "mean_ball_speed": 0.23001739307888883,
+   "mean_heading_velocity_xy": [
+    0.20228699418943213,
+    -0.0004337152167260968
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1005,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 10.379490974377442,
+   "ball_displacement": 0.6120511266587858,
+   "mean_tilt_deg": 1.9613031949098074,
+   "max_tilt_deg": 8.781598222931711,
+   "mean_abs_torque": 3.958583672157436,
+   "mean_velocity_xy": [
+    -0.006385045192270789,
+    0.007955412100114304
+   ],
+   "max_ball_excursion": 0.697008674687934,
+   "mean_ball_speed": 0.17299151623954515,
+   "mean_heading_velocity_xy": [
+    -0.01931259451760321,
+    -0.018082864106813316
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1006,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.078554867835575,
+   "ball_displacement": 0.182624001647034,
+   "mean_tilt_deg": 2.8906692175401085,
+   "max_tilt_deg": 3.6334336467257558,
+   "mean_abs_torque": 3.7493139363531287,
+   "mean_velocity_xy": [
+    0.002306343941026994,
+    -0.0019862251627719547
+   ],
+   "max_ball_excursion": 4.0111566088689745,
+   "mean_ball_speed": 0.2346425811304859,
+   "mean_heading_velocity_xy": [
+    0.2093191462373799,
+    0.0014870218209229991
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1006,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 7.366827070898486,
+   "ball_displacement": 0.13045554211284482,
+   "mean_tilt_deg": 1.873744985429847,
+   "max_tilt_deg": 7.725073562935065,
+   "mean_abs_torque": 4.0956198299496025,
+   "mean_velocity_xy": [
+    0.0004820653162565086,
+    0.002120145132548304
+   ],
+   "max_ball_excursion": 0.41419509954772793,
+   "mean_ball_speed": 0.12278045118158544,
+   "mean_heading_velocity_xy": [
+    0.0007402135527978456,
+    0.010351025200886087
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1007,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.234389390822576,
+   "ball_displacement": 0.4584029469913287,
+   "mean_tilt_deg": 2.907900175496338,
+   "max_tilt_deg": 3.9567854506828866,
+   "mean_abs_torque": 3.742630208641367,
+   "mean_velocity_xy": [
+    -0.003957576707111933,
+    0.006535130994107359
+   ],
+   "max_ball_excursion": 4.117547029254414,
+   "mean_ball_speed": 0.23723982318026807,
+   "mean_heading_velocity_xy": [
+    0.21131276388454512,
+    0.0002825091441500376
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1007,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 10.092582871042987,
+   "ball_displacement": 0.3510170620506983,
+   "mean_tilt_deg": 1.6226193414066807,
+   "max_tilt_deg": 5.976919331038034,
+   "mean_abs_torque": 3.676479574344019,
+   "mean_velocity_xy": [
+    0.0012054953127785886,
+    0.005724736520713307
+   ],
+   "max_ball_excursion": 0.5639883706796047,
+   "mean_ball_speed": 0.1682097145173064,
+   "mean_heading_velocity_xy": [
+    0.01887366983555503,
+    0.04510249966232341
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1008,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.964845469457265,
+   "ball_displacement": 0.06451546996076649,
+   "mean_tilt_deg": 2.9295573197667806,
+   "max_tilt_deg": 4.580118293960836,
+   "mean_abs_torque": 3.738311178070642,
+   "mean_velocity_xy": [
+    0.00106800367295791,
+    -0.00012468986039710064
+   ],
+   "max_ball_excursion": 4.043782809365303,
+   "mean_ball_speed": 0.23274742449084826,
+   "mean_heading_velocity_xy": [
+    0.20748447579150403,
+    0.0009629151495708648
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1008,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.44806596488731,
+   "ball_displacement": 0.3261708653897647,
+   "mean_tilt_deg": 1.87074913786882,
+   "max_tilt_deg": 8.168280172156797,
+   "mean_abs_torque": 3.823027834145186,
+   "mean_velocity_xy": [
+    -0.0022486162987236592,
+    -0.004949322133636711
+   ],
+   "max_ball_excursion": 0.6335302841554532,
+   "mean_ball_speed": 0.15746776608138335,
+   "mean_heading_velocity_xy": [
+    0.00820355424699908,
+    0.03053046383589114
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1009,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.131420215135122,
+   "ball_displacement": 0.22405585037279785,
+   "mean_tilt_deg": 2.941027824646113,
+   "max_tilt_deg": 3.7645055717991545,
+   "mean_abs_torque": 3.7511226650312315,
+   "mean_velocity_xy": [
+    -0.0021588514974715703,
+    -0.0030469803289005534
+   ],
+   "max_ball_excursion": 4.022744027607132,
+   "mean_ball_speed": 0.23552367025214463,
+   "mean_heading_velocity_xy": [
+    0.20996950976135312,
+    -0.0006244428978216539
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1009,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.952453113347813,
+   "ball_displacement": 0.20568443836956835,
+   "mean_tilt_deg": 1.853342965778213,
+   "max_tilt_deg": 8.069191919973687,
+   "mean_abs_torque": 3.8488422021013213,
+   "mean_velocity_xy": [
+    -0.003185838344190772,
+    0.001265750847458168
+   ],
+   "max_ball_excursion": 0.5701646270220716,
+   "mean_ball_speed": 0.16587421855572124,
+   "mean_heading_velocity_xy": [
+    0.00629102262178329,
+    0.016677872920677964
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1010,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.213441980941314,
+   "ball_displacement": 0.3738144841012103,
+   "mean_tilt_deg": 2.9173576252754985,
+   "max_tilt_deg": 3.7914024875447816,
+   "mean_abs_torque": 3.7589308056592605,
+   "mean_velocity_xy": [
+    -0.006204445520564829,
+    -0.0005663600494388849
+   ],
+   "max_ball_excursion": 3.9857409931940246,
+   "mean_ball_speed": 0.23689069968224719,
+   "mean_heading_velocity_xy": [
+    0.21120404855869115,
+    0.0007564158690933918
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1010,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.175634299130595,
+   "ball_displacement": 0.21290130657729975,
+   "mean_tilt_deg": 1.8763996434168209,
+   "max_tilt_deg": 8.446953647840017,
+   "mean_abs_torque": 3.869416018302277,
+   "mean_velocity_xy": [
+    -0.003508924928780315,
+    -0.0005275128701280578
+   ],
+   "max_ball_excursion": 0.7046995894355986,
+   "mean_ball_speed": 0.1529272383187735,
+   "mean_heading_velocity_xy": [
+    0.011198375992262562,
+    0.025575709163084808
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1011,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.06472466238172,
+   "ball_displacement": 0.1932426553806467,
+   "mean_tilt_deg": 2.9004177152879427,
+   "max_tilt_deg": 3.746845175780886,
+   "mean_abs_torque": 3.750884823182307,
+   "mean_velocity_xy": [
+    -0.0004295936076264045,
+    -0.003191931732020284
+   ],
+   "max_ball_excursion": 3.9664618074806937,
+   "mean_ball_speed": 0.23441207770625508,
+   "mean_heading_velocity_xy": [
+    0.2089210503286682,
+    0.0012645682234767536
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1011,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.804629794767218,
+   "ball_displacement": 0.2442966168684964,
+   "mean_tilt_deg": 1.8285970078357272,
+   "max_tilt_deg": 6.036223479262135,
+   "mean_abs_torque": 3.852951717709143,
+   "mean_velocity_xy": [
+    0.002084791822588645,
+    0.0034973780662019413
+   ],
+   "max_ball_excursion": 0.46518798798147104,
+   "mean_ball_speed": 0.14674382991272003,
+   "mean_heading_velocity_xy": [
+    0.012040460802616847,
+    0.034014494412001904
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1012,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.858326506874693,
+   "ball_displacement": 0.05544202594454796,
+   "mean_tilt_deg": 2.9438614253784174,
+   "max_tilt_deg": 6.9575802188148534,
+   "mean_abs_torque": 3.729632519728334,
+   "mean_velocity_xy": [
+    0.0005760658733195146,
+    0.0007224863388521948
+   ],
+   "max_ball_excursion": 3.9641983566749817,
+   "mean_ball_speed": 0.23097210844780622,
+   "mean_heading_velocity_xy": [
+    0.2063342956495722,
+    -0.00012257686377695006
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1012,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.82484653141023,
+   "ball_displacement": 0.21075154260099666,
+   "mean_tilt_deg": 1.7633872764712217,
+   "max_tilt_deg": 6.29795308551888,
+   "mean_abs_torque": 3.922259746982487,
+   "mean_velocity_xy": [
+    0.0034783973077241338,
+    0.0004884557637431881
+   ],
+   "max_ball_excursion": 0.5949773509169745,
+   "mean_ball_speed": 0.14708077552343676,
+   "mean_heading_velocity_xy": [
+    -0.0010408483558114342,
+    0.01916091884450707
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1013,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.959474964247223,
+   "ball_displacement": 0.15979022077193247,
+   "mean_tilt_deg": 2.920999796733472,
+   "max_tilt_deg": 5.316411601169192,
+   "mean_abs_torque": 3.7273191727343367,
+   "mean_velocity_xy": [
+    0.0026493251080121753,
+    0.0002712061299507085
+   ],
+   "max_ball_excursion": 3.845102018130736,
+   "mean_ball_speed": 0.23265791607068095,
+   "mean_heading_velocity_xy": [
+    0.20680520596540974,
+    6.046263371735719e-05
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1013,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.155582943868303,
+   "ball_displacement": 0.3075012155660998,
+   "mean_tilt_deg": 1.9582297413051926,
+   "max_tilt_deg": 8.010450821184946,
+   "mean_abs_torque": 3.9641603669137413,
+   "mean_velocity_xy": [
+    -0.0023529253015755662,
+    -0.004552974322879575
+   ],
+   "max_ball_excursion": 0.648891668825723,
+   "mean_ball_speed": 0.15259304906440213,
+   "mean_heading_velocity_xy": [
+    0.006907574609953863,
+    0.007044471801970162
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1014,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.16342223922935,
+   "ball_displacement": 0.2822585407259817,
+   "mean_tilt_deg": 2.909426577629254,
+   "max_tilt_deg": 4.236992836098092,
+   "mean_abs_torque": 3.749866938140703,
+   "mean_velocity_xy": [
+    -0.004608788830028351,
+    0.0009431801532624273
+   ],
+   "max_ball_excursion": 4.0728221053174805,
+   "mean_ball_speed": 0.2360570373203815,
+   "mean_heading_velocity_xy": [
+    0.21120063513220708,
+    0.0009368474184297268
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1014,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.313342910660271,
+   "ball_displacement": 0.23336261639289932,
+   "mean_tilt_deg": 1.9037290717735917,
+   "max_tilt_deg": 9.46246976359607,
+   "mean_abs_torque": 3.9090206626510824,
+   "mean_velocity_xy": [
+    -0.002814635444110648,
+    0.002684228063564169
+   ],
+   "max_ball_excursion": 0.52529236489904,
+   "mean_ball_speed": 0.138555715177608,
+   "mean_heading_velocity_xy": [
+    0.005272234863542405,
+    0.022957046799908513
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1015,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.161226161182304,
+   "ball_displacement": 0.5566742909669787,
+   "mean_tilt_deg": 2.8902812305522017,
+   "max_tilt_deg": 3.6765003122454534,
+   "mean_abs_torque": 3.746045485661152,
+   "mean_velocity_xy": [
+    -0.00221999542293133,
+    0.009008392682245079
+   ],
+   "max_ball_excursion": 4.101076735285755,
+   "mean_ball_speed": 0.23602043601959743,
+   "mean_heading_velocity_xy": [
+    0.2103205820810662,
+    0.0014571893711879792
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1015,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.677518935204288,
+   "ball_displacement": 0.5600804292039254,
+   "mean_tilt_deg": 1.5297572439353246,
+   "max_tilt_deg": 5.092868245054803,
+   "mean_abs_torque": 3.6643564820406884,
+   "mean_velocity_xy": [
+    0.005855944066370357,
+    0.007269391612678266
+   ],
+   "max_ball_excursion": 0.5603097627829711,
+   "mean_ball_speed": 0.16129198225333125,
+   "mean_heading_velocity_xy": [
+    0.015270446336839005,
+    0.05168142112072267
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1016,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.04291310819857,
+   "ball_displacement": 0.24062258753925342,
+   "mean_tilt_deg": 2.934612688862536,
+   "max_tilt_deg": 6.232821488169461,
+   "mean_abs_torque": 3.7454954855503066,
+   "mean_velocity_xy": [
+    0.0011794719035012613,
+    -0.00383300996237135
+   ],
+   "max_ball_excursion": 3.858335745469244,
+   "mean_ball_speed": 0.23404855180320278,
+   "mean_heading_velocity_xy": [
+    0.20892214853032762,
+    0.0007412083092946003
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1016,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.955851341427396,
+   "ball_displacement": 0.28814469692524763,
+   "mean_tilt_deg": 2.022614106630958,
+   "max_tilt_deg": 6.413788468587032,
+   "mean_abs_torque": 3.7874939606842726,
+   "mean_velocity_xy": [
+    -0.0034708032474122016,
+    0.0033191387650504216
+   ],
+   "max_ball_excursion": 0.46123336743790694,
+   "mean_ball_speed": 0.14926418902372185,
+   "mean_heading_velocity_xy": [
+    0.012669491254102147,
+    0.035667637456587915
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1017,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.944465480416874,
+   "ball_displacement": 0.26328614056355404,
+   "mean_tilt_deg": 2.911522209241288,
+   "max_tilt_deg": 4.367991805935586,
+   "mean_abs_torque": 3.727338914501889,
+   "mean_velocity_xy": [
+    -0.0013529332926517082,
+    0.004174327931039149
+   ],
+   "max_ball_excursion": 3.8537396814371587,
+   "mean_ball_speed": 0.2324077580068419,
+   "mean_heading_velocity_xy": [
+    0.2065328693528488,
+    0.0010909081071811264
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1017,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.749662275080572,
+   "ball_displacement": 0.3332323670241917,
+   "mean_tilt_deg": 1.7613392415868525,
+   "max_tilt_deg": 8.075530440800536,
+   "mean_abs_torque": 3.7611066149275727,
+   "mean_velocity_xy": [
+    -0.004964887628854228,
+    0.002489054786611062
+   ],
+   "max_ball_excursion": 0.5350155880068541,
+   "mean_ball_speed": 0.16249437125126875,
+   "mean_heading_velocity_xy": [
+    0.009849186752009327,
+    0.022110656279356693
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1018,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.129471146929587,
+   "ball_displacement": 0.2624880637145099,
+   "mean_tilt_deg": 2.9030500668652084,
+   "max_tilt_deg": 4.608007142398052,
+   "mean_abs_torque": 3.740165634951875,
+   "mean_velocity_xy": [
+    -0.0038317938152160574,
+    0.0021109809304989562
+   ],
+   "max_ball_excursion": 4.0567904403316835,
+   "mean_ball_speed": 0.2354911857820524,
+   "mean_heading_velocity_xy": [
+    0.21071277228102,
+    0.0012470778046097164
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1018,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.835241366734614,
+   "ball_displacement": 0.3423103291310471,
+   "mean_tilt_deg": 1.5776157197808691,
+   "max_tilt_deg": 5.285007375753974,
+   "mean_abs_torque": 3.7937593726386596,
+   "mean_velocity_xy": [
+    0.0037405699094878544,
+    -0.004307798281983675
+   ],
+   "max_ball_excursion": 0.686500040282863,
+   "mean_ball_speed": 0.16392068944550214,
+   "mean_heading_velocity_xy": [
+    0.0026886467672738923,
+    0.017422348426866626
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1019,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.969227946331642,
+   "ball_displacement": 0.13295737893956397,
+   "mean_tilt_deg": 2.942122986932538,
+   "max_tilt_deg": 6.297506657632285,
+   "mean_abs_torque": 3.7189440948727386,
+   "mean_velocity_xy": [
+    0.0012907819736459438,
+    0.0018012063428205507
+   ],
+   "max_ball_excursion": 4.124114170076978,
+   "mean_ball_speed": 0.23282046577208787,
+   "mean_heading_velocity_xy": [
+    0.20861465496329032,
+    -0.00033469465535008
+   ]
+  },
+  {
+   "case": "nominal",
+   "seed": 1019,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.07960053606219,
+   "ball_displacement": 0.297631605304339,
+   "mean_tilt_deg": 1.9011276237239803,
+   "max_tilt_deg": 6.267085855615023,
+   "mean_abs_torque": 3.7786174819384115,
+   "mean_velocity_xy": [
+    -0.0036226527951864957,
+    0.003388688892963371
+   ],
+   "max_ball_excursion": 0.4570177785029608,
+   "mean_ball_speed": 0.15132667560096746,
+   "mean_heading_velocity_xy": [
+    0.014496275675428485,
+    0.03704758269069032
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1000,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.954109846326482,
+   "ball_displacement": 2.299505021835505,
+   "mean_tilt_deg": 1.7888392787990335,
+   "max_tilt_deg": 3.999541700535345,
+   "mean_abs_torque": 3.842120986424234,
+   "mean_velocity_xy": [
+    -0.006500640354545843,
+    0.037769746032788896
+   ],
+   "max_ball_excursion": 2.3335725351641665,
+   "mean_ball_speed": 0.21590183077200956,
+   "mean_heading_velocity_xy": [
+    0.16919050620195233,
+    0.058348708171789616
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1000,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.050683761806443,
+   "ball_displacement": 0.150572014402866,
+   "mean_tilt_deg": 1.2183959895157386,
+   "max_tilt_deg": 4.727993841104749,
+   "mean_abs_torque": 3.3751289170620637,
+   "mean_velocity_xy": [
+    -0.0006140546269500315,
+    0.0024332479674382605
+   ],
+   "max_ball_excursion": 0.3070826478352674,
+   "mean_ball_speed": 0.15084472936337193,
+   "mean_heading_velocity_xy": [
+    0.02009466877882684,
+    0.06689929645799864
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1001,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.18246314310778,
+   "ball_displacement": 2.1275291539607486,
+   "mean_tilt_deg": 1.7812698473732327,
+   "max_tilt_deg": 2.8863765845216047,
+   "mean_abs_torque": 3.8475498328102056,
+   "mean_velocity_xy": [
+    0.03296690358671849,
+    0.013057991012352436
+   ],
+   "max_ball_excursion": 2.2204390812264694,
+   "mean_ball_speed": 0.21970771905169614,
+   "mean_heading_velocity_xy": [
+    0.17278283894347962,
+    0.059290945298790136
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1001,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 7.236064460658262,
+   "ball_displacement": 0.1801585711427975,
+   "mean_tilt_deg": 1.8664872682956977,
+   "max_tilt_deg": 6.41797935306875,
+   "mean_abs_torque": 3.893421571286212,
+   "mean_velocity_xy": [
+    0.002812339998829298,
+    -0.0010519542907964459
+   ],
+   "max_ball_excursion": 0.3318259494688551,
+   "mean_ball_speed": 0.12060107434424935,
+   "mean_heading_velocity_xy": [
+    -0.010702848015080141,
+    0.003780553315725959
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1002,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.066020558014882,
+   "ball_displacement": 2.108572117941582,
+   "mean_tilt_deg": 1.7322824622685857,
+   "max_tilt_deg": 4.029405580942501,
+   "mean_abs_torque": 3.8325319328725396,
+   "mean_velocity_xy": [
+    -0.017424091922952977,
+    -0.030519210939515613
+   ],
+   "max_ball_excursion": 2.1901971359728063,
+   "mean_ball_speed": 0.21776700930014872,
+   "mean_heading_velocity_xy": [
+    0.1704657150050409,
+    0.060225725303959594
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1002,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.56350774678197,
+   "ball_displacement": 0.25632276449177405,
+   "mean_tilt_deg": 1.7553578718485534,
+   "max_tilt_deg": 6.799617576752115,
+   "mean_abs_torque": 3.5576334608530513,
+   "mean_velocity_xy": [
+    4.986031803618605e-05,
+    -0.004271755097664214
+   ],
+   "max_ball_excursion": 0.38792205551639236,
+   "mean_ball_speed": 0.14272512911296772,
+   "mean_heading_velocity_xy": [
+    0.011773513746913026,
+    0.038905776800059216
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1003,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.853292221900782,
+   "ball_displacement": 2.1298614514666387,
+   "mean_tilt_deg": 1.7813464705703932,
+   "max_tilt_deg": 4.223931346502731,
+   "mean_abs_torque": 3.8336042990395156,
+   "mean_velocity_xy": [
+    -5.880068211923161e-05,
+    0.035497642157092064
+   ],
+   "max_ball_excursion": 2.1520221518531972,
+   "mean_ball_speed": 0.214221537031582,
+   "mean_heading_velocity_xy": [
+    0.16659089470153005,
+    0.05675310211375259
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1003,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 10.087830115513627,
+   "ball_displacement": 0.259307908296539,
+   "mean_tilt_deg": 1.2053844371378035,
+   "max_tilt_deg": 7.5959755924094825,
+   "mean_abs_torque": 3.37709940434403,
+   "mean_velocity_xy": [
+    0.0019101746335088024,
+    0.0038767479797743136
+   ],
+   "max_ball_excursion": 0.32411172629806057,
+   "mean_ball_speed": 0.16813050192515044,
+   "mean_heading_velocity_xy": [
+    0.045467031221749915,
+    0.07780294846199691
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1004,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.16504455950625,
+   "ball_displacement": 2.235816296619634,
+   "mean_tilt_deg": 1.7936129161170462,
+   "max_tilt_deg": 4.258138984750455,
+   "mean_abs_torque": 3.8682387453226426,
+   "mean_velocity_xy": [
+    0.027250897360496545,
+    -0.025415838495780933
+   ],
+   "max_ball_excursion": 2.329741830649553,
+   "mean_ball_speed": 0.2194174093250041,
+   "mean_heading_velocity_xy": [
+    0.1720530378930598,
+    0.05890840378708962
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1004,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 10.786394795614784,
+   "ball_displacement": 0.2545583314848844,
+   "mean_tilt_deg": 0.9236055959888054,
+   "max_tilt_deg": 5.465138178647334,
+   "mean_abs_torque": 3.3745684568204766,
+   "mean_velocity_xy": [
+    -0.004204154947641212,
+    0.0005701452940346014
+   ],
+   "max_ball_excursion": 0.36696275157115466,
+   "mean_ball_speed": 0.17977324659349775,
+   "mean_heading_velocity_xy": [
+    0.05071665730362406,
+    0.08594163244733426
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1005,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.799680923107339,
+   "ball_displacement": 2.316721872190546,
+   "mean_tilt_deg": 1.8785712744727137,
+   "max_tilt_deg": 6.749234803516484,
+   "mean_abs_torque": 3.840753427336617,
+   "mean_velocity_xy": [
+    0.030947739530319377,
+    -0.023089529479769968
+   ],
+   "max_ball_excursion": 2.3208861895034425,
+   "mean_ball_speed": 0.21332801538502502,
+   "mean_heading_velocity_xy": [
+    0.16528439758213806,
+    0.054052809841152426
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1005,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 6.7626574682980705,
+   "ball_displacement": 0.19212206974743454,
+   "mean_tilt_deg": 2.042266025153955,
+   "max_tilt_deg": 5.903680040274301,
+   "mean_abs_torque": 3.7967979646232766,
+   "mean_velocity_xy": [
+    -8.735753565512373e-05,
+    -0.003200842634867844
+   ],
+   "max_ball_excursion": 0.24315559204540804,
+   "mean_ball_speed": 0.11271095780491644,
+   "mean_heading_velocity_xy": [
+    -0.00946809684810255,
+    0.006043676077695507
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1006,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.95661902937711,
+   "ball_displacement": 2.066450423015654,
+   "mean_tilt_deg": 1.7452617023412487,
+   "max_tilt_deg": 3.3066508538647055,
+   "mean_abs_torque": 3.835237934063055,
+   "mean_velocity_xy": [
+    0.02008737861690267,
+    0.027976216803355228
+   ],
+   "max_ball_excursion": 2.1122307314854796,
+   "mean_ball_speed": 0.21594365048952002,
+   "mean_heading_velocity_xy": [
+    0.16874322726915306,
+    0.059347755567425595
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1006,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.929255344449842,
+   "ball_displacement": 0.26131359874629634,
+   "mean_tilt_deg": 1.2215121830822422,
+   "max_tilt_deg": 6.869731440874534,
+   "mean_abs_torque": 3.3823390470139767,
+   "mean_velocity_xy": [
+    -0.0035885479540795624,
+    -0.0024678579208076536
+   ],
+   "max_ball_excursion": 0.33087007696161147,
+   "mean_ball_speed": 0.16548758907408856,
+   "mean_heading_velocity_xy": [
+    0.04090462669238579,
+    0.07245887441063659
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1007,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.163672002168926,
+   "ball_displacement": 2.203026349870991,
+   "mean_tilt_deg": 1.7657732685987875,
+   "max_tilt_deg": 5.912666727574344,
+   "mean_abs_torque": 3.8371555970992257,
+   "mean_velocity_xy": [
+    -0.033675126730760244,
+    -0.01463323956901935
+   ],
+   "max_ball_excursion": 2.2895064806835443,
+   "mean_ball_speed": 0.21939453336938206,
+   "mean_heading_velocity_xy": [
+    0.17207034307720478,
+    0.06021548783292342
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1007,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.795838451648418,
+   "ball_displacement": 0.24094386180051136,
+   "mean_tilt_deg": 1.2090009672620792,
+   "max_tilt_deg": 5.683530881947732,
+   "mean_abs_torque": 3.4103774226613934,
+   "mean_velocity_xy": [
+    0.00401438747064266,
+    -0.00010386982673439147
+   ],
+   "max_ball_excursion": 0.3541628986694829,
+   "mean_ball_speed": 0.16326397419406585,
+   "mean_heading_velocity_xy": [
+    0.03507890911581205,
+    0.07085626487952758
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1008,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.829209930138374,
+   "ball_displacement": 2.0920818665943868,
+   "mean_tilt_deg": 1.7786200530193286,
+   "max_tilt_deg": 4.718995256067347,
+   "mean_abs_torque": 3.8328453227687747,
+   "mean_velocity_xy": [
+    0.03414287481021095,
+    0.007074156711195842
+   ],
+   "max_ball_excursion": 2.119904334586041,
+   "mean_ball_speed": 0.21382016550220873,
+   "mean_heading_velocity_xy": [
+    0.1664335890431153,
+    0.056544266986553036
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1008,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 10.88012743727451,
+   "ball_displacement": 0.25972613845044384,
+   "mean_tilt_deg": 0.8645551815316859,
+   "max_tilt_deg": 4.492401465768599,
+   "mean_abs_torque": 3.2354280267943336,
+   "mean_velocity_xy": [
+    0.0017492408659236316,
+    0.003959595588533964
+   ],
+   "max_ball_excursion": 0.36348342493893987,
+   "mean_ball_speed": 0.1813354572878258,
+   "mean_heading_velocity_xy": [
+    0.0583459743469975,
+    0.09636442126516634
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1009,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.141411133381077,
+   "ball_displacement": 2.2865936590768294,
+   "mean_tilt_deg": 1.811200795364234,
+   "max_tilt_deg": 4.297873924083604,
+   "mean_abs_torque": 3.8595286501867903,
+   "mean_velocity_xy": [
+    0.005191749465160233,
+    -0.03775459948688086
+   ],
+   "max_ball_excursion": 2.3297069655127887,
+   "mean_ball_speed": 0.2190235188895847,
+   "mean_heading_velocity_xy": [
+    0.1719686963975559,
+    0.05664159656955757
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1009,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 7.818487128467237,
+   "ball_displacement": 0.2664954571467487,
+   "mean_tilt_deg": 1.83831800412573,
+   "max_tilt_deg": 6.965439464665245,
+   "mean_abs_torque": 3.661152330659741,
+   "mean_velocity_xy": [
+    0.004070550028769897,
+    -0.0017771754702650756
+   ],
+   "max_ball_excursion": 0.33219564113216016,
+   "mean_ball_speed": 0.13030811880772786,
+   "mean_heading_velocity_xy": [
+    0.001100502195925028,
+    0.022101110256622456
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1010,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.044109542627666,
+   "ball_displacement": 2.1234705498839612,
+   "mean_tilt_deg": 1.766306290913788,
+   "max_tilt_deg": 4.083633522493724,
+   "mean_abs_torque": 3.8406302445847045,
+   "mean_velocity_xy": [
+    0.011394017606077568,
+    -0.033506890179786565
+   ],
+   "max_ball_excursion": 2.197319586295108,
+   "mean_ball_speed": 0.21740182571036196,
+   "mean_heading_velocity_xy": [
+    0.1704625604849844,
+    0.058455183353940364
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1010,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 10.459275642843084,
+   "ball_displacement": 0.28658379439712767,
+   "mean_tilt_deg": 0.9922670047213877,
+   "max_tilt_deg": 5.191031448572109,
+   "mean_abs_torque": 3.2329944469439416,
+   "mean_velocity_xy": [
+    0.00216160617077633,
+    0.004259274936856504
+   ],
+   "max_ball_excursion": 0.35335945972279437,
+   "mean_ball_speed": 0.1743212607139719,
+   "mean_heading_velocity_xy": [
+    0.0449159712065799,
+    0.08892730008026552
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1011,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.118526837058106,
+   "ball_displacement": 2.138553665465444,
+   "mean_tilt_deg": 1.7949438872027002,
+   "max_tilt_deg": 4.734173634226609,
+   "mean_abs_torque": 3.8568990742196814,
+   "mean_velocity_xy": [
+    0.03445638226472752,
+    -0.009118655731956707
+   ],
+   "max_ball_excursion": 2.2188383306552657,
+   "mean_ball_speed": 0.21864211395086872,
+   "mean_heading_velocity_xy": [
+    0.1730225563086427,
+    0.05700953469013868
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1011,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 10.514673293986666,
+   "ball_displacement": 0.24335683684228676,
+   "mean_tilt_deg": 0.9564560247205078,
+   "max_tilt_deg": 5.920948685576075,
+   "mean_abs_torque": 3.2911912778668797,
+   "mean_velocity_xy": [
+    -0.003239937933225163,
+    -0.00243998166646599
+   ],
+   "max_ball_excursion": 0.3321895496022909,
+   "mean_ball_speed": 0.17524455489969784,
+   "mean_heading_velocity_xy": [
+    0.04902327782025001,
+    0.09183738968904374
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1012,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.920743896139367,
+   "ball_displacement": 2.1756690399741085,
+   "mean_tilt_deg": 1.8045734745659001,
+   "max_tilt_deg": 5.71392301664964,
+   "mean_abs_torque": 3.826180476340608,
+   "mean_velocity_xy": [
+    0.03481088658057185,
+    0.010152498368025911
+   ],
+   "max_ball_excursion": 2.196209693607164,
+   "mean_ball_speed": 0.2153457316022246,
+   "mean_heading_velocity_xy": [
+    0.1678746990227231,
+    0.05751691262993389
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1012,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.365441653125881,
+   "ball_displacement": 0.23519367069235952,
+   "mean_tilt_deg": 1.6850121323693865,
+   "max_tilt_deg": 6.3091123533114555,
+   "mean_abs_torque": 3.614034069140418,
+   "mean_velocity_xy": [
+    -0.0009025021858714663,
+    -0.003814585532673155
+   ],
+   "max_ball_excursion": 0.3119085243227362,
+   "mean_ball_speed": 0.13942402755203442,
+   "mean_heading_velocity_xy": [
+    0.006319200033429473,
+    0.029721222659942557
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1013,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.7225779426224,
+   "ball_displacement": 2.0568870167630746,
+   "mean_tilt_deg": 1.801916386546051,
+   "max_tilt_deg": 4.944476777967565,
+   "mean_abs_torque": 3.8238575273964814,
+   "mean_velocity_xy": [
+    -0.0251603562473624,
+    0.02328463671098728
+   ],
+   "max_ball_excursion": 2.0568870167630746,
+   "mean_ball_speed": 0.21204296571027664,
+   "mean_heading_velocity_xy": [
+    0.1656434491914887,
+    0.05466375316890325
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1013,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.10647977205661,
+   "ball_displacement": 0.27097690623277654,
+   "mean_tilt_deg": 1.4100441992253205,
+   "max_tilt_deg": 7.3845395360347865,
+   "mean_abs_torque": 3.4931274325102675,
+   "mean_velocity_xy": [
+    -0.0028173563374474238,
+    -0.003529773972762964
+   ],
+   "max_ball_excursion": 0.34583835101051014,
+   "mean_ball_speed": 0.15177466286754096,
+   "mean_heading_velocity_xy": [
+    0.016836384177655917,
+    0.050183269531728046
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1014,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.131226044966574,
+   "ball_displacement": 2.2256779147302153,
+   "mean_tilt_deg": 1.7634304518354957,
+   "max_tilt_deg": 3.08790834686806,
+   "mean_abs_torque": 3.856312513925334,
+   "mean_velocity_xy": [
+    -0.009085785511370547,
+    -0.03596470795571005
+   ],
+   "max_ball_excursion": 2.289769753420899,
+   "mean_ball_speed": 0.21885376741600976,
+   "mean_heading_velocity_xy": [
+    0.17237263127774174,
+    0.059440348241569144
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1014,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 10.03610507238653,
+   "ball_displacement": 0.25106799238848165,
+   "mean_tilt_deg": 1.0778148780438197,
+   "max_tilt_deg": 7.485958370192311,
+   "mean_abs_torque": 3.3261249443466228,
+   "mean_velocity_xy": [
+    0.0021336913075364864,
+    -0.0035996002037587786
+   ],
+   "max_ball_excursion": 0.3133452535802084,
+   "mean_ball_speed": 0.16726841787303254,
+   "mean_heading_velocity_xy": [
+    0.04151251198355496,
+    0.08078665927951392
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1015,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.093173362549253,
+   "ball_displacement": 2.2385821874285545,
+   "mean_tilt_deg": 1.7451900696055784,
+   "max_tilt_deg": 4.298308958992751,
+   "mean_abs_torque": 3.842784960473042,
+   "mean_velocity_xy": [
+    -0.037177208763314575,
+    -0.003141511698917815
+   ],
+   "max_ball_excursion": 2.2752854305825463,
+   "mean_ball_speed": 0.21821955604238802,
+   "mean_heading_velocity_xy": [
+    0.17105494067809665,
+    0.05958999017759044
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1015,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.20463693458216,
+   "ball_displacement": 0.255233109311319,
+   "mean_tilt_deg": 1.3481201494161181,
+   "max_tilt_deg": 6.115264290730125,
+   "mean_abs_torque": 3.403539420822615,
+   "mean_velocity_xy": [
+    0.004027493257846044,
+    -0.0013692468628857674
+   ],
+   "max_ball_excursion": 0.3038603184758082,
+   "mean_ball_speed": 0.15341061557629937,
+   "mean_heading_velocity_xy": [
+    0.02829321720849661,
+    0.05736361964369076
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1016,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.8742257693683,
+   "ball_displacement": 2.1939705773996288,
+   "mean_tilt_deg": 1.7903229394056843,
+   "max_tilt_deg": 5.394643071606256,
+   "mean_abs_torque": 3.8403021532156276,
+   "mean_velocity_xy": [
+    0.027560803403647006,
+    0.024030966776540753
+   ],
+   "max_ball_excursion": 2.2229834610063253,
+   "mean_ball_speed": 0.2145704294893738,
+   "mean_heading_velocity_xy": [
+    0.16847391206200502,
+    0.057711510730852636
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1016,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 9.010146004677344,
+   "ball_displacement": 0.27016420323822987,
+   "mean_tilt_deg": 1.3489882573642342,
+   "max_tilt_deg": 6.463805311103968,
+   "mean_abs_torque": 3.4958471874551433,
+   "mean_velocity_xy": [
+    -0.0039896869520203385,
+    0.002087351431895093
+   ],
+   "max_ball_excursion": 0.38735683089176015,
+   "mean_ball_speed": 0.15016910007788725,
+   "mean_heading_velocity_xy": [
+    0.02363237681564291,
+    0.05836793695416174
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1017,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.007679418319716,
+   "ball_displacement": 2.091876392369827,
+   "mean_tilt_deg": 1.772341349165107,
+   "max_tilt_deg": 4.232908232535924,
+   "mean_abs_torque": 3.840502757008561,
+   "mean_velocity_xy": [
+    -0.010128324789330316,
+    -0.03336102255798933
+   ],
+   "max_ball_excursion": 2.166224823847656,
+   "mean_ball_speed": 0.2167946569718964,
+   "mean_heading_velocity_xy": [
+    0.16961194775097704,
+    0.05791661048268304
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1017,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 7.49101607931603,
+   "ball_displacement": 0.13976878816471683,
+   "mean_tilt_deg": 1.7511859466951283,
+   "max_tilt_deg": 6.4166616675769665,
+   "mean_abs_torque": 3.581884995222647,
+   "mean_velocity_xy": [
+    0.0009558278746366741,
+    -0.0021243514835028545
+   ],
+   "max_ball_excursion": 0.40965797250760855,
+   "mean_ball_speed": 0.12485026798854357,
+   "mean_heading_velocity_xy": [
+    -0.007998338004192982,
+    0.016130594357990278
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1018,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.962151427851989,
+   "ball_displacement": 2.295265930599261,
+   "mean_tilt_deg": 1.739377830637234,
+   "max_tilt_deg": 3.9493641643890123,
+   "mean_abs_torque": 3.8466868849477858,
+   "mean_velocity_xy": [
+    -0.014419135869756598,
+    -0.035432895759821996
+   ],
+   "max_ball_excursion": 2.3385410102891813,
+   "mean_ball_speed": 0.21603585713076795,
+   "mean_heading_velocity_xy": [
+    0.16934731606944017,
+    0.05954699502436543
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1018,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.161448859579146,
+   "ball_displacement": 0.2571590666892581,
+   "mean_tilt_deg": 1.4975161466781686,
+   "max_tilt_deg": 5.703788053805975,
+   "mean_abs_torque": 3.5440491670574286,
+   "mean_velocity_xy": [
+    -0.0038654650717086254,
+    0.0018514433398381855
+   ],
+   "max_ball_excursion": 0.31013178130914815,
+   "mean_ball_speed": 0.1360241476595904,
+   "mean_heading_velocity_xy": [
+    -0.0030671648706592338,
+    0.029869928120448735
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1019,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.857846844116434,
+   "ball_displacement": 2.142578200958992,
+   "mean_tilt_deg": 1.7810294729264884,
+   "max_tilt_deg": 5.281467130755517,
+   "mean_abs_torque": 3.808761481634543,
+   "mean_velocity_xy": [
+    -0.011540189972987789,
+    0.03379352256561961
+   ],
+   "max_ball_excursion": 2.146929247050035,
+   "mean_ball_speed": 0.21429744740184284,
+   "mean_heading_velocity_xy": [
+    0.16560871483690517,
+    0.05752623368011676
+   ]
+  },
+  {
+   "case": "action_delay_20ms",
+   "seed": 1019,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 7.718321925048092,
+   "ball_displacement": 0.2697629203155206,
+   "mean_tilt_deg": 1.8391659472408646,
+   "max_tilt_deg": 7.37082116926447,
+   "mean_abs_torque": 3.6150031946734646,
+   "mean_velocity_xy": [
+    -0.0009280794363834846,
+    -0.004399218364671766
+   ],
+   "max_ball_excursion": 0.3229292839604819,
+   "mean_ball_speed": 0.12863869875074285,
+   "mean_heading_velocity_xy": [
+    0.006718995891356485,
+    0.026319879616713227
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1000,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.010195102661436,
+   "ball_displacement": 2.202976799285463,
+   "mean_tilt_deg": 3.869809335407986,
+   "max_tilt_deg": 12.039088472295454,
+   "mean_abs_torque": 4.14934187262023,
+   "mean_velocity_xy": [
+    -0.029803633136362383,
+    0.021443616020526676
+   ],
+   "max_ball_excursion": 2.4267927062619274,
+   "mean_ball_speed": 0.20016991837759932,
+   "mean_heading_velocity_xy": [
+    0.008924386343347343,
+    0.026307872905700917
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1000,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.721353858925799,
+   "ball_displacement": 0.5344736827003851,
+   "mean_tilt_deg": 4.529398085318374,
+   "max_tilt_deg": 20.574496190619232,
+   "mean_abs_torque": 4.3367387009288185,
+   "mean_velocity_xy": [
+    -0.006452205762773045,
+    -0.0061416308085897875
+   ],
+   "max_ball_excursion": 1.2794679463932237,
+   "mean_ball_speed": 0.26202256431531046,
+   "mean_heading_velocity_xy": [
+    -0.04262289337823095,
+    0.004672474307051329
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1001,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.03825576510076,
+   "ball_displacement": 2.3806934951271974,
+   "mean_tilt_deg": 3.836920605838647,
+   "max_tilt_deg": 14.042338807018254,
+   "mean_abs_torque": 4.135632909175434,
+   "mean_velocity_xy": [
+    -0.024011660181071766,
+    -0.03158799943100411
+   ],
+   "max_ball_excursion": 2.835278068592176,
+   "mean_ball_speed": 0.2173042627515802,
+   "mean_heading_velocity_xy": [
+    0.022291639456119377,
+    0.0027666557422582443
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1001,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.371341527446827,
+   "ball_displacement": 0.2535688790123577,
+   "mean_tilt_deg": 4.9424055838775915,
+   "max_tilt_deg": 18.990349532072223,
+   "mean_abs_torque": 4.458069989662773,
+   "mean_velocity_xy": [
+    0.001862056470360548,
+    0.003793820301483108
+   ],
+   "max_ball_excursion": 1.384166721923645,
+   "mean_ball_speed": 0.27285569212398936,
+   "mean_heading_velocity_xy": [
+    -0.043836869439984764,
+    -0.021567223717334768
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1002,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.972774360252437,
+   "ball_displacement": 1.889004436391616,
+   "mean_tilt_deg": 4.258527520206453,
+   "max_tilt_deg": 13.771668338930109,
+   "mean_abs_torque": 3.8243164877551297,
+   "mean_velocity_xy": [
+    -0.02157717392312798,
+    -0.022926632962996588
+   ],
+   "max_ball_excursion": 2.6488645690395494,
+   "mean_ball_speed": 0.26621290600408587,
+   "mean_heading_velocity_xy": [
+    0.11102202871167528,
+    0.11824640267686998
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1002,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.960663769307015,
+   "ball_displacement": 0.3646531431926233,
+   "mean_tilt_deg": 4.04393745124856,
+   "max_tilt_deg": 18.799780090680496,
+   "mean_abs_torque": 4.371423030101464,
+   "mean_velocity_xy": [
+    0.00267552251295775,
+    -0.005456942577470084
+   ],
+   "max_ball_excursion": 1.4175997825319302,
+   "mean_ball_speed": 0.2493443961550032,
+   "mean_heading_velocity_xy": [
+    -0.02935030353311775,
+    -0.021421020571110044
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1003,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.175088037879714,
+   "ball_displacement": 1.5131974913029942,
+   "mean_tilt_deg": 3.6095425113701207,
+   "max_tilt_deg": 11.51523036583004,
+   "mean_abs_torque": 3.99420206082411,
+   "mean_velocity_xy": [
+    -0.007449525815452202,
+    -0.024094622971694946
+   ],
+   "max_ball_excursion": 2.0532586310914023,
+   "mean_ball_speed": 0.21958480063122843,
+   "mean_heading_velocity_xy": [
+    0.04821302839989618,
+    0.05450718970470247
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1003,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.869063622545566,
+   "ball_displacement": 0.551186478351089,
+   "mean_tilt_deg": 3.994281871104686,
+   "max_tilt_deg": 14.37675309926577,
+   "mean_abs_torque": 4.429924336960461,
+   "mean_velocity_xy": [
+    0.004515132737459951,
+    -0.008000267509833328
+   ],
+   "max_ball_excursion": 1.3580058685482879,
+   "mean_ball_speed": 0.24781772704231309,
+   "mean_heading_velocity_xy": [
+    -0.023414220235690144,
+    -0.026030534770651478
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1004,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.01757231429842,
+   "ball_displacement": 2.6438357812455098,
+   "mean_tilt_deg": 4.064383461568,
+   "max_tilt_deg": 12.786017989640467,
+   "mean_abs_torque": 4.239899521729035,
+   "mean_velocity_xy": [
+    -0.036911802349931,
+    0.024065509485074396
+   ],
+   "max_ball_excursion": 2.891512704685831,
+   "mean_ball_speed": 0.21695953857154138,
+   "mean_heading_velocity_xy": [
+    0.02242448990013147,
+    -0.020629558899117932
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1004,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.802155889840249,
+   "ball_displacement": 0.33848470740811454,
+   "mean_tilt_deg": 3.891795404852268,
+   "max_tilt_deg": 19.65328376076454,
+   "mean_abs_torque": 4.18820519221038,
+   "mean_velocity_xy": [
+    -0.005632416632521987,
+    -0.00031844915377116
+   ],
+   "max_ball_excursion": 1.2177797529394372,
+   "mean_ball_speed": 0.24670259816389165,
+   "mean_heading_velocity_xy": [
+    -0.044172910360818565,
+    -0.014800156875872198
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1005,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.755853593100056,
+   "ball_displacement": 1.477745575302745,
+   "mean_tilt_deg": 3.6873581753026095,
+   "max_tilt_deg": 10.666695631893003,
+   "mean_abs_torque": 4.195745470762446,
+   "mean_velocity_xy": [
+    -0.02383267825270005,
+    0.006212540981681288
+   ],
+   "max_ball_excursion": 2.000458014227777,
+   "mean_ball_speed": 0.21259755988490397,
+   "mean_heading_velocity_xy": [
+    -0.014761707352252905,
+    0.024501781281510645
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1005,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.873988422662482,
+   "ball_displacement": 0.28551314119622473,
+   "mean_tilt_deg": 3.831361101115501,
+   "max_tilt_deg": 12.918074950860055,
+   "mean_abs_torque": 4.3111499171771355,
+   "mean_velocity_xy": [
+    -0.003197754736836822,
+    -0.0035239445429564287
+   ],
+   "max_ball_excursion": 1.1179808689455826,
+   "mean_ball_speed": 0.24789980704426165,
+   "mean_heading_velocity_xy": [
+    -0.05199185841047346,
+    -0.010491989190329546
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1006,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.120947115968423,
+   "ball_displacement": 1.8658217383372704,
+   "mean_tilt_deg": 4.094262173681475,
+   "max_tilt_deg": 8.89941521263962,
+   "mean_abs_torque": 3.8036879472429974,
+   "mean_velocity_xy": [
+    -0.03076831467605377,
+    -0.0045095479704468765
+   ],
+   "max_ball_excursion": 2.2929113105089183,
+   "mean_ball_speed": 0.26868245193268453,
+   "mean_heading_velocity_xy": [
+    0.11517308464515648,
+    0.12086330045462822
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1006,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.153311331169476,
+   "ball_displacement": 0.7670395541788968,
+   "mean_tilt_deg": 3.99769769026865,
+   "max_tilt_deg": 15.930518042728833,
+   "mean_abs_torque": 4.481797617752238,
+   "mean_velocity_xy": [
+    -0.012708876385126003,
+    -0.001383808891523672
+   ],
+   "max_ball_excursion": 1.3180380150276885,
+   "mean_ball_speed": 0.2692218555193685,
+   "mean_heading_velocity_xy": [
+    -0.029471728047767237,
+    -0.036848751428099465
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1007,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.350809299714044,
+   "ball_displacement": 1.9962251444943058,
+   "mean_tilt_deg": 3.8832921861641276,
+   "max_tilt_deg": 13.542710463984916,
+   "mean_abs_torque": 4.091285364989095,
+   "mean_velocity_xy": [
+    -0.03267787615642093,
+    0.00625117551540632
+   ],
+   "max_ball_excursion": 2.4982785230027633,
+   "mean_ball_speed": 0.20584682166180684,
+   "mean_heading_velocity_xy": [
+    0.015784345624484587,
+    0.02952759255258733
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1007,
+   "assisted": true,
+   "survived": false,
+   "survival_time": 12.000000000000677,
+   "failure_reason": "tipped_over",
+   "ball_travel": 3.079142699105298,
+   "ball_displacement": 0.3117118554860817,
+   "mean_tilt_deg": 6.128195953775386,
+   "max_tilt_deg": 60.23485342780465,
+   "mean_abs_torque": 4.3567488364753375,
+   "mean_velocity_xy": [
+    -0.019882382736950626,
+    -0.016716542915703382
+   ],
+   "max_ball_excursion": 0.5570130253427761,
+   "mean_ball_speed": 0.256595224925427,
+   "mean_heading_velocity_xy": [
+    -0.04186955929399844,
+    0.04721363472639899
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1008,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.063820050608607,
+   "ball_displacement": 2.5478547156614204,
+   "mean_tilt_deg": 3.940096482912077,
+   "max_tilt_deg": 12.693352576067657,
+   "mean_abs_torque": 4.1134540218058735,
+   "mean_velocity_xy": [
+    -0.042314833882737504,
+    -0.0035590671619199626
+   ],
+   "max_ball_excursion": 2.8058936196389994,
+   "mean_ball_speed": 0.20106366751005175,
+   "mean_heading_velocity_xy": [
+    0.024638603002711913,
+    -0.021243806839525526
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1008,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.44022270823153,
+   "ball_displacement": 0.31709600305480773,
+   "mean_tilt_deg": 3.7688130416369963,
+   "max_tilt_deg": 13.596686941439117,
+   "mean_abs_torque": 4.530801812925726,
+   "mean_velocity_xy": [
+    9.484828966820224e-05,
+    -0.005284082198248607
+   ],
+   "max_ball_excursion": 1.0121988638289805,
+   "mean_ball_speed": 0.2740037118037339,
+   "mean_heading_velocity_xy": [
+    -0.05152667507479126,
+    -0.04618635230234679
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1009,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.329995026806387,
+   "ball_displacement": 2.1860859713072656,
+   "mean_tilt_deg": 3.705110431035972,
+   "max_tilt_deg": 14.651458856304824,
+   "mean_abs_torque": 4.180096566503815,
+   "mean_velocity_xy": [
+    -0.014574911280582208,
+    0.03339257624636483
+   ],
+   "max_ball_excursion": 2.7454959001444204,
+   "mean_ball_speed": 0.22216658378000512,
+   "mean_heading_velocity_xy": [
+    -0.0010745316687606938,
+    0.01874541804657415
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1009,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.363986952321966,
+   "ball_displacement": 0.4172289735074498,
+   "mean_tilt_deg": 3.867595373466335,
+   "max_tilt_deg": 17.608301436856678,
+   "mean_abs_torque": 4.393403783476096,
+   "mean_velocity_xy": [
+    -0.0017917937651908892,
+    0.006719005521338631
+   ],
+   "max_ball_excursion": 1.4604452281762754,
+   "mean_ball_speed": 0.2727331158719084,
+   "mean_heading_velocity_xy": [
+    -0.0516840714898994,
+    -0.038938726632327524
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1010,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.518730332261919,
+   "ball_displacement": 1.2544521666959545,
+   "mean_tilt_deg": 4.090317177714736,
+   "max_tilt_deg": 10.368042042865348,
+   "mean_abs_torque": 3.9752515173626697,
+   "mean_velocity_xy": [
+    -0.005864528346019911,
+    -0.02006819308099652
+   ],
+   "max_ball_excursion": 1.7783589390240024,
+   "mean_ball_speed": 0.22531217220426256,
+   "mean_heading_velocity_xy": [
+    0.06169771457981673,
+    0.03232895968764699
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1010,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.723396684027007,
+   "ball_displacement": 0.6866067143163749,
+   "mean_tilt_deg": 3.901952831649535,
+   "max_tilt_deg": 14.87520554817264,
+   "mean_abs_torque": 4.315124437167799,
+   "mean_velocity_xy": [
+    0.01142489072166417,
+    0.0006513915311796207
+   ],
+   "max_ball_excursion": 1.246162997042856,
+   "mean_ball_speed": 0.24538994473367154,
+   "mean_heading_velocity_xy": [
+    -0.05789433955965312,
+    -0.004676889543157438
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1011,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.8093483682093,
+   "ball_displacement": 1.996300161851631,
+   "mean_tilt_deg": 3.9026705556147765,
+   "max_tilt_deg": 10.075943373907094,
+   "mean_abs_torque": 4.21408141177724,
+   "mean_velocity_xy": [
+    -0.024441695320875693,
+    0.022574488081033184
+   ],
+   "max_ball_excursion": 2.5270211306711956,
+   "mean_ball_speed": 0.21348913947005763,
+   "mean_heading_velocity_xy": [
+    -0.006681832727101475,
+    -0.014637104497816435
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1011,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.985301742151165,
+   "ball_displacement": 0.5224794662974651,
+   "mean_tilt_deg": 4.5502851932854,
+   "max_tilt_deg": 20.37452656749078,
+   "mean_abs_torque": 4.329310524181677,
+   "mean_velocity_xy": [
+    -0.004635998899039582,
+    0.0073713379580682605
+   ],
+   "max_ball_excursion": 1.1706300964047078,
+   "mean_ball_speed": 0.24975502903573885,
+   "mean_heading_velocity_xy": [
+    -0.03459406717990295,
+    -0.0017305284088915906
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1012,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 11.240439805670379,
+   "ball_displacement": 1.7954507293682864,
+   "mean_tilt_deg": 3.6481668849120936,
+   "max_tilt_deg": 16.673476530449037,
+   "mean_abs_torque": 4.083556593553293,
+   "mean_velocity_xy": [
+    -0.029838139814372906,
+    0.002267573733380095
+   ],
+   "max_ball_excursion": 1.8680227440927992,
+   "mean_ball_speed": 0.1873406634277542,
+   "mean_heading_velocity_xy": [
+    0.01062470980804621,
+    -0.023133392360144767
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1012,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.11321816424251,
+   "ball_displacement": 0.5838347911211695,
+   "mean_tilt_deg": 4.022320422401516,
+   "max_tilt_deg": 15.92711025332056,
+   "mean_abs_torque": 4.234147510549079,
+   "mean_velocity_xy": [
+    0.003086282114314916,
+    -0.009228165959024641
+   ],
+   "max_ball_excursion": 1.0366053057649287,
+   "mean_ball_speed": 0.25188696940392696,
+   "mean_heading_velocity_xy": [
+    -0.03255778290541115,
+    -0.004467350701396783
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1013,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.774574951454257,
+   "ball_displacement": 2.8072503461269807,
+   "mean_tilt_deg": 3.9253434860688055,
+   "max_tilt_deg": 11.855051164300278,
+   "mean_abs_torque": 4.146568910313529,
+   "mean_velocity_xy": [
+    0.04596379662653618,
+    -0.008740714829825321
+   ],
+   "max_ball_excursion": 2.9230520384812215,
+   "mean_ball_speed": 0.21290958252414052,
+   "mean_heading_velocity_xy": [
+    0.023922435350782242,
+    -0.032879970940092006
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1013,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.71750652773093,
+   "ball_displacement": 0.2378844116440763,
+   "mean_tilt_deg": 3.9599196248699946,
+   "max_tilt_deg": 12.737414803985114,
+   "mean_abs_torque": 4.361706884898245,
+   "mean_velocity_xy": [
+    -0.0021027945994112965,
+    0.003361163441299786
+   ],
+   "max_ball_excursion": 1.022528162624564,
+   "mean_ball_speed": 0.2452917754620703,
+   "mean_heading_velocity_xy": [
+    -0.027808175359827155,
+    -0.04172746935243562
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1014,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.713717381591763,
+   "ball_displacement": 2.2763705312513314,
+   "mean_tilt_deg": 3.9030410837587675,
+   "max_tilt_deg": 10.553050308907299,
+   "mean_abs_torque": 4.190804548003054,
+   "mean_velocity_xy": [
+    0.008825064915191236,
+    0.036898842276397
+   ],
+   "max_ball_excursion": 2.4380947992680864,
+   "mean_ball_speed": 0.21189528969309943,
+   "mean_heading_velocity_xy": [
+    0.025127320665671447,
+    -0.01084402344311626
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1014,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.666907763744234,
+   "ball_displacement": 0.6019717729749927,
+   "mean_tilt_deg": 4.08222608858192,
+   "max_tilt_deg": 17.881422466863054,
+   "mean_abs_torque": 4.266941275507714,
+   "mean_velocity_xy": [
+    -0.009465738618762298,
+    0.0033253766746918594
+   ],
+   "max_ball_excursion": 1.266472057644654,
+   "mean_ball_speed": 0.2444484627289591,
+   "mean_heading_velocity_xy": [
+    -0.04545989604991965,
+    -0.020034551442219755
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1015,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.620722445842226,
+   "ball_displacement": 1.6456852422258703,
+   "mean_tilt_deg": 4.053075170523961,
+   "max_tilt_deg": 9.416937222100131,
+   "mean_abs_torque": 4.212316476929676,
+   "mean_velocity_xy": [
+    -0.024461187723653584,
+    -0.012407669883886304
+   ],
+   "max_ball_excursion": 2.310996239606535,
+   "mean_ball_speed": 0.22701204076393358,
+   "mean_heading_velocity_xy": [
+    0.0287948217528536,
+    -0.02445746837617029
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1015,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.181069823761575,
+   "ball_displacement": 0.35272896091045636,
+   "mean_tilt_deg": 3.789518968309597,
+   "max_tilt_deg": 13.957233457120898,
+   "mean_abs_torque": 4.358007156150543,
+   "mean_velocity_xy": [
+    0.001013199448412625,
+    -0.005790846623592646
+   ],
+   "max_ball_excursion": 1.182624775334672,
+   "mean_ball_speed": 0.25301783039591086,
+   "mean_heading_velocity_xy": [
+    -0.047813019525555917,
+    -0.030371641963725545
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1016,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.474220123386324,
+   "ball_displacement": 2.070390664926333,
+   "mean_tilt_deg": 3.928569905860292,
+   "max_tilt_deg": 11.898525864732209,
+   "mean_abs_torque": 4.1571560214377845,
+   "mean_velocity_xy": [
+    -0.022385576371614428,
+    -0.0262599557800276
+   ],
+   "max_ball_excursion": 2.2907835703755763,
+   "mean_ball_speed": 0.22457033538966964,
+   "mean_heading_velocity_xy": [
+    0.020847245900861112,
+    0.011061406616095277
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1016,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.876175743225074,
+   "ball_displacement": 0.6242247636622893,
+   "mean_tilt_deg": 3.826138631371151,
+   "max_tilt_deg": 15.567036800125855,
+   "mean_abs_torque": 4.341680798650636,
+   "mean_velocity_xy": [
+    0.0006902235729842284,
+    -0.01038082479968548
+   ],
+   "max_ball_excursion": 1.1752315599730159,
+   "mean_ball_speed": 0.2479362623869715,
+   "mean_heading_velocity_xy": [
+    -0.04352173494029414,
+    -0.01445068438461179
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1017,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.366497399327498,
+   "ball_displacement": 2.398373620706602,
+   "mean_tilt_deg": 4.073514412793624,
+   "max_tilt_deg": 10.363858971143907,
+   "mean_abs_torque": 4.230520601907151,
+   "mean_velocity_xy": [
+    0.0021169759214307855,
+    0.039916796489382296
+   ],
+   "max_ball_excursion": 2.5036473933036714,
+   "mean_ball_speed": 0.25610828998867485,
+   "mean_heading_velocity_xy": [
+    0.04817134798155857,
+    0.027948919894890453
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1017,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.16333143176505,
+   "ball_displacement": 0.7017743355706025,
+   "mean_tilt_deg": 3.9067892879596933,
+   "max_tilt_deg": 12.184758972175873,
+   "mean_abs_torque": 4.356965015200633,
+   "mean_velocity_xy": [
+    -0.009231069314122044,
+    -0.007182573656842018
+   ],
+   "max_ball_excursion": 1.1992544713196116,
+   "mean_ball_speed": 0.2527221905293022,
+   "mean_heading_velocity_xy": [
+    -0.046016533500045545,
+    -0.021414226936998088
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1018,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.071662193527878,
+   "ball_displacement": 2.526098090811199,
+   "mean_tilt_deg": 4.127825723916426,
+   "max_tilt_deg": 15.94715307670883,
+   "mean_abs_torque": 4.032032640375444,
+   "mean_velocity_xy": [
+    0.03097506745603109,
+    -0.02851478305845024
+   ],
+   "max_ball_excursion": 2.6505378831308612,
+   "mean_ball_speed": 0.23452770322535768,
+   "mean_heading_velocity_xy": [
+    0.02942347559006814,
+    0.019905111757038393
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1018,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.179011093753532,
+   "ball_displacement": 0.6591518205441789,
+   "mean_tilt_deg": 4.17411919683172,
+   "max_tilt_deg": 18.878602522275184,
+   "mean_abs_torque": 4.362035148470644,
+   "mean_velocity_xy": [
+    0.01017962136667058,
+    0.004130921148239979
+   ],
+   "max_ball_excursion": 1.1735057765356585,
+   "mean_ball_speed": 0.25298351822911014,
+   "mean_heading_velocity_xy": [
+    -0.04026259723437419,
+    -0.029248357613330285
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1019,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.398106248841902,
+   "ball_displacement": 2.524171320308404,
+   "mean_tilt_deg": 3.863473293036314,
+   "max_tilt_deg": 12.999733736435626,
+   "mean_abs_torque": 4.132697627652156,
+   "mean_velocity_xy": [
+    0.002193722188626639,
+    -0.04201228706817182
+   ],
+   "max_ball_excursion": 2.834433391468227,
+   "mean_ball_speed": 0.2066351041472708,
+   "mean_heading_velocity_xy": [
+    0.0306204288678584,
+    -0.011749440810425008
+   ]
+  },
+  {
+   "case": "menagerie_model",
+   "seed": 1019,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.10088822323732,
+   "ball_displacement": 0.5187815266571156,
+   "mean_tilt_deg": 4.427018521926924,
+   "max_tilt_deg": 16.794075400200683,
+   "mean_abs_torque": 4.323154294904743,
+   "mean_velocity_xy": [
+    -0.0076554996781510185,
+    -0.004019060187290501
+   ],
+   "max_ball_excursion": 1.2924856900240307,
+   "mean_ball_speed": 0.25168147038717387,
+   "mean_heading_velocity_xy": [
+    -0.03806752628971238,
+    -0.033268903058581885
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1000,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.11367845459227,
+   "ball_displacement": 3.3223448957714967,
+   "mean_tilt_deg": 2.5401372933443707,
+   "max_tilt_deg": 7.071516877108094,
+   "mean_abs_torque": 4.121580502950766,
+   "mean_velocity_xy": [
+    0.04524128451052633,
+    0.031926955867452984
+   ],
+   "max_ball_excursion": 4.514147466647927,
+   "mean_ball_speed": 0.2518946409097563,
+   "mean_heading_velocity_xy": [
+    0.13858598221559926,
+    -0.008455191007562687
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1000,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.301256407916064,
+   "ball_displacement": 0.44636739230512434,
+   "mean_tilt_deg": 2.258508045513225,
+   "max_tilt_deg": 9.342858910671886,
+   "mean_abs_torque": 4.105341891326313,
+   "mean_velocity_xy": [
+    0.007339502845055496,
+    0.0012154059298823234
+   ],
+   "max_ball_excursion": 0.7875967595422999,
+   "mean_ball_speed": 0.22168760679849997,
+   "mean_heading_velocity_xy": [
+    -0.036656066755469785,
+    -0.01163014674025971
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1001,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.760707686575218,
+   "ball_displacement": 3.303066035072235,
+   "mean_tilt_deg": 2.263916267022467,
+   "max_tilt_deg": 7.4102769486369295,
+   "mean_abs_torque": 4.119600351265552,
+   "mean_velocity_xy": [
+    0.05370612373293696,
+    0.012094459440113003
+   ],
+   "max_ball_excursion": 3.897850094338499,
+   "mean_ball_speed": 0.24601179477614143,
+   "mean_heading_velocity_xy": [
+    0.1342090155639248,
+    0.023725970460672364
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1001,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.266416077368168,
+   "ball_displacement": 0.3519829540956109,
+   "mean_tilt_deg": 2.282935272353712,
+   "max_tilt_deg": 6.87567455256251,
+   "mean_abs_torque": 4.19970964229712,
+   "mean_velocity_xy": [
+    0.0002477521202816779,
+    -0.005861148635212339
+   ],
+   "max_ball_excursion": 0.5603974982567406,
+   "mean_ball_speed": 0.23777360128936104,
+   "mean_heading_velocity_xy": [
+    -0.030427361055575263,
+    -0.002480669588267619
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1002,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.040182042810873,
+   "ball_displacement": 4.784941369047488,
+   "mean_tilt_deg": 2.3471862391691767,
+   "max_tilt_deg": 7.1455497944925845,
+   "mean_abs_torque": 4.001209986486639,
+   "mean_velocity_xy": [
+    0.036039624265372015,
+    0.07114107198478573
+   ],
+   "max_ball_excursion": 4.784941369047488,
+   "mean_ball_speed": 0.2173363673800821,
+   "mean_heading_velocity_xy": [
+    0.08063722834952484,
+    0.003964269013923069
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1002,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.199795309372673,
+   "ball_displacement": 0.2499764001744317,
+   "mean_tilt_deg": 2.359147702562936,
+   "max_tilt_deg": 7.644503784011197,
+   "mean_abs_torque": 4.064071196321638,
+   "mean_velocity_xy": [
+    -0.0036197474170993073,
+    -0.00206282867651578
+   ],
+   "max_ball_excursion": 0.6600564851405468,
+   "mean_ball_speed": 0.21999658848944423,
+   "mean_heading_velocity_xy": [
+    -0.029477921584116825,
+    -0.00965791997182016
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1003,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.763340845498364,
+   "ball_displacement": 7.651170339497525,
+   "mean_tilt_deg": 2.761927233196959,
+   "max_tilt_deg": 7.9650764157257345,
+   "mean_abs_torque": 4.143778008667631,
+   "mean_velocity_xy": [
+    0.06911061610989035,
+    -0.10716784529060812
+   ],
+   "max_ball_excursion": 8.332047070310711,
+   "mean_ball_speed": 0.2627223474248529,
+   "mean_heading_velocity_xy": [
+    0.16551207024260917,
+    -0.008395508289838776
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1003,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.229855363196355,
+   "ball_displacement": 0.24857630064506725,
+   "mean_tilt_deg": 2.396729745050789,
+   "max_tilt_deg": 6.992110944884719,
+   "mean_abs_torque": 4.100241410437266,
+   "mean_velocity_xy": [
+    0.0036001157144016516,
+    0.0020501475473213796
+   ],
+   "max_ball_excursion": 0.9552068935782084,
+   "mean_ball_speed": 0.22049758938650538,
+   "mean_heading_velocity_xy": [
+    -0.039671834005348745,
+    0.011340640026553356
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1004,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.507079075627498,
+   "ball_displacement": 3.1910310866180995,
+   "mean_tilt_deg": 2.0628311607527174,
+   "max_tilt_deg": 7.061495422074067,
+   "mean_abs_torque": 4.079579704432806,
+   "mean_velocity_xy": [
+    0.03192047217216649,
+    0.04253945827913187
+   ],
+   "max_ball_excursion": 3.4136768007558773,
+   "mean_ball_speed": 0.22511798459368898,
+   "mean_heading_velocity_xy": [
+    0.09792051763074386,
+    0.026183985906562506
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1004,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.2228620189776,
+   "ball_displacement": 0.17466187731184313,
+   "mean_tilt_deg": 2.1817457287242323,
+   "max_tilt_deg": 7.248336931527735,
+   "mean_abs_torque": 3.9918569494517304,
+   "mean_velocity_xy": [
+    -0.002504748610569002,
+    -0.001483353484726329
+   ],
+   "max_ball_excursion": 0.5300847544182185,
+   "mean_ball_speed": 0.22038103364952616,
+   "mean_heading_velocity_xy": [
+    -0.02434188189303745,
+    0.003732692708004274
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1005,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.862883582538041,
+   "ball_displacement": 9.224759724857188,
+   "mean_tilt_deg": 2.834745139071269,
+   "max_tilt_deg": 7.15302292494538,
+   "mean_abs_torque": 4.186617691419473,
+   "mean_velocity_xy": [
+    0.15353000586493068,
+    -0.008146680613758395
+   ],
+   "max_ball_excursion": 9.224759724857188,
+   "mean_ball_speed": 0.2643813930421801,
+   "mean_heading_velocity_xy": [
+    0.17058083402051366,
+    -0.006412724613661723
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1005,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.193481575360883,
+   "ball_displacement": 0.42545816021943894,
+   "mean_tilt_deg": 2.361775899539695,
+   "max_tilt_deg": 8.232440412326698,
+   "mean_abs_torque": 3.979238578183383,
+   "mean_velocity_xy": [
+    -0.005630605582408794,
+    0.004310235134356671
+   ],
+   "max_ball_excursion": 0.7474575968447176,
+   "mean_ball_speed": 0.21989135958924777,
+   "mean_heading_velocity_xy": [
+    -0.02848545685366381,
+    0.0019117629145468367
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1006,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.178864629599966,
+   "ball_displacement": 4.553448960779155,
+   "mean_tilt_deg": 2.6983389466802534,
+   "max_tilt_deg": 7.240747963402544,
+   "mean_abs_torque": 4.212008114286019,
+   "mean_velocity_xy": [
+    -0.07338146784153796,
+    -0.019353969425752373
+   ],
+   "max_ball_excursion": 4.553448960779155,
+   "mean_ball_speed": 0.25298107715988405,
+   "mean_heading_velocity_xy": [
+    0.1460212372905987,
+    -0.013584472382881144
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1006,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.511662305357277,
+   "ball_displacement": 0.23183431446466443,
+   "mean_tilt_deg": 2.3990635666047946,
+   "max_tilt_deg": 8.397025819181515,
+   "mean_abs_torque": 4.06137848186597,
+   "mean_velocity_xy": [
+    -0.0035016666475197983,
+    -0.001633430256136414
+   ],
+   "max_ball_excursion": 0.578517386919863,
+   "mean_ball_speed": 0.2251943717558519,
+   "mean_heading_velocity_xy": [
+    -0.03747946143282959,
+    -0.005875004889981309
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1007,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.97870934299677,
+   "ball_displacement": 5.106701281645813,
+   "mean_tilt_deg": 2.2445613541918865,
+   "max_tilt_deg": 8.394099875124546,
+   "mean_abs_torque": 4.014340105364282,
+   "mean_velocity_xy": [
+    -0.024626758618644683,
+    0.08147098992163412
+   ],
+   "max_ball_excursion": 5.107057373612791,
+   "mean_ball_speed": 0.21631182238318086,
+   "mean_heading_velocity_xy": [
+    0.07332974586517527,
+    0.004207348642209037
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1007,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.385402499944265,
+   "ball_displacement": 0.26360408007557246,
+   "mean_tilt_deg": 2.268267312666208,
+   "max_tilt_deg": 9.211799240241787,
+   "mean_abs_torque": 4.187007344883772,
+   "mean_velocity_xy": [
+    -0.0008895881315649754,
+    0.00430239563998519
+   ],
+   "max_ball_excursion": 0.6054951963464678,
+   "mean_ball_speed": 0.223090041665636,
+   "mean_heading_velocity_xy": [
+    -0.039509749814556176,
+    -0.0033366852669056207
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1008,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.498116784938833,
+   "ball_displacement": 4.00902394592272,
+   "mean_tilt_deg": 2.3801575459419033,
+   "max_tilt_deg": 6.419073397846733,
+   "mean_abs_torque": 4.1218050788073715,
+   "mean_velocity_xy": [
+    0.06643730925500464,
+    0.007113664066129397
+   ],
+   "max_ball_excursion": 4.5934177424511455,
+   "mean_ball_speed": 0.24163527974887036,
+   "mean_heading_velocity_xy": [
+    0.11421035936885915,
+    0.012650080472552446
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1008,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.404440636549626,
+   "ball_displacement": 0.774614254932465,
+   "mean_tilt_deg": 2.192845175970854,
+   "max_tilt_deg": 6.3302253155382076,
+   "mean_abs_torque": 4.0834004008104,
+   "mean_velocity_xy": [
+    -0.012904278371613186,
+    -0.000392216951206285
+   ],
+   "max_ball_excursion": 0.774614254932465,
+   "mean_ball_speed": 0.2234073439423919,
+   "mean_heading_velocity_xy": [
+    -0.043313780469388684,
+    -0.012791075005265239
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1009,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.170856857253275,
+   "ball_displacement": 3.733426705096241,
+   "mean_tilt_deg": 2.2227357688127554,
+   "max_tilt_deg": 7.021525802188131,
+   "mean_abs_torque": 4.11889511299452,
+   "mean_velocity_xy": [
+    0.04407571909000681,
+    -0.04392185774009709
+   ],
+   "max_ball_excursion": 4.378080284447776,
+   "mean_ball_speed": 0.2361809476207802,
+   "mean_heading_velocity_xy": [
+    0.1406844082915636,
+    0.020900046369816936
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1009,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.59884800759536,
+   "ball_displacement": 0.3371120022071669,
+   "mean_tilt_deg": 2.058915857622281,
+   "max_tilt_deg": 7.616853005815192,
+   "mean_abs_torque": 4.0417641925231464,
+   "mean_velocity_xy": [
+    0.0047792864251080995,
+    -0.0029540376602024657
+   ],
+   "max_ball_excursion": 0.5478151747271741,
+   "mean_ball_speed": 0.20998080012649356,
+   "mean_heading_velocity_xy": [
+    -0.021572738441796153,
+    0.001489877219860962
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1010,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.938599959065991,
+   "ball_displacement": 4.706167491597879,
+   "mean_tilt_deg": 2.3718147468171042,
+   "max_tilt_deg": 7.663325571853984,
+   "mean_abs_torque": 4.092063373368689,
+   "mean_velocity_xy": [
+    0.046581492102354974,
+    -0.06310618255417287
+   ],
+   "max_ball_excursion": 4.706167491597879,
+   "mean_ball_speed": 0.23230999931766058,
+   "mean_heading_velocity_xy": [
+    0.0988341531104774,
+    -0.0034147424975498543
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1010,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.673765411510221,
+   "ball_displacement": 0.4727400129178792,
+   "mean_tilt_deg": 2.3092246974725703,
+   "max_tilt_deg": 7.35179877897498,
+   "mean_abs_torque": 4.144551921918212,
+   "mean_velocity_xy": [
+    -0.007710501727932066,
+    0.0016207428840398226
+   ],
+   "max_ball_excursion": 0.7866799585341597,
+   "mean_ball_speed": 0.24456275685839216,
+   "mean_heading_velocity_xy": [
+    -0.052575781615296975,
+    -0.010858247498644297
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1011,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.405679366590249,
+   "ball_displacement": 4.353520257897228,
+   "mean_tilt_deg": 2.5559327529319447,
+   "max_tilt_deg": 7.005654826430594,
+   "mean_abs_torque": 4.193108041648696,
+   "mean_velocity_xy": [
+    0.0623461751324576,
+    -0.037117585839444786
+   ],
+   "max_ball_excursion": 5.0551973469332365,
+   "mean_ball_speed": 0.2567613227763871,
+   "mean_heading_velocity_xy": [
+    0.17416682481012072,
+    0.018239371328117773
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1011,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.44588227100047,
+   "ball_displacement": 0.2405725579841894,
+   "mean_tilt_deg": 2.2779363091414906,
+   "max_tilt_deg": 9.752791484973228,
+   "mean_abs_torque": 4.019811394932051,
+   "mean_velocity_xy": [
+    -0.00395546153284179,
+    0.0006563201875599342
+   ],
+   "max_ball_excursion": 0.6386345326554261,
+   "mean_ball_speed": 0.20743137118324656,
+   "mean_heading_velocity_xy": [
+    -0.02055197882262997,
+    0.0123233899394204
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1012,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.613522687511947,
+   "ball_displacement": 3.7385476075973556,
+   "mean_tilt_deg": 2.379513098253956,
+   "max_tilt_deg": 6.791738539938147,
+   "mean_abs_torque": 4.0189924252117875,
+   "mean_velocity_xy": [
+    -0.01885968812535736,
+    -0.05938635740263003
+   ],
+   "max_ball_excursion": 4.059115432126573,
+   "mean_ball_speed": 0.2268920447917623,
+   "mean_heading_velocity_xy": [
+    0.09192882842526315,
+    0.014147461599824825
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1012,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.456708710973784,
+   "ball_displacement": 0.14770281287003661,
+   "mean_tilt_deg": 2.4383229480419946,
+   "max_tilt_deg": 7.322041781857904,
+   "mean_abs_torque": 4.148628378758494,
+   "mean_velocity_xy": [
+    0.0016875573875190064,
+    -0.0017922565819138952
+   ],
+   "max_ball_excursion": 0.633201929616373,
+   "mean_ball_speed": 0.2409451451827865,
+   "mean_heading_velocity_xy": [
+    -0.04710941288886916,
+    -0.015538289944028862
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1013,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.532688816344118,
+   "ball_displacement": 7.61548342310856,
+   "mean_tilt_deg": 2.644938026489633,
+   "max_tilt_deg": 7.22967001071952,
+   "mean_abs_torque": 4.150410532927639,
+   "mean_velocity_xy": [
+    0.048524317006032866,
+    0.11728288941740307
+   ],
+   "max_ball_excursion": 7.630738261414671,
+   "mean_ball_speed": 0.25887814693895056,
+   "mean_heading_velocity_xy": [
+    0.16697717610588517,
+    0.011103667560505065
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1013,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.062406483358034,
+   "ball_displacement": 0.3727392234780268,
+   "mean_tilt_deg": 2.4953897064239716,
+   "max_tilt_deg": 9.467409810640698,
+   "mean_abs_torque": 4.133046221600242,
+   "mean_velocity_xy": [
+    -0.004303080143770495,
+    -0.004480672485288367
+   ],
+   "max_ball_excursion": 0.5534587999385715,
+   "mean_ball_speed": 0.23437344138919367,
+   "mean_heading_velocity_xy": [
+    -0.04876647209209255,
+    -0.03462770271905491
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1014,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.083869761592616,
+   "ball_displacement": 3.548483146607217,
+   "mean_tilt_deg": 2.2137810439219234,
+   "max_tilt_deg": 6.528749423073269,
+   "mean_abs_torque": 4.045647414329102,
+   "mean_velocity_xy": [
+    0.056915662437605354,
+    0.016072052789986312
+   ],
+   "max_ball_excursion": 3.5532619172244426,
+   "mean_ball_speed": 0.23473116269310323,
+   "mean_heading_velocity_xy": [
+    0.1142519423323881,
+    0.01994392543472175
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1014,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.02488096715181,
+   "ball_displacement": 0.5921163660405884,
+   "mean_tilt_deg": 2.1977972606977927,
+   "max_tilt_deg": 6.8731389044918005,
+   "mean_abs_torque": 3.953835531318714,
+   "mean_velocity_xy": [
+    0.0011064670900551537,
+    -0.009806381440105465
+   ],
+   "max_ball_excursion": 0.59913862859779,
+   "mean_ball_speed": 0.21708134945243118,
+   "mean_heading_velocity_xy": [
+    -0.023690604464233156,
+    -0.006745165947429632
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1015,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.32875772890616,
+   "ball_displacement": 9.661222750793277,
+   "mean_tilt_deg": 2.7199701036720993,
+   "max_tilt_deg": 7.748867937880022,
+   "mean_abs_torque": 4.274338993925208,
+   "mean_velocity_xy": [
+    -0.08827589876971972,
+    0.13466598756779471
+   ],
+   "max_ball_excursion": 9.665574055258972,
+   "mean_ball_speed": 0.27214596214831194,
+   "mean_heading_velocity_xy": [
+    0.19136723788985555,
+    0.019123543873190662
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1015,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.484772072692225,
+   "ball_displacement": 0.33083308928189453,
+   "mean_tilt_deg": 2.305503097903521,
+   "max_tilt_deg": 8.481536663893083,
+   "mean_abs_torque": 4.1548877091139085,
+   "mean_velocity_xy": [
+    0.0006146131173931448,
+    -0.005479523386133039
+   ],
+   "max_ball_excursion": 0.5885577204256015,
+   "mean_ball_speed": 0.2247462012114346,
+   "mean_heading_velocity_xy": [
+    -0.03672233136354868,
+    -0.027975123287390647
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1016,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.356948120876343,
+   "ball_displacement": 2.4380110266813926,
+   "mean_tilt_deg": 2.439228639337716,
+   "max_tilt_deg": 6.6543138678807665,
+   "mean_abs_torque": 4.102124989879985,
+   "mean_velocity_xy": [
+    -0.03452505689011532,
+    0.021426692688599883
+   ],
+   "max_ball_excursion": 2.844265829487486,
+   "mean_ball_speed": 0.23928246868116326,
+   "mean_heading_velocity_xy": [
+    0.10887173438696428,
+    0.007896768369135188
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1016,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 13.343922160246091,
+   "ball_displacement": 0.4416344842885431,
+   "mean_tilt_deg": 2.1854493787193108,
+   "max_tilt_deg": 7.09839093673268,
+   "mean_abs_torque": 4.147385366741642,
+   "mean_velocity_xy": [
+    0.0014962377372960728,
+    -0.007206894831286326
+   ],
+   "max_ball_excursion": 0.5446261115702207,
+   "mean_ball_speed": 0.22239870267066675,
+   "mean_heading_velocity_xy": [
+    -0.042748741163308256,
+    -0.009815231506524965
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1017,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.341944940260138,
+   "ball_displacement": 5.0480217711060344,
+   "mean_tilt_deg": 2.6736961721536354,
+   "max_tilt_deg": 7.242100824280818,
+   "mean_abs_torque": 4.187012181811809,
+   "mean_velocity_xy": [
+    -0.047778818378245436,
+    -0.06925072814157977
+   ],
+   "max_ball_excursion": 6.44250729740478,
+   "mean_ball_speed": 0.2723657490042114,
+   "mean_heading_velocity_xy": [
+    0.19294643656838453,
+    0.02104546752003092
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1017,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 12.141995938962538,
+   "ball_displacement": 0.04893145527661808,
+   "mean_tilt_deg": 2.112881630628036,
+   "max_tilt_deg": 8.261553543611228,
+   "mean_abs_torque": 3.99832100297133,
+   "mean_velocity_xy": [
+    -0.0006420679345676405,
+    0.000502820621352312
+   ],
+   "max_ball_excursion": 0.5790505607734636,
+   "mean_ball_speed": 0.20236659898261666,
+   "mean_heading_velocity_xy": [
+    -0.01940913104397819,
+    -0.007460326862444064
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1018,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.385363973558691,
+   "ball_displacement": 9.347774929684189,
+   "mean_tilt_deg": 2.6246324274592157,
+   "max_tilt_deg": 7.754236241856019,
+   "mean_abs_torque": 4.136575024774583,
+   "mean_velocity_xy": [
+    -0.14742335078625313,
+    0.050386771992548436
+   ],
+   "max_ball_excursion": 9.363412480674336,
+   "mean_ball_speed": 0.2564227328925279,
+   "mean_heading_velocity_xy": [
+    0.16400965610343454,
+    0.00863471898038427
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1018,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.03758087935783,
+   "ball_displacement": 0.10794192528855862,
+   "mean_tilt_deg": 2.282709759999782,
+   "max_tilt_deg": 8.536741012529507,
+   "mean_abs_torque": 4.043610727434635,
+   "mean_velocity_xy": [
+    -0.0004191121056804268,
+    -0.0017495317936625351
+   ],
+   "max_ball_excursion": 0.5406592182747919,
+   "mean_ball_speed": 0.2339596813225238,
+   "mean_heading_velocity_xy": [
+    -0.03895822736457292,
+    0.0029772493012233344
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1019,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.745708883799137,
+   "ball_displacement": 3.602902142875544,
+   "mean_tilt_deg": 2.555849684119753,
+   "max_tilt_deg": 6.837619470920704,
+   "mean_abs_torque": 4.101073173072297,
+   "mean_velocity_xy": [
+    -0.03858564996190942,
+    -0.04601037103012316
+   ],
+   "max_ball_excursion": 3.926613988286895,
+   "mean_ball_speed": 0.26242848139653263,
+   "mean_heading_velocity_xy": [
+    0.16905988543173492,
+    0.019785143380043755
+   ]
+  },
+  {
+   "case": "combined_hard",
+   "seed": 1019,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 14.076524919192208,
+   "ball_displacement": 0.22569795694376343,
+   "mean_tilt_deg": 2.2678687287398995,
+   "max_tilt_deg": 7.435870012955146,
+   "mean_abs_torque": 4.11170792615659,
+   "mean_velocity_xy": [
+    -0.0037350118030918555,
+    0.00044672896309815865
+   ],
+   "max_ball_excursion": 0.726272088898872,
+   "mean_ball_speed": 0.23460874865309647,
+   "mean_heading_velocity_xy": [
+    -0.043087278304826504,
+    -0.001514735882336954
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1000,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 17.06528199529154,
+   "ball_displacement": 4.844426902185559,
+   "mean_tilt_deg": 3.075244513028667,
+   "max_tilt_deg": 28.330424676795108,
+   "mean_abs_torque": 3.733874917159592,
+   "mean_velocity_xy": [
+    0.053637819745393125,
+    0.06034902067063341
+   ],
+   "max_ball_excursion": 6.646600059825083,
+   "mean_ball_speed": 0.2844213665880626,
+   "mean_heading_velocity_xy": [
+    0.21505700185918367,
+    0.04254261983059067
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1000,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 17.548873803637,
+   "ball_displacement": 0.12285551384984973,
+   "mean_tilt_deg": 3.2275152588685243,
+   "max_tilt_deg": 29.860067694255743,
+   "mean_abs_torque": 4.060698319669579,
+   "mean_velocity_xy": [
+    -0.0019219310857302027,
+    0.0007062672867955128
+   ],
+   "max_ball_excursion": 1.5216553507900794,
+   "mean_ball_speed": 0.2924812300604833,
+   "mean_heading_velocity_xy": [
+    -0.0018617345281567224,
+    -0.10730020043377833
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1001,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 17.31547450496861,
+   "ball_displacement": 3.6624577681872816,
+   "mean_tilt_deg": 3.226264667606096,
+   "max_tilt_deg": 30.949061799411425,
+   "mean_abs_torque": 3.7745213222538285,
+   "mean_velocity_xy": [
+    0.05995670903957934,
+    -0.011453915534517991
+   ],
+   "max_ball_excursion": 4.9066412556039145,
+   "mean_ball_speed": 0.2885912417493452,
+   "mean_heading_velocity_xy": [
+    0.22653046141862443,
+    0.060782956543921324
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1001,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.99876865197782,
+   "ball_displacement": 0.3031693715610191,
+   "mean_tilt_deg": 3.0202883192398424,
+   "max_tilt_deg": 23.084561073579394,
+   "mean_abs_torque": 4.060613192441077,
+   "mean_velocity_xy": [
+    -0.0037235162471076027,
+    0.003415617895121694
+   ],
+   "max_ball_excursion": 1.523433100350701,
+   "mean_ball_speed": 0.2833128108661678,
+   "mean_heading_velocity_xy": [
+    -0.027114828017464374,
+    -0.06600212286282865
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1002,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.2528400823919,
+   "ball_displacement": 4.015334557909431,
+   "mean_tilt_deg": 3.2273002878845207,
+   "max_tilt_deg": 25.45097699613831,
+   "mean_abs_torque": 3.797498007201237,
+   "mean_velocity_xy": [
+    -0.059896341178358375,
+    0.029849872232797038
+   ],
+   "max_ball_excursion": 6.336238313668825,
+   "mean_ball_speed": 0.2708806680397414,
+   "mean_heading_velocity_xy": [
+    0.16087464922658043,
+    0.03364392413383382
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1002,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.514247474916,
+   "ball_displacement": 0.2932202758436259,
+   "mean_tilt_deg": 2.6254452986174033,
+   "max_tilt_deg": 22.213266835464033,
+   "mean_abs_torque": 3.8223763334580587,
+   "mean_velocity_xy": [
+    -0.004698072454516874,
+    0.0013457076751790542
+   ],
+   "max_ball_excursion": 1.2702842914383163,
+   "mean_ball_speed": 0.27523745791514115,
+   "mean_heading_velocity_xy": [
+    -0.03567580877135367,
+    -0.07131826384908424
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1003,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.74910082709774,
+   "ball_displacement": 4.63692260483428,
+   "mean_tilt_deg": 3.2447250657020494,
+   "max_tilt_deg": 26.715483228136407,
+   "mean_abs_torque": 3.7551822771354204,
+   "mean_velocity_xy": [
+    0.07287356587158875,
+    0.02572853729582023
+   ],
+   "max_ball_excursion": 5.99944895100302,
+   "mean_ball_speed": 0.27915168045150174,
+   "mean_heading_velocity_xy": [
+    0.2169625864630734,
+    0.04712057436197294
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1003,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.783684386440868,
+   "ball_displacement": 0.14423256486784328,
+   "mean_tilt_deg": 3.1916267798512745,
+   "max_tilt_deg": 29.956165306545017,
+   "mean_abs_torque": 4.059714126296229,
+   "mean_velocity_xy": [
+    -0.002099982657016872,
+    -0.0011699115580485059
+   ],
+   "max_ball_excursion": 1.4510101544782965,
+   "mean_ball_speed": 0.27972807310722025,
+   "mean_heading_velocity_xy": [
+    -0.019209747714958533,
+    -0.07989314288019027
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1004,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.669021190236904,
+   "ball_displacement": 2.3170955047933712,
+   "mean_tilt_deg": 3.1464644393430996,
+   "max_tilt_deg": 24.1404693278377,
+   "mean_abs_torque": 3.7799999232331674,
+   "mean_velocity_xy": [
+    0.016949634198397307,
+    -0.03469985278656983
+   ],
+   "max_ball_excursion": 3.2144201979661364,
+   "mean_ball_speed": 0.27781701983715507,
+   "mean_heading_velocity_xy": [
+    0.21443740245615997,
+    0.0669336365912371
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1004,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 17.057427563576194,
+   "ball_displacement": 0.12094981210966692,
+   "mean_tilt_deg": 3.2158382238216534,
+   "max_tilt_deg": 29.082635852015787,
+   "mean_abs_torque": 4.08595859618613,
+   "mean_velocity_xy": [
+    -0.0017710341030504082,
+    -0.0009628133819332625
+   ],
+   "max_ball_excursion": 1.6647035741739689,
+   "mean_ball_speed": 0.2842904593928069,
+   "mean_heading_velocity_xy": [
+    -0.05483433135685168,
+    -0.10133429124913017
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1005,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.550492067675204,
+   "ball_displacement": 2.554720663787325,
+   "mean_tilt_deg": 3.1813053196642738,
+   "max_tilt_deg": 26.673561569964292,
+   "mean_abs_torque": 3.763287736204012,
+   "mean_velocity_xy": [
+    0.03852596225358392,
+    -0.01812992083962261
+   ],
+   "max_ball_excursion": 3.9617070245042285,
+   "mean_ball_speed": 0.2758415344611276,
+   "mean_heading_velocity_xy": [
+    0.21365967607553027,
+    0.06789359335514875
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1005,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.00522017170068,
+   "ball_displacement": 0.0425777924658877,
+   "mean_tilt_deg": 3.0551121708709017,
+   "max_tilt_deg": 25.990884663464335,
+   "mean_abs_torque": 4.051596018079938,
+   "mean_velocity_xy": [
+    0.0006975993386371199,
+    0.0001301142629314927
+   ],
+   "max_ball_excursion": 1.5410249415009245,
+   "mean_ball_speed": 0.26675366952822305,
+   "mean_heading_velocity_xy": [
+    -0.03439605669277763,
+    -0.07190263532384447
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1006,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.94235995189018,
+   "ball_displacement": 3.9679411278670207,
+   "mean_tilt_deg": 3.200753983915656,
+   "max_tilt_deg": 30.296695450305638,
+   "mean_abs_torque": 3.778095526530576,
+   "mean_velocity_xy": [
+    0.06612706181716584,
+    0.0008364770282540395
+   ],
+   "max_ball_excursion": 5.554593132611604,
+   "mean_ball_speed": 0.28237266586470755,
+   "mean_heading_velocity_xy": [
+    0.2142870296948721,
+    0.04941619899076734
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1006,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.11601907707539,
+   "ball_displacement": 0.1436018167134508,
+   "mean_tilt_deg": 3.0267514515808607,
+   "max_tilt_deg": 31.93594722152626,
+   "mean_abs_torque": 3.965429238987763,
+   "mean_velocity_xy": [
+    -0.0019838315969669894,
+    0.001338880716715787
+   ],
+   "max_ball_excursion": 1.3699174286760223,
+   "mean_ball_speed": 0.2519336512844749,
+   "mean_heading_velocity_xy": [
+    -0.031322354426847505,
+    -0.11827832613886932
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1007,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.69005050566148,
+   "ball_displacement": 3.1415163586630594,
+   "mean_tilt_deg": 3.136011884678529,
+   "max_tilt_deg": 31.317768580296605,
+   "mean_abs_torque": 3.870327840002073,
+   "mean_velocity_xy": [
+    0.045463275856397874,
+    0.025971410595738934
+   ],
+   "max_ball_excursion": 3.1415163586630594,
+   "mean_ball_speed": 0.27816750842756444,
+   "mean_heading_velocity_xy": [
+    0.10915895437068897,
+    -0.01855905471110376
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1007,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.64615530528194,
+   "ball_displacement": 0.29031941313113474,
+   "mean_tilt_deg": 2.6793390007044944,
+   "max_tilt_deg": 22.397008933486763,
+   "mean_abs_torque": 3.8593058520609556,
+   "mean_velocity_xy": [
+    -0.004089041857272808,
+    0.002586955188098389
+   ],
+   "max_ball_excursion": 1.4566532701651556,
+   "mean_ball_speed": 0.2774359217545725,
+   "mean_heading_velocity_xy": [
+    -0.01846822714834661,
+    -0.07676797597604773
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1008,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.820960056581661,
+   "ball_displacement": 2.642591037826631,
+   "mean_tilt_deg": 3.098587167850869,
+   "max_tilt_deg": 23.732685284797117,
+   "mean_abs_torque": 3.718457497071255,
+   "mean_velocity_xy": [
+    0.028497468130594176,
+    -0.033581190625275925
+   ],
+   "max_ball_excursion": 3.4090916514198675,
+   "mean_ball_speed": 0.2636826676095741,
+   "mean_heading_velocity_xy": [
+    0.1920185437531072,
+    0.08003396051059711
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1008,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.046420723633872,
+   "ball_displacement": 0.2658520383540818,
+   "mean_tilt_deg": 3.0236680166418135,
+   "max_tilt_deg": 37.24882704776942,
+   "mean_abs_torque": 3.9188486576193444,
+   "mean_velocity_xy": [
+    -0.004417190877884872,
+    0.0003478646731393782
+   ],
+   "max_ball_excursion": 1.3628476399483582,
+   "mean_ball_speed": 0.2674403453937759,
+   "mean_heading_velocity_xy": [
+    -0.05272528890041712,
+    -0.07825641777487129
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1009,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.917175065451946,
+   "ball_displacement": 1.589106783838351,
+   "mean_tilt_deg": 3.048762184146806,
+   "max_tilt_deg": 22.943793903828638,
+   "mean_abs_torque": 3.7067146690782797,
+   "mean_velocity_xy": [
+    0.007491782444792241,
+    -0.02540343303198744
+   ],
+   "max_ball_excursion": 2.2836890423979286,
+   "mean_ball_speed": 0.2652862510907448,
+   "mean_heading_velocity_xy": [
+    0.19590576801129042,
+    0.07510278271712786
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1009,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.920211643733424,
+   "ball_displacement": 0.27711830806829646,
+   "mean_tilt_deg": 2.972910146600606,
+   "max_tilt_deg": 26.75540338125685,
+   "mean_abs_torque": 4.097398778916992,
+   "mean_velocity_xy": [
+    -0.004287031766830926,
+    0.0017184818667796964
+   ],
+   "max_ball_excursion": 1.3772419438312131,
+   "mean_ball_speed": 0.28200352739542844,
+   "mean_heading_velocity_xy": [
+    -0.06604589708135897,
+    -0.10124144284456078
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1010,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.182627174526488,
+   "ball_displacement": 0.47748412204207585,
+   "mean_tilt_deg": 2.971098351338291,
+   "max_tilt_deg": 23.052196648418892,
+   "mean_abs_torque": 3.864389898456657,
+   "mean_velocity_xy": [
+    -0.004102168295836017,
+    0.006819316147361197
+   ],
+   "max_ball_excursion": 2.357773116651091,
+   "mean_ball_speed": 0.25304378624199275,
+   "mean_heading_velocity_xy": [
+    0.07301246883549918,
+    0.03011462972023133
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1010,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.578451260872756,
+   "ball_displacement": 0.22044121737116962,
+   "mean_tilt_deg": 3.1447463940362863,
+   "max_tilt_deg": 27.800527737936235,
+   "mean_abs_torque": 3.9202000423305825,
+   "mean_velocity_xy": [
+    -0.003643574284430576,
+    0.0004720079677556352
+   ],
+   "max_ball_excursion": 1.3072939786175266,
+   "mean_ball_speed": 0.25964085434776085,
+   "mean_heading_velocity_xy": [
+    -0.020025999839870603,
+    -0.10534802540004273
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1011,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 17.174833340880966,
+   "ball_displacement": 2.8663241211176422,
+   "mean_tilt_deg": 3.2233380247277337,
+   "max_tilt_deg": 27.398151303847246,
+   "mean_abs_torque": 3.777888302638752,
+   "mean_velocity_xy": [
+    0.04454875851872436,
+    -0.017250468425835674
+   ],
+   "max_ball_excursion": 4.186555185817104,
+   "mean_ball_speed": 0.2862472223478856,
+   "mean_heading_velocity_xy": [
+    0.23208440368561542,
+    0.06018626086972315
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1011,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.226120675417036,
+   "ball_displacement": 0.09789930348942677,
+   "mean_tilt_deg": 3.007313051906612,
+   "max_tilt_deg": 19.343686092100935,
+   "mean_abs_torque": 3.946694570679199,
+   "mean_velocity_xy": [
+    -0.001447548186289237,
+    0.0007529292643920837
+   ],
+   "max_ball_excursion": 1.362978700019217,
+   "mean_ball_speed": 0.25376867792350155,
+   "mean_heading_velocity_xy": [
+    -0.034795561148657624,
+    -0.11875399631918353
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1012,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.614186563455146,
+   "ball_displacement": 2.831708618169516,
+   "mean_tilt_deg": 3.229111057684626,
+   "max_tilt_deg": 23.168130114250754,
+   "mean_abs_torque": 3.71617016329857,
+   "mean_velocity_xy": [
+    0.04229526932915336,
+    -0.020940195204677277
+   ],
+   "max_ball_excursion": 3.797339635096427,
+   "mean_ball_speed": 0.2769031093907928,
+   "mean_heading_velocity_xy": [
+    0.22162906337286561,
+    0.06627463339028225
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1012,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.06941716548782,
+   "ball_displacement": 0.1628824733882625,
+   "mean_tilt_deg": 3.0282375037142195,
+   "max_tilt_deg": 30.05628089604151,
+   "mean_abs_torque": 3.853179481835707,
+   "mean_velocity_xy": [
+    -0.002714418741248056,
+    3.962100605386927e-05
+   ],
+   "max_ball_excursion": 1.3137146997015787,
+   "mean_ball_speed": 0.26782361942467486,
+   "mean_heading_velocity_xy": [
+    0.008877854803654956,
+    -0.0696211589662491
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1013,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.915077919155124,
+   "ball_displacement": 3.3453162615724406,
+   "mean_tilt_deg": 3.1863619380880692,
+   "max_tilt_deg": 26.996869395038996,
+   "mean_abs_torque": 3.7954651207623926,
+   "mean_velocity_xy": [
+    0.028419730807330977,
+    0.04796841823577096
+   ],
+   "max_ball_excursion": 6.142349691780829,
+   "mean_ball_speed": 0.2819179653191235,
+   "mean_heading_velocity_xy": [
+    0.19483443596367822,
+    0.0327611371182251
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1013,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.337281180421343,
+   "ball_displacement": 0.30629792732281136,
+   "mean_tilt_deg": 3.020926037798202,
+   "max_tilt_deg": 29.128780860633096,
+   "mean_abs_torque": 3.951054346585574,
+   "mean_velocity_xy": [
+    0.004280363859498603,
+    0.0027819341348959926
+   ],
+   "max_ball_excursion": 1.429685723048598,
+   "mean_ball_speed": 0.27228801967356486,
+   "mean_heading_velocity_xy": [
+    -0.03856879431573992,
+    -0.10792892976578446
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1014,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.755529642368643,
+   "ball_displacement": 2.5035989374306986,
+   "mean_tilt_deg": 3.0665420976724755,
+   "max_tilt_deg": 30.519222708490105,
+   "mean_abs_torque": 3.860041696608557,
+   "mean_velocity_xy": [
+    0.011344734091655782,
+    0.04015482837198567
+   ],
+   "max_ball_excursion": 2.82339577508899,
+   "mean_ball_speed": 0.27925882737268337,
+   "mean_heading_velocity_xy": [
+    0.09017203278370997,
+    -0.0047730963292342745
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1014,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.019104561189312,
+   "ball_displacement": 0.27798768279059605,
+   "mean_tilt_deg": 3.0064957879107976,
+   "max_tilt_deg": 27.346688399704274,
+   "mean_abs_torque": 4.058213583058818,
+   "mean_velocity_xy": [
+    -0.003915958946802968,
+    0.0024761140971876
+   ],
+   "max_ball_excursion": 1.4307846867508278,
+   "mean_ball_speed": 0.2669850760197001,
+   "mean_heading_velocity_xy": [
+    -0.035848874251125366,
+    -0.11362337192174475
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1015,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.302341905572806,
+   "ball_displacement": 3.8657271130316255,
+   "mean_tilt_deg": 2.8570289171042957,
+   "max_tilt_deg": 26.314159824599997,
+   "mean_abs_torque": 3.844362237713432,
+   "mean_velocity_xy": [
+    0.01256399945403231,
+    0.06319188462356994
+   ],
+   "max_ball_excursion": 3.8657271130316255,
+   "mean_ball_speed": 0.27170569842608955,
+   "mean_heading_velocity_xy": [
+    0.08689212001104266,
+    1.1390355197207487e-05
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1015,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 17.017048409330354,
+   "ball_displacement": 0.28807773320796715,
+   "mean_tilt_deg": 2.8761512198972334,
+   "max_tilt_deg": 37.652659726847226,
+   "mean_abs_torque": 3.802529935080658,
+   "mean_velocity_xy": [
+    -0.00400170701614929,
+    0.002653069910238711
+   ],
+   "max_ball_excursion": 1.4487438256913576,
+   "mean_ball_speed": 0.28361747348870986,
+   "mean_heading_velocity_xy": [
+    0.021811780963289378,
+    -0.07150160681385385
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1016,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 17.76511876391957,
+   "ball_displacement": 3.9399891776070226,
+   "mean_tilt_deg": 3.3402362941236188,
+   "max_tilt_deg": 29.875598418245495,
+   "mean_abs_torque": 3.815415203091651,
+   "mean_velocity_xy": [
+    0.0639057274355998,
+    0.015104483541346239
+   ],
+   "max_ball_excursion": 5.70717650523853,
+   "mean_ball_speed": 0.2960853127318578,
+   "mean_heading_velocity_xy": [
+    0.23337960949806097,
+    0.04546979806649585
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1016,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.29192553852229,
+   "ball_displacement": 0.14221698213052048,
+   "mean_tilt_deg": 2.8942243417257387,
+   "max_tilt_deg": 27.939324236812066,
+   "mean_abs_torque": 3.9140524837694737,
+   "mean_velocity_xy": [
+    -0.0016562207523469852,
+    0.001695633948678275
+   ],
+   "max_ball_excursion": 1.5701741851243587,
+   "mean_ball_speed": 0.271532092308581,
+   "mean_heading_velocity_xy": [
+    -0.03554866528191802,
+    -0.13452679647623275
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1017,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.158227873537893,
+   "ball_displacement": 3.5318621728426667,
+   "mean_tilt_deg": 2.926467109247544,
+   "max_tilt_deg": 25.34727666470013,
+   "mean_abs_torque": 3.832328917828585,
+   "mean_velocity_xy": [
+    0.007003780850147233,
+    0.05844622362488621
+   ],
+   "max_ball_excursion": 3.5318621728426667,
+   "mean_ball_speed": 0.2693037978921754,
+   "mean_heading_velocity_xy": [
+    0.0748423679849729,
+    -0.008361335474407403
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1017,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.298251135326684,
+   "ball_displacement": 0.3129573388282155,
+   "mean_tilt_deg": 2.889728574724391,
+   "max_tilt_deg": 23.118638929879204,
+   "mean_abs_torque": 3.9699516395437047,
+   "mean_velocity_xy": [
+    -0.004290053538913354,
+    0.002966754783619936
+   ],
+   "max_ball_excursion": 1.478989121156169,
+   "mean_ball_speed": 0.2716375189219875,
+   "mean_heading_velocity_xy": [
+    -0.03223270660836912,
+    -0.12000594168944705
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1018,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 15.812112197039799,
+   "ball_displacement": 5.0302900592552,
+   "mean_tilt_deg": 2.951854686115552,
+   "max_tilt_deg": 25.046643337512773,
+   "mean_abs_torque": 3.846239588967346,
+   "mean_velocity_xy": [
+    -0.07766964196767555,
+    0.03156366696423868
+   ],
+   "max_ball_excursion": 5.1493474396743215,
+   "mean_ball_speed": 0.2635352032838765,
+   "mean_heading_velocity_xy": [
+    0.05929927970199846,
+    0.0004889958717417517
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1018,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.168174046195706,
+   "ball_displacement": 0.2405745421170805,
+   "mean_tilt_deg": 3.1397709944482926,
+   "max_tilt_deg": 29.153135284132897,
+   "mean_abs_torque": 3.9105157009906306,
+   "mean_velocity_xy": [
+    -0.003946018192183037,
+    0.0007110820885273677
+   ],
+   "max_ball_excursion": 1.4916843245710276,
+   "mean_ball_speed": 0.2694695674364722,
+   "mean_heading_velocity_xy": [
+    -0.008923840927617095,
+    -0.1148950349921495
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1019,
+   "assisted": false,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 17.40444134764694,
+   "ball_displacement": 4.861852360124613,
+   "mean_tilt_deg": 3.367985686023222,
+   "max_tilt_deg": 29.057998678499494,
+   "mean_abs_torque": 3.788716581315525,
+   "mean_velocity_xy": [
+    0.07613324957906842,
+    0.027744019787756397
+   ],
+   "max_ball_excursion": 6.435404624178451,
+   "mean_ball_speed": 0.29007402246065006,
+   "mean_heading_velocity_xy": [
+    0.2181340766449578,
+    0.051418927760876275
+   ]
+  },
+  {
+   "case": "five_pushes",
+   "seed": 1019,
+   "assisted": true,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 16.73543255683015,
+   "ball_displacement": 0.3301866670798176,
+   "mean_tilt_deg": 2.9433277020986415,
+   "max_tilt_deg": 21.488221193932436,
+   "mean_abs_torque": 3.8898291444832513,
+   "mean_velocity_xy": [
+    -0.005229480670887949,
+    0.0017136988912301522
+   ],
+   "max_ball_excursion": 1.282884692033457,
+   "mean_ball_speed": 0.278923875947042,
+   "mean_heading_velocity_xy": [
+    -0.02697853783842814,
+    -0.09787959727507882
+   ]
+  }
+ ],
+ "nominal_bias_only": [
+  {
+   "seed": 1000,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 5.496522037906189,
+   "ball_displacement": 1.4134318743708587,
+   "mean_tilt_deg": 2.780577566583931,
+   "max_tilt_deg": 3.673408936386977,
+   "mean_abs_torque": 4.400098169393553,
+   "mean_velocity_xy": [
+    0.022058216877709765,
+    0.008269016952842182
+   ],
+   "max_ball_excursion": 1.4136363212778391,
+   "mean_ball_speed": 0.09160870063172803,
+   "mean_heading_velocity_xy": [
+    0.023371160020136308,
+    0.004427188515198568
+   ]
+  },
+  {
+   "seed": 1001,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 5.651415658033355,
+   "ball_displacement": 1.5387052329048334,
+   "mean_tilt_deg": 2.836908499550605,
+   "max_tilt_deg": 4.316859531174472,
+   "mean_abs_torque": 4.410032976424768,
+   "mean_velocity_xy": [
+    0.005733240075147108,
+    -0.02499600881159261
+   ],
+   "max_ball_excursion": 1.5420382966421915,
+   "mean_ball_speed": 0.09419026096717963,
+   "mean_heading_velocity_xy": [
+    0.02617911203601816,
+    0.004569258826351837
+   ]
+  },
+  {
+   "seed": 1002,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.094311142389891,
+   "ball_displacement": 2.3479639455819488,
+   "mean_tilt_deg": 2.4186138622934745,
+   "max_tilt_deg": 8.140611322051761,
+   "mean_abs_torque": 4.468740300066131,
+   "mean_velocity_xy": [
+    0.00929538512270957,
+    0.03801271580106656
+   ],
+   "max_ball_excursion": 2.3479639455819488,
+   "mean_ball_speed": 0.13490518570643667,
+   "mean_heading_velocity_xy": [
+    -0.01994964556594778,
+    -0.0393639976455533
+   ]
+  },
+  {
+   "seed": 1003,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.650890519004633,
+   "ball_displacement": 4.725665352120707,
+   "mean_tilt_deg": 2.660512540095543,
+   "max_tilt_deg": 5.734012290541845,
+   "mean_abs_torque": 4.931197822937614,
+   "mean_velocity_xy": [
+    -0.07443917742840166,
+    0.025731654359262217
+   ],
+   "max_ball_excursion": 4.725665352120707,
+   "mean_ball_speed": 0.14418150865001148,
+   "mean_heading_velocity_xy": [
+    -0.05256709195490122,
+    -0.06164820656776452
+   ]
+  },
+  {
+   "seed": 1004,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 5.66428944728217,
+   "ball_displacement": 1.5480663176782483,
+   "mean_tilt_deg": 2.8734480230587294,
+   "max_tilt_deg": 4.458331720943561,
+   "mean_abs_torque": 4.436319375708669,
+   "mean_velocity_xy": [
+    -0.021714159058500205,
+    -0.013935290840399284
+   ],
+   "max_ball_excursion": 1.5480663176782483,
+   "mean_ball_speed": 0.09440482412132645,
+   "mean_heading_velocity_xy": [
+    0.025878628460168265,
+    0.0034861100430794412
+   ]
+  },
+  {
+   "seed": 1005,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.606573872895831,
+   "ball_displacement": 4.821455236255352,
+   "mean_tilt_deg": 2.6437123028911866,
+   "max_tilt_deg": 4.54160820311146,
+   "mean_abs_torque": 4.939492028636423,
+   "mean_velocity_xy": [
+    -0.0731757263512914,
+    0.03320624798074844
+   ],
+   "max_ball_excursion": 4.821455236255352,
+   "mean_ball_speed": 0.14344289788153178,
+   "mean_heading_velocity_xy": [
+    -0.05313346001097711,
+    -0.06007791528888436
+   ]
+  },
+  {
+   "seed": 1006,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.320358243848817,
+   "ball_displacement": 3.8709060725227986,
+   "mean_tilt_deg": 2.5703072222184935,
+   "max_tilt_deg": 7.52411761053931,
+   "mean_abs_torque": 4.7399763292325465,
+   "mean_velocity_xy": [
+    0.020633272850567708,
+    0.0611266417811477
+   ],
+   "max_ball_excursion": 3.8709060725227986,
+   "mean_ball_speed": 0.13867263739741706,
+   "mean_heading_velocity_xy": [
+    -0.04386080135349647,
+    -0.05703651146834877
+   ]
+  },
+  {
+   "seed": 1007,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 5.947501907474885,
+   "ball_displacement": 1.8759689917801103,
+   "mean_tilt_deg": 2.654208667141623,
+   "max_tilt_deg": 3.8841903090982544,
+   "mean_abs_torque": 4.316234526669809,
+   "mean_velocity_xy": [
+    -0.030629590560261252,
+    -0.006276966573557088
+   ],
+   "max_ball_excursion": 1.876206557403054,
+   "mean_ball_speed": 0.09912503179120288,
+   "mean_heading_velocity_xy": [
+    0.03213049017522075,
+    0.009272655054570941
+   ]
+  },
+  {
+   "seed": 1008,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.807592287116595,
+   "ball_displacement": 4.862741833733102,
+   "mean_tilt_deg": 2.650707998784135,
+   "max_tilt_deg": 4.830435014571591,
+   "mean_abs_torque": 4.903407398286531,
+   "mean_velocity_xy": [
+    0.03176601964184726,
+    0.07456088140187107
+   ],
+   "max_ball_excursion": 4.862741833733102,
+   "mean_ball_speed": 0.14679320478520963,
+   "mean_heading_velocity_xy": [
+    -0.05452057853762298,
+    -0.06213237878344637
+   ]
+  },
+  {
+   "seed": 1009,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.465938087535836,
+   "ball_displacement": 4.289812069055477,
+   "mean_tilt_deg": 2.660579394119481,
+   "max_tilt_deg": 7.2215351978108595,
+   "mean_abs_torque": 4.81444162325779,
+   "mean_velocity_xy": [
+    0.06846214752547472,
+    -0.02060913544818399
+   ],
+   "max_ball_excursion": 4.289812069055477,
+   "mean_ball_speed": 0.1410989681255329,
+   "mean_heading_velocity_xy": [
+    -0.04943263182474627,
+    -0.05741481127159033
+   ]
+  },
+  {
+   "seed": 1010,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 5.586048470348679,
+   "ball_displacement": 1.397569637032504,
+   "mean_tilt_deg": 2.8251867438998803,
+   "max_tilt_deg": 4.338896907970784,
+   "mean_abs_torque": 4.424215136279475,
+   "mean_velocity_xy": [
+    -0.023206249698284026,
+    -0.0020064341047820265
+   ],
+   "max_ball_excursion": 1.397569637032504,
+   "mean_ball_speed": 0.0931008078391022,
+   "mean_heading_velocity_xy": [
+    0.023552772118559464,
+    0.0038903132851859936
+   ]
+  },
+  {
+   "seed": 1011,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 7.106753229171106,
+   "ball_displacement": 2.663268041826861,
+   "mean_tilt_deg": 2.5387754555985866,
+   "max_tilt_deg": 6.627539853795494,
+   "mean_abs_torque": 4.498276306212931,
+   "mean_velocity_xy": [
+    -0.04025645038495429,
+    0.018700135109903943
+   ],
+   "max_ball_excursion": 2.663268041826861,
+   "mean_ball_speed": 0.11844588715279776,
+   "mean_heading_velocity_xy": [
+    -0.024211408569618165,
+    -0.03649727575400106
+   ]
+  },
+  {
+   "seed": 1012,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.64008673340575,
+   "ball_displacement": 4.571353651103285,
+   "mean_tilt_deg": 2.6780309327851226,
+   "max_tilt_deg": 6.379868890255038,
+   "mean_abs_torque": 4.9177049894403,
+   "mean_velocity_xy": [
+    0.023743919356344505,
+    0.07239492166887689
+   ],
+   "max_ball_excursion": 4.571353651103285,
+   "mean_ball_speed": 0.14400144555669683,
+   "mean_heading_velocity_xy": [
+    -0.050902000785950835,
+    -0.061781571286362316
+   ]
+  },
+  {
+   "seed": 1013,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.788090321760759,
+   "ball_displacement": 4.835655383075808,
+   "mean_tilt_deg": 2.6079853979867273,
+   "max_tilt_deg": 5.074777437725431,
+   "mean_abs_torque": 4.884065482020169,
+   "mean_velocity_xy": [
+    -0.034165363895702905,
+    -0.07299426054186998
+   ],
+   "max_ball_excursion": 4.835991336847193,
+   "mean_ball_speed": 0.1464681720292792,
+   "mean_heading_velocity_xy": [
+    -0.05253270706524104,
+    -0.06309432215201118
+   ]
+  },
+  {
+   "seed": 1014,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 5.542636835126379,
+   "ball_displacement": 1.3070212110274704,
+   "mean_tilt_deg": 2.826509702797067,
+   "max_tilt_deg": 3.656630401603206,
+   "mean_abs_torque": 4.414513031005218,
+   "mean_velocity_xy": [
+    -0.01899116999132594,
+    0.010670729832534333
+   ],
+   "max_ball_excursion": 1.3070212110274704,
+   "mean_ball_speed": 0.09237728058539751,
+   "mean_heading_velocity_xy": [
+    0.024185826623026273,
+    0.003590605527326263
+   ]
+  },
+  {
+   "seed": 1015,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 5.793796717771204,
+   "ball_displacement": 1.566308689775126,
+   "mean_tilt_deg": 2.637742145725594,
+   "max_tilt_deg": 3.4960187315922036,
+   "mean_abs_torque": 4.326171723587999,
+   "mean_velocity_xy": [
+    -0.026100777752117894,
+    -0.00047748016456915796
+   ],
+   "max_ball_excursion": 1.566308689775126,
+   "mean_ball_speed": 0.09656327862947603,
+   "mean_heading_velocity_xy": [
+    0.028710985511889,
+    0.008481404253787045
+   ]
+  },
+  {
+   "seed": 1016,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.302205943304498,
+   "ball_displacement": 4.484991490666826,
+   "mean_tilt_deg": 2.684638234028897,
+   "max_tilt_deg": 6.720643576645707,
+   "mean_abs_torque": 4.838930410299515,
+   "mean_velocity_xy": [
+    -0.06890344965010176,
+    0.028980267837083292
+   ],
+   "max_ball_excursion": 4.484991490666826,
+   "mean_ball_speed": 0.13837009905501188,
+   "mean_heading_velocity_xy": [
+    -0.049401967034454694,
+    -0.056484624120277126
+   ]
+  },
+  {
+   "seed": 1017,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.809696192794071,
+   "ball_displacement": 4.917496757562048,
+   "mean_tilt_deg": 2.601473577120794,
+   "max_tilt_deg": 4.27628402367946,
+   "mean_abs_torque": 4.849200159992822,
+   "mean_velocity_xy": [
+    0.07433799203260041,
+    -0.034511193621421715
+   ],
+   "max_ball_excursion": 4.917496757562048,
+   "mean_ball_speed": 0.14682826987983422,
+   "mean_heading_velocity_xy": [
+    -0.0544684192843513,
+    -0.06334040465933363
+   ]
+  },
+  {
+   "seed": 1018,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 5.47878311752519,
+   "ball_displacement": 1.2645408799203208,
+   "mean_tilt_deg": 2.7849791786500937,
+   "max_tilt_deg": 3.971698626348498,
+   "mean_abs_torque": 4.387295542294852,
+   "mean_velocity_xy": [
+    -0.02039709277986401,
+    0.005304992906446999
+   ],
+   "max_ball_excursion": 1.2680855720780295,
+   "mean_ball_speed": 0.09131305195871153,
+   "mean_heading_velocity_xy": [
+    0.022844165172511942,
+    0.004486864880299212
+   ]
+  },
+  {
+   "seed": 1019,
+   "survived": true,
+   "survival_time": 60.00000000002736,
+   "failure_reason": "",
+   "ball_travel": 8.420558212715493,
+   "ball_displacement": 4.4614271179041145,
+   "mean_tilt_deg": 2.660343318152469,
+   "max_tilt_deg": 6.054959774210086,
+   "mean_abs_torque": 4.879229233278878,
+   "mean_velocity_xy": [
+    -0.07123390525968794,
+    0.021323973191286563
+   ],
+   "max_ball_excursion": 4.4614271179041145,
+   "mean_ball_speed": 0.14034263687852755,
+   "mean_heading_velocity_xy": [
+    -0.05028773571165371,
+    -0.05807020843183022
+   ]
+  }
+ ]
+}

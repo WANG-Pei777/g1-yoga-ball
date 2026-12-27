@@ -7,8 +7,9 @@
   the MuJoCo Menagerie G1). The foot sits on the ball like a plate and the
   ankle can transmit a moment to the ball.
 
-A real rubber sole on a soft ball lies somewhere in between, so training
-randomizes between the two and validation tests both.
+Policies through v3b saw capsules only, sometimes raised. The corrected training
+model enables both sets and lifts one. During motion the lifted set may still make
+contact. Native validation explicitly disables the unselected set.
 """
 
 import mujoco
@@ -24,11 +25,8 @@ CORNER_POSITIONS = (
 )
 CORNER_RADIUS = 0.005
 CORNER_FRICTION = 0.6
-# Training keeps both geom sets collidable and moves the set an environment does not use
-# this far up into the foot. With all 4 corners on a 0.45 m ball the surface bulges 9 mm
-# into the sole, so raised capsules stay 6 mm clear of it.
-# Do not raise it: at 0.018 m and above the capsules run into the ankle linkage's
-# own collision geometry (tests/test_scene.py guards this).
+# This offset is a training approximation, not a guarantee of separation.
+# Do not change it for existing experiments. See scripts/audit_feet.py.
 INACTIVE_LIFT = 0.015
 
 CAPSULE_GEOM_REGEX = r"^(left|right)_foot[1-7]_collision$"
@@ -67,8 +65,8 @@ def add_corner_contacts(spec: mujoco.MjSpec) -> None:
 def exclude_foot_brace_contacts(spec: mujoco.MjSpec) -> None:
   """Stop the soles from colliding with the knee link's ankle-linkage brace.
 
-  Raised (inactive) capsules reach that brace when the ankle pitches. The real foot
-  cannot: the ankle's joint limits stop it first.
+  Raised capsules can reach the brace during ankle pitch. This body-pair
+  exclusion also affects the selected sole and is part of the scene definition.
   """
   for side in ("left", "right"):
     spec.add_exclude(

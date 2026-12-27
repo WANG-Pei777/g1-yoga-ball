@@ -26,6 +26,8 @@ ROBUSTNESS: tuple[PhysicsCondition, ...] = (
   PhysicsCondition(name="ball_light_0.4x", ball_mass_scale=0.4),
   PhysicsCondition(name="ball_heavy_2.5x", ball_mass_scale=2.5),
   PhysicsCondition(name="ball_low_rolling_resistance", ball_roll_friction=0.002),
+  # Softens the ball/floor contact only (time constant 0.02 -> 0.035 s in the contact itself).
+  # The sole/ball contact is unchanged: the soles have a higher geom priority.
   PhysicsCondition(name="ball_soft_contact", ball_solref_timeconst=0.05),
   PhysicsCondition(name="slippery_feet_0.4", foot_friction=0.4),
   PhysicsCondition(name="weak_motors_kp0.8", kp_scale=0.8, kd_scale=0.8),
@@ -41,8 +43,9 @@ ROBUSTNESS: tuple[PhysicsCondition, ...] = (
 )
 
 # A second, independently authored description of the same robot: different foot
-# contact geometry (4 corner points instead of 7 capsules), different joint
-# armature and 0.3 N·m joint friction that the policy never saw in training.
+# contact geometry (4 corner points instead of 7 capsules, unseen through v3b),
+# different joint armature, and 0.3 N·m joint friction. The delivered policy was trained
+# with joint friction randomized over 0-0.3 N·m; the first two versions had none.
 MENAGERIE = PhysicsCondition(name="menagerie_model", robot_model="menagerie")
 
 # Diagnostics: apply Menagerie's differences one at a time to find which one matters.
@@ -60,4 +63,14 @@ DIAGNOSTICS: tuple[PhysicsCondition, ...] = (
   ),
 )
 
-ALL = {c.name: c for c in (MATCHED, NOMINAL, *ROBUSTNESS, MENAGERIE, *DIAGNOSTICS)}
+# Added after the 14 robustness tests above and reported separately from them: a softer contact
+# under the feet as well. Still a rigid sphere, not a deforming ball.
+SUPPLEMENTARY: tuple[PhysicsCondition, ...] = (
+  PhysicsCondition(
+    name="soft_sole_and_floor_contact", ball_solref_timeconst=0.05, foot_solref_timeconst=0.05
+  ),
+)
+
+ALL = {
+  c.name: c for c in (MATCHED, NOMINAL, *ROBUSTNESS, MENAGERIE, *DIAGNOSTICS, *SUPPLEMENTARY)
+}

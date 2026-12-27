@@ -59,7 +59,8 @@ class ObservationBuilder:
   def __call__(self, signals: RawSignals) -> np.ndarray:
     parts = []
     for name, length in zip(self._names, self._lengths, strict=True):
-      value = self._corrupt(name, np.asarray(getattr(signals, name), dtype=np.float64))
+      # np.array copies: the history must not alias an array the caller may reuse.
+      value = self._corrupt(name, np.array(getattr(signals, name), dtype=np.float64))
       if name not in self._history:
         # Same convention as training: the first sample back-fills the history.
         self._history[name] = deque([value] * length, maxlen=length)

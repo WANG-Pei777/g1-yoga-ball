@@ -11,7 +11,7 @@
 #SBATCH --exclude=liver
 # Train a yoga-ball policy. Usage:
 #   sbatch scripts/train.sbatch <task-id> <run-name> [extra train args...]
-set -uo pipefail
+set -euo pipefail
 TASK=${1:?task id}
 RUN=${2:?run name}
 shift 2
@@ -19,9 +19,12 @@ echo "node $(hostname), job ${SLURM_JOB_ID}, start $(date), task ${TASK}, run ${
 nvidia-smi --query-gpu=name --format=csv,noheader
 cd "${SLURM_SUBMIT_DIR}" || exit 1
 source scripts/env.sh
+export PYTHONUNBUFFERED=1
+echo "training source $(git describe --always --dirty --exclude='*')"
+sha256sum assets/scene_train/scene.xml uv.lock
 # Sanity check on the real GPU environment before spending an hour on it.
-uv run --extra train python scripts/smoke_test.py --task "${TASK}" --num-envs 64 || exit 1
-uv run --extra train python -m mjlab.scripts.train "${TASK}" \
+uv run --locked --extra train python scripts/smoke_test.py --device cuda:0 --task "${TASK}" --num-envs 64 || exit 1
+uv run --locked --extra train python -m mjlab.scripts.train "${TASK}" \
   --env.scene.num-envs 4096 \
   --agent.run-name "${RUN}" \
   "$@" || exit 1

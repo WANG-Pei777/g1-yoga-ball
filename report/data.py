@@ -5,26 +5,26 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-ROBOT_MASS_KG = 33.3  # Sum of the body masses in assets/scene_train/scene.xml.
 WILSON_Z = 1.96  # 95 % confidence.
 
 # Plain-language description of every validation condition.
 CONDITION_TEXT = {
-  "matched": ("对照组：尽量复刻训练环境", "5 ms 步长、内置位置伺服、与训练相同的求解器设置"),
-  "nominal": ("标准验证台", "2 ms 步长、力矩级显式 PD 控制、MuJoCo 默认求解精度"),
-  "raised_soles_15mm": ("脚底碰撞体上移 1.5 cm", "交付版训练时有一半机器人是这种设置（原因见「过程中发现的问题」第 3 条）"),
-  "corner_feet": ("换一种脚底接触模型", "脚底由 7 条细胶囊换成 4 个角点（平板式接触）；所有版本训练时都没见过"),
+  "matched": ("对照组：尽量复刻训练环境", "5 ms 步长、内置位置伺服、使用训练求解器设置"),
+  "nominal": ("标准验证台", "2 ms 步长、独立计算关节力矩、MuJoCo 默认求解精度"),
+  "raised_soles_15mm": ("脚底碰撞体上移 1.5 cm", "v3b 训练时按约 50% 的概率选到该设置"),
+  "corner_feet": ("换一种脚底接触模型", "脚底由 7 条细胶囊换成 4 个角点。v3b 没有用这组角点训练"),
   "elliptic_cone": ("换一种摩擦模型", "椭圆摩擦锥（训练用金字塔近似）"),
   "action_delay_10ms": ("指令延迟 10 ms", "模拟通信和电机响应延迟；在交付版训练范围 0–20 ms 之内"),
-  "action_delay_20ms": ("指令延迟 20 ms", "交付版训练范围的上限；前两版训练时没有延迟"),
-  "sensor_noise": ("传感器噪声", "陀螺仪、关节编码器加入与训练同幅度的噪声"),
+  "action_delay_20ms": ("指令延迟 20 ms", "交付版训练范围的上限；早期两版未加入延迟"),
+  "sensor_noise": ("传感器噪声", "角速度、重力方向、关节角度和关节速度加入与训练同幅度的噪声"),
   "ball_light_0.4x": ("球更轻：1.0 kg", "训练范围 1.2–5.0 kg 之外"),
   "ball_heavy_2.5x": ("球更重：6.25 kg", "训练范围之外"),
   "ball_low_rolling_resistance": ("球更容易滚", "滚动阻力降到训练下限的 40%"),
-  "ball_soft_contact": ("球更软", "接触刚度降低（时间常数 0.02 s → 0.05 s）"),
+  "ball_soft_contact": ("球与地面的接触更软", "实际接触的等效时间常数 20 ms → 35 ms；脚与球的接触不变。没有模拟球的变形"),
   "slippery_feet_0.4": ("脚底更滑", "摩擦系数 0.4，低于训练下限 0.5"),
   "weak_motors_kp0.8": ("电机偏软 20%", "PD 增益整体乘 0.8，超出训练的 ±10%"),
-  "combined_hard": ("多项叠加", "椭圆锥 + 10 ms 延迟 + 噪声 + 轻球 + 低滚阻 + 滑脚"),
+  "combined_hard": ("多项叠加", "椭圆锥 + 10 ms 延迟 + 噪声 + 轻球 + 低滚阻（脚底摩擦仍为标准值 0.6）"),
+  "soft_sole_and_floor_contact": ("脚与球、球与地的接触都更软", "脚与球 20 ms → 50 ms，球与地 20 ms → 35 ms；球仍是不变形的刚性球"),
   "menagerie_model": ("换一份机器人模型文件", "DeepMind Menagerie 版 G1：脚底碰撞体、关节惯量、关节摩擦都不同"),
 }
 WALK_TEXT = {"forward": "向前", "backward": "向后", "left": "向左", "right": "向右"}
@@ -61,14 +61,32 @@ class Row:
 
 
 @dataclass(frozen=True)
+class Credibility:
+  """Worst diagnostics (sim2sim/monitor.py) over the episodes counted as successes."""
+
+  successes: int
+  longest_airborne_s: float
+  min_foot_contact_fraction: float
+  episodes_with_other_contact: int
+  max_pelvis_offset: float
+  max_tilt_deg: float
+  numerical_events: int
+
+
+@dataclass(frozen=True)
 class Evaluation:
   policy_file: str
   policy_sha256: str
   mujoco_version: str
+  platform: str
+  software: dict[str, str]
+  simulation_sha256: str  # Hash of the simulation code; empty for archived results.
   push_duration_s: float
   walk_speed: float
   rows: tuple[Row, ...]
   failure_reasons: dict[str, int]
+  within_one_metre: int
+  credibility: Credibility | None  # None for results archived before the diagnostics existed.
 
   def suite(self, name: str) -> tuple[Row, ...]:
     return tuple(r for r in self.rows if r.suite == name)
@@ -82,6 +100,24 @@ class Evaluation:
   @property
   def total_episodes(self) -> int:
     return sum(r.episodes for r in self.rows)
+
+
+def _credibility(episodes: list[dict]) -> Credibility | None:
+  successes = [e for e in episodes if e["survived"]]
+  if not successes or "longest_airborne_s" not in successes[0]:
+    return None
+  return Credibility(
+    successes=len(successes),
+    longest_airborne_s=max(e["longest_airborne_s"] for e in successes),
+    min_foot_contact_fraction=min(e["foot_contact_fraction"] for e in successes),
+    episodes_with_other_contact=sum(e["other_contact_s"] > 0 for e in successes),
+    max_pelvis_offset=max(e["max_pelvis_offset"] for e in successes),
+    max_tilt_deg=max(e["max_tilt_deg"] for e in successes),
+    # All episodes: a failure caused by numerical trouble must show up here as well.
+    numerical_events=sum(
+      e["mujoco_warnings"] + e["time_rewinds"] + e["nonfinite_steps"] for e in episodes
+    ),
+  )
 
 
 def load_evaluation(path: Path) -> Evaluation:
@@ -118,10 +154,18 @@ def load_evaluation(path: Path) -> Evaluation:
     policy_file=raw["policy_file"],
     policy_sha256=raw["policy_sha256"],
     mujoco_version=raw["mujoco_version"],
+    platform=raw["platform"],
+    software=raw.get("software", {}),
+    simulation_sha256=raw.get("code", {}).get("simulation_sha256", ""),
     push_duration_s=raw["push"]["duration_s"],
     walk_speed=raw["walk_speed"],
     rows=rows,
     failure_reasons=reasons,
+    within_one_metre=sum(
+      ep["survived"] and ep["max_ball_excursion"] <= 1.0
+      for ep in raw["episodes"] if (ep["suite"], ep["label"]) == ("stand", "nominal")
+    ),
+    credibility=_credibility(raw["episodes"]),
   )
 
 
