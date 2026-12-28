@@ -61,7 +61,7 @@ def summary_tiles(evaluation: Evaluation) -> str:
       f"{nominal.successes}/{nominal.episodes}",
       f"平均站立 {nominal.mean_survival_time:.1f} 秒，到 60 秒即停表",
     ),
-    tile("达到 95% 的最大已测冲量", push_value, push_note),
+    tile("成功率达 95% 的最大设定冲量", push_value, push_note),
     tile(
       "全程留在起点 1 米内",
       f"{evaluation.within_one_metre}/{nominal.episodes}",
@@ -114,7 +114,7 @@ def push_table(evaluation: Evaluation) -> str:
     )
   return (
     '<div class="table-wrap"><table><thead><tr>'
-    '<th class="num">推力</th><th class="num">冲量</th>'
+    '<th class="num">推力</th><th class="num">设定冲量</th>'
     '<th class="num">第 15 秒仍在球上</th><th class="num">成功/总数</th><th>结论</th>'
     f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
   )
@@ -129,7 +129,7 @@ def push_chart(versions: list[tuple[str, Evaluation]]) -> str:
       (
         push_impulse(r.label, evaluation.push_duration_s),
         r.success_rate * 100,
-        f"{name}：{push_force(r.label):.0f} N × {evaluation.push_duration_s} s，成功 {r.successes}/{r.episodes}",
+        f"{name} 设定 {push_force(r.label):.0f} N × {evaluation.push_duration_s} s，成功 {r.successes}/{r.episodes}",
       )
       for r in rows
     ]
@@ -140,7 +140,7 @@ def push_chart(versions: list[tuple[str, Evaluation]]) -> str:
   y_ticks = [(float(v), f"{v}%") for v in (0, 25, 50, 75, 100)]
   return charts.line_chart(
     series, x_ticks, y_ticks, (0.0, max_impulse), (0.0, 100.0),
-    "推力冲量（N·s）", "推后仍在球上的比例", "不同冲量下保持平衡的比例", markers=True,
+    "设定冲量（N·s）", "推后仍在球上的比例", "不同设定冲量下保持平衡的比例", markers=True,
   )
 
 
@@ -173,7 +173,7 @@ def walk_table(policies: list[tuple[str, Evaluation]]) -> str:
       cells.append(f'<td class="num">{pct(r.success_rate)}（{r.successes}/{r.episodes}）</td>')
     body.append(f"<tr>{''.join(cells)}</tr>")
   head = "".join(
-    f'<th class="num">{escape(name)} 实际速度</th><th class="num">{escape(name)} 不掉球</th>'
+    f'<th class="num">{escape(name)} 沿指令方向的速度分量</th><th class="num">{escape(name)} 不掉球</th>'
     for name, _ in policies
   )
   return (

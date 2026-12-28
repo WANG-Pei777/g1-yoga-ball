@@ -1,76 +1,67 @@
 # G1 on a Yoga Ball
 
-Unitree G1 人形机器人在瑜伽球上保持平衡：用 [mjlab](https://github.com/mujocolab/mjlab)（MuJoCo-Warp，GPU）训练，
-再用一套独立编写的原生 MuJoCo 程序做 sim2sim 验证。
+在 MuJoCo 里，Unitree G1 靠小碎步在瑜伽球上保持平衡。200 次标准测试都站满了 60 秒，但没有一次能让球心始终留在起点 1 米内。每次记录球心离起点最远的距离，平均是 4.65 米。球走过的轨迹在[实验报告](report/report.html)里，下载后可以离线看。
 
-交付策略能在球上保持平衡，但不能留在原地。全部结果来自仿真，没有上过真机。
+[![仿真第 52.1 秒，G1 受到第五次水平推力](media/stand_v3b_demo_small.jpg)](media/stand_v3b_demo.mp4)
 
-- 报告（单文件，双击打开）：[`report/report.html`](report/report.html)
-- 连续演示视频（60 秒）[站立五推](media/stand_v3b_demo.mp4) · [四向行走](media/walk_v2_demo.mp4)
-- [150 N 单推失稳回放](media/stand_v3b_failure.mp4)从起步录到第 5.44 秒判负
-- 主交付为 [`stand_v3b.onnx`](checkpoints/stand_v3b.onnx)。[v4 对照策略](checkpoints/stand_v4.onnx)和行走策略只用于实验
-- 全部评测原始数据：[`results/`](results/README.md)（每个回合一条记录）
+点图可以看完整的一分钟录像。从第 12 秒开始，每隔 10 秒推一次，每次 100 N，持续 0.2 秒。红箭头表示施加在躯干上的力。全程没有剪辑。
 
-**为什么保留 v3b**　修正脚底接触后重训得到 v4。在同一台 Mac 的标准条件下，两版都 200/200 站满一分钟，球心平均最远偏移分别为 v3b 的 4.65 米和 v4 的 17.51 米。换成四角接触时，v4 有 96/100 次全程留在 1 米内，v3b 为 89/100。详见 [500 对回合的统计与复现](results/v4/README.md)。
+## 运行 sim2sim
 
-**训练限制**　v3b 训练时角点碰撞未生效。当前代码已重新启用角点并排除同侧膝部支架与脚底碰撞。训练通过抬高 15 mm 切换接触几何，运动中仍可能短暂混触。原生验证明确关闭未选中的几何。新场景复测和旧场景历史数据分开统计。
+训练用 [mjlab](https://github.com/mujocolab/mjlab)（MuJoCo-Warp，GPU）。导出 [ONNX 策略](checkpoints/stand_v3b.onnx) 后，验证用原生 MuJoCo 在 CPU 上跑。两个环境的物理步长分别是 5 毫秒和 2 毫秒。训练时用内置位置伺服，验证时在[控制循环](sim2sim/rollout.py)里每个物理步算一次 PD 力矩。
 
-### 本包的复测结果
-
-| 检查 | 结果 |
-|---|---|
-| 标准站立，每回合上限 60 秒 | 200/200，平均 60.0 秒 |
-| 改变 14 种条件 | 每种 100/100 |
-| 单次水平推力，持续 0.2 秒 | 20 N·s 为 100/100，30 N·s 为 36/100，每回合共 15 秒 |
-| 球的移动 | 平均 0.169 m/s，平均最远偏移 4.65 米，全程留在 1 米内 0/200 |
-| 补测更软的脚与球、球与地接触 | 100/100，平均最远偏移 17.59 米 |
-| 标准条件 10 分钟耐久 | 20/20，平均最远偏移 5.06 米，最大 5.86 米 |
-
-旧 Linux 记录的 30 N·s 为 34/100，平均最远偏移 6.32 米。两者使用的观测时序和平台不同。保留同步观测后，在本机更新验证场景与部署代码，2,800 条主评测记录与同步版旧场景一致。评测早于本地整合提交，存档保留运行时的 Git 状态。复现依据见 [结果说明](results/README.md) 和包内 `SHA256SUMS`。
-
-## 1. 只验证结果（不需要 GPU）
-
-需要 macOS 或 Linux、[uv](https://docs.astral.sh/uv/) 和 git。uv 会自动安装 Python 3.12。当前结果是在 macOS（Apple M4）上得到的。
-单文件报告下载到本地后可离线打开，包含视频和封面。首次安装 Python 依赖需要联网。请选择一种方式取得项目。
-
-- **私有仓库**　有读取权限时，运行以下命令取得 `main` 并记录版本。通过 Git 克隆或下载 GitHub 自动生成的源码包后，还需用下方脚本获取第二份 G1 模型。
-
-  ```bash
-  git clone --branch main https://github.com/WANG-Pei777/g1-yoga-ball.git
-  cd g1-yoga-ball
-  git rev-parse HEAD
-  ```
-
-- **配套交付包**　解压后进入 `g1-yoga-ball` 目录。包内另含第二份 G1 模型和 `SHA256SUMS`，可用 `shasum -a 256 -c SHA256SUMS` 校验。为缩小体积，交付包省略了历史版本的视频。
-
-两种方式都在项目根目录运行以下命令。请使用同一版本的代码、策略、评测记录和报告。
+macOS 或 Linux，安装 [uv](https://docs.astral.sh/uv/) 和 Git 即可。首次安装需要联网，私有仓库需要读取权限。使用交付包时，进入解压后的项目目录，从 `uv sync` 开始。
 
 ```bash
+git clone --branch main https://github.com/WANG-Pei777/g1-yoga-ball.git
+cd g1-yoga-ball
+git rev-parse HEAD
 uv sync --locked
 bash scripts/fetch_menagerie.sh
 uv run --locked python -m pytest -q
 ```
 
-`fetch_menagerie.sh` 检查第二份 G1 模型的 XML、网格和许可文件，逐个核对 SHA-256。仅在缺少模型目录时从 GitHub 下载固定版本。v3b 快速抽查和完整评测都使用 `--require-complete`，缺少模型会终止。若省略此选项，默认评测会跳过 1 项稳健性和 3 项诊断，不能当作完整结果。轻量环境会跳过依赖 mjlab 的训练测试。
-
-### 快速抽查：122 回合
+先跑 122 个回合，和仓库里的[原始记录](results/README.md)逐个比较。
 
 ```bash
-uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --num-stand 5 --num-robust 3 --num-push 10 --num-diag 0 --require-complete --out runs/quick.json
-uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/quick.json --subset
+uv run --locked python -m sim2sim.evaluate \
+  --policy checkpoints/stand_v3b.onnx \
+  --num-stand 5 --num-robust 3 --num-push 10 --num-diag 0 \
+  --require-complete --out runs/quick.json
+uv run --locked python -m sim2sim.compare \
+  results/stand_v3b.json runs/quick.json --subset
 ```
 
-### v4 对照复测（可选，500 回合）
+同一环境下应看到 `Compared 122, missing 2678, changed outcomes 0`。这里的 `2678` 是快测没跑的回合数。轻量环境会跳过依赖 mjlab 的训练测试。换平台后，个别回合的结果可能不同。
 
-```bash
-mkdir -p runs
-uv run --locked python scripts/check_selected.py checkpoints/stand_v4.onnx runs/stand_v4_selected.json --workers 8
-uv run --locked python -m sim2sim.compare results/v4/stand_v4_selected.json runs/stand_v4_selected.json
-```
+## 受推表现
 
-只跑标准、角点、100 N 和 150 N 单推四组。v3b 对应回合已包含在主评测内。相同平台可在比较命令后加 `--exact` 逐字段核验。报告生成时会核对两份策略、场景、验证程序、参数、回合数及种子。
+每回合最多 15 秒。第 5 秒从随机方向水平推一次，设定时长 0.2 秒。如果提前失稳，推力和仿真一起停止。上面的五推演示不计入统计。
 
-### 完整评测：2,800 回合
+| 水平推力 | 站到第 15 秒 |
+| --- | ---: |
+| 100 N | 100/100 |
+| 150 N | 36/100 |
+| 200 N | 11/100 |
+
+[这次 150 N 的回放](media/stand_v3b_failure.mp4)在第 5.44 秒结束。此时骨盆离球顶已经不足 45 厘米，程序判定失败。
+
+仿真里用的是直径 90 厘米的刚性球，能自由滚动，受力不会变形。还没上过真机。
+
+## v3b 和 v4
+
+训练 v3b 时，本来想随机切换两种脚底。后来发现，其中一种脚底的四个角点没有参与碰撞。修好后重新训练，得到 v4。
+
+换成四角着地后，v4 有 96/100 次全程留在起点 1 米内，v3b 有 89/100 次。用默认的胶囊脚底，两版各跑 200 次都站满了 60 秒，但 v4 平均最远漂了 17.51 米，v3b 是 4.65 米。
+
+默认策略仍是 `stand_v3b`。两版在相同条件下的结果见[对照实验](results/v4/README.md)。
+
+另外训练了一个行走策略。[这段录像](media/walk_v2_demo.mp4)里依次给了向前、向左、向后和向右的指令。G1 能在球上移动，但方向还不够准。
+
+## 复现实验
+
+<details>
+<summary>完整评测（v3b 2,800 回合，v4 500 回合）</summary>
 
 ```bash
 uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --require-complete --out runs/check.json
@@ -81,49 +72,43 @@ uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json
 主评测包含标准与对照各 200，14 项稳健性各 100，6 项诊断各 50，7 档推力各 100。条件间重复使用种子，2,800 次不能合并成一个通用成功率。评测耗时随负载变化。默认进程数等于 CPU 核数，可用 `--workers` 调整。新结果都写到 `runs/`，这个目录不进版本库，不会覆盖 `results/` 里的存档。
 
 `compare` 先核对策略文件的 SHA-256、MuJoCo 版本和测试条件，任何一项不同就报错。然后按测试组、条件和种子逐回合配对，并说明两份结果是否来自同一版验证程序。
-退出码 0 表示所有回合的成败和失败原因都一致，1 表示至少有一个回合变了。同一台电脑、同一版程序应该是 0。若系统和依赖版本也一致，可给比较命令追加 `--exact`，强制核对来源、环境和每个回合的所有记录字段。换平台后个别回合可能变化，成败一致时轨迹也可能不同；`mae` 是逐回合差值绝对值的平均。
+退出码 0 表示所有回合的成败和失败原因都一致，1 表示至少有一个回合变了。同一台电脑、同一版程序应该是 0。若系统和依赖版本也一致，可给比较命令追加 `--exact`，核对仿真源码、环境和每个回合的记录字段。换平台后个别回合可能变化，成败一致时轨迹也可能不同；`mae` 是逐回合差值绝对值的平均。
 
-### 耐久、力矩、定位辅助和软接触
-
-```bash
-uv run --locked python -m sim2sim.endurance --policy checkpoints/stand_v3b.onnx --out runs/endurance.json
-uv run --locked python -m sim2sim.actuator_diagnostics --policy checkpoints/stand_v3b.onnx --out runs/torque.json
-uv run --locked python -m sim2sim.position_hold --workers 8 --out runs/hold.json
-uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --num-stand 0 --num-robust 0 --num-push 0 --num-diag 0 --num-supplementary 100 --require-complete --out runs/soft_contact.json
-```
-
-| 测试 | 回合 | 种子 |
-|---|---|---|
-| 耐久：标准条件 600 秒 | 20 | 5000–5019 |
-| 力矩：静站 60 秒 | 20 | 0–19 |
-| 力矩：100 N × 0.2 秒推力，与主评测同一批推力 | 100 | 0–99 |
-| 定位辅助：5 种条件 × 有无定位，外加仅固定偏置 | 220 | 1000–1019 |
-| 软接触：脚与球、球与地都变软 | 100 | 0–99 |
-
-定位辅助用的是 `walk_v3b`，权重不变。控制程序读取仿真器给出的理想位置和朝向，不计入站立策略的成绩。控制参数用种子 300–307 选定，是在修正观测错误之前选的，之后没有重新调整。
-
-### 四向移动与脚底接触复查
+### v4 对照复测（可选，500 回合）
 
 ```bash
-for tag in walk_v2 walk_v3b; do
-  uv run --locked python -m sim2sim.evaluate --policy checkpoints/$tag.onnx --out runs/directions_$tag.json --num-stand 0 --num-robust 0 --num-push 0 --num-diag 0 --num-walk 100 --require-complete
-  uv run --locked python scripts/verify_eval.py --task directions --policy checkpoints/$tag.onnx --results runs/directions_$tag.json --require-current
-  uv run --locked python -m sim2sim.compare results/directions_$tag.json runs/directions_$tag.json
-done
-uv run --locked python -m scripts.audit_feet --policy checkpoints/stand_v3b.onnx --out runs/feet.json
+mkdir -p runs
+uv run --locked python scripts/check_selected.py checkpoints/stand_v4.onnx runs/stand_v4_selected.json --workers 8
+uv run --locked python -m sim2sim.compare results/v4/stand_v4_selected.json runs/stand_v4_selected.json
 ```
 
-两份行走策略分别测试前后左右各 100 次，速度指令 0.2 m/s，每次 30 秒。脚底诊断是原生 CPU 上的独立短测，胶囊和角点分别比较抬高与禁用两种切换方式，每组 8 个种子、5 秒。仅统计同一只脚两组法向力分别超过 0.1 N 的物理步。它与训练前零动作预检的几何接触口径不同。
+只跑标准、角点、100 N 和 150 N 单推四组。v3b 对应回合已包含在主评测内。相同平台可在比较命令后加 `--exact` 逐字段核验，另检查两份结果记录的选样脚本 SHA-256 是否一致。报告生成时会核对两份策略、场景、验证程序、参数、回合数及种子。
 
-另用训练模型和求解参数在原生 CPU 上做零动作落脚检查。两种脚底的前 0.5 秒都只有指定几何碰球。继续到 1.5 秒，角点模式在第 0.660 秒出现同脚两组几何同时碰球，胶囊模式在第 0.820 秒出现大腿碰球。这里按 5 ms 步末时间标记接触，接触在步初计算。详见 [训练模型测试](tests/test_train_env.py)。这是一次无策略的倾倒过程，无法据此推断训练中的混触频率。
+### v3b 复测结果
 
-### 观看和录像
+| 检查 | 结果 |
+|---|---|
+| 标准站立，每回合上限 60 秒 | 200/200，平均 60.0 秒 |
+| 改变 14 种条件 | 每种都 100/100 站满，关节刚度和阻尼调低 20% 时球心平均最远偏移 11.11 米 |
+| 单次水平推力，持续 0.2 秒 | 20 N·s 为 100/100，30 N·s 为 36/100，每回合最多 15 秒 |
+| 球的移动 | 平均 0.169 m/s，平均最远偏移 4.65 米，全程留在 1 米内 0/200 |
+| 补测更软的脚与球、球与地接触 | 100/100，平均最远偏移 17.59 米 |
+| 标准条件 10 分钟耐久 | 20/20，平均最远偏移 5.06 米，最大 5.86 米 |
+
+上表在 Apple M4 的 macOS 上复测。旧 Linux 存档采用不同的观测时序，30 N·s 下站住了 34/100 次，标准组平均最远偏移 6.32 米。
+
+在同一台 Mac 上同步观测后，再更新场景与部署代码，2,800 条主评测记录没有变化。存档中的 Git 状态来自评测当天，早于整合提交。源码校验方法见[结果说明](results/README.md)。配套交付包另含 `SHA256SUMS`。
+
+</details>
+
+<details>
+<summary>播放、录像、重放失败回合和重建报告</summary>
 
 ```bash
 uv run --locked python -m sim2sim.play --policy checkpoints/stand_v3b.onnx
 ```
 
-macOS 上看交互画面时，把 `python` 换成 `mjpython`。没有显示器的服务器录像前要设置 `export MUJOCO_GL=egl`（有 GPU）或 `osmesa`。以下命令录制两段一分钟的演示。
+macOS 上看交互画面时，把 `python` 换成 `mjpython`。没有显示器的服务器录像前要设置 `export MUJOCO_GL=egl`（有 GPU）或 `osmesa`。请把录像写到支持硬链接的文件系统上，例如 APFS 或 ext4。直接输出到 exFAT 会在保存时失败。以下命令各录一分钟。
 
 ```bash
 uv run --locked python -m sim2sim.record --policy checkpoints/stand_v3b.onnx --out runs/stand_v3b_demo.mp4 --duration 60 --require-full-duration --push 12:100:0 --push 22:100:90 --push 32:100:180 --push 42:100:270 --push 52:100:45
@@ -161,15 +146,65 @@ uv run --locked python -m report.build_report --out runs/report.html
 
 不加 `--out` 会覆盖 `report/report.html`。要用新跑的结果，先修改配置里的路径。主评测、补测和行走必须使用相同的仿真核心，策略哈希逐项检查。历史组仅供前后对比。配置文件路径按仓库根目录解析。
 
-### 与早先版本的区别
+</details>
 
-提交 `524da5e` 及更早的验证程序有两个错误：策略读到的身体姿态和角速度晚一个物理步；定位辅助实验的指令历史被最新值覆盖。
-本包保留了两套完整的 v3b 站立历史对照。下列命令分别比较观测修正前后，以及保留同步观测并更新场景和部署代码前后。两次均使用同一台 macOS 机器对应的记录，成败有变化时退出码为 1。其他策略只将本次实际复测的部分计入当前结果。
+<details>
+<summary>耐久、力矩、定位辅助、软接触和行走</summary>
 
 ```bash
-uv run --locked python -m sim2sim.compare results/archive_524da5e/stand_v3b_macos.json results/archive_a6278df/stand_v3b.json
-uv run --locked python -m sim2sim.compare results/archive_a6278df/stand_v3b.json results/stand_v3b.json
+uv run --locked python -m sim2sim.endurance --policy checkpoints/stand_v3b.onnx --out runs/endurance.json
+uv run --locked python -m sim2sim.actuator_diagnostics --policy checkpoints/stand_v3b.onnx --out runs/torque.json
+uv run --locked python -m sim2sim.position_hold --workers 8 --out runs/hold.json
+uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --num-stand 0 --num-robust 0 --num-push 0 --num-diag 0 --num-supplementary 100 --require-complete --out runs/soft_contact.json
 ```
+
+| 测试 | 回合 | 种子 |
+|---|---|---|
+| 耐久：标准条件 600 秒 | 20 | 5000–5019 |
+| 力矩：静站 60 秒 | 20 | 0–19 |
+| 力矩：100 N × 0.2 秒推力，与主评测同一批推力 | 100 | 0–99 |
+| 定位辅助：5 种条件 × 有无定位，外加仅固定偏置 | 220 | 1000–1019 |
+| 软接触：脚与球、球与地都变软 | 100 | 0–99 |
+
+定位辅助用的是 `walk_v3b`，权重不变。控制程序读取仿真器给出的理想位置和朝向，不计入站立策略的成绩。控制参数用种子 300–307 选定，是在修正观测错误之前选的，之后没有重新调整。
+
+### 四向移动与脚底接触复查
+
+```bash
+for tag in walk_v2 walk_v3b; do
+  uv run --locked python -m sim2sim.evaluate --policy checkpoints/$tag.onnx --out runs/directions_$tag.json --num-stand 0 --num-robust 0 --num-push 0 --num-diag 0 --num-walk 100 --require-complete
+  uv run --locked python scripts/verify_eval.py --task directions --policy checkpoints/$tag.onnx --results runs/directions_$tag.json --require-current
+  uv run --locked python -m sim2sim.compare results/directions_$tag.json runs/directions_$tag.json
+done
+uv run --locked python -m scripts.audit_feet --policy checkpoints/stand_v3b.onnx --out runs/feet.json
+```
+
+两份行走策略分别测试前后左右各 100 次，速度指令 0.2 m/s，每次 30 秒。脚底诊断是原生 CPU 上的独立短测，胶囊和角点分别比较抬高与禁用两种切换方式，每组 8 个种子、5 秒。仅统计同一只脚两组法向力分别超过 0.1 N 的物理步。它与训练前零动作预检的几何接触口径不同。
+
+行走速度按每个时刻机身的朝向计算，表示骨盆沿指令方向的速度分量。机器人转身时，前进方向也会跟着变。
+
+</details>
+
+<details>
+<summary>训练与验证的差异、脚底接触和逐步对拍</summary>
+
+训练和验证都用 MuJoCo，下面列出实际使用的设置。
+
+| | 训练（mjlab） | 验证（`sim2sim/`） |
+|---|---|---|
+| 物理引擎 | MuJoCo-Warp，GPU，单精度，4096 并行 | 原生 MuJoCo，CPU，双精度 |
+| 控制代码 | mjlab 的观测/动作/电机管理器 | 独立实现，只用 `mujoco` + `onnxruntime` + `numpy` |
+| 物理步长 | 5 ms | 2 ms |
+| 电机 | 内置隐式位置伺服 | 每个物理步显式计算 PD 力矩并截断 |
+| 求解器迭代 | 10 / 20 | 100 / 50 |
+| 参数 | 域随机化 | 固定，逐项改变，部分设到训练范围之外（`sim2sim/conditions.py`） |
+| 机器人模型 | mjlab 自带 G1 | 同一份导出模型；另加 Menagerie 的 G1 |
+
+`MATCHED` 和 `NOMINAL` 都在原生 MuJoCo 上运行，用来比较两套物理和控制设置。下面的 CPU 对拍从同一状态出发，比较 mjlab 与原生程序的单步结果。
+
+当前代码已重新启用角点，并排除了同侧膝部支架与脚底之间的碰撞。训练通过抬高 15 mm 切换接触几何，运动中仍可能短暂混触。原生验证明确关闭未选中的几何。新场景复测和旧场景历史数据分开统计。
+
+另用训练模型和求解参数在原生 CPU 上做零动作落脚检查。两种脚底的前 0.5 秒都只有指定几何碰球。继续到 1.5 秒，角点模式在第 0.660 秒出现同脚两组几何同时碰球，胶囊模式在第 0.820 秒出现大腿碰球。这里按 5 ms 步末时间标记接触，接触在步初计算。详见 [训练模型测试](tests/test_train_env.py)。这个检查没有加载策略，不能用来推算训练中两组脚底同时碰球的频率。
 
 ### macOS 上核对训练端和部署端（可选，CPU）
 
@@ -189,7 +224,10 @@ uv run --locked python -m sim2sim.compare results/archive_a6278df/stand_v3b.json
 
 对拍以 `G1-YogaBall-Stand` 的 5 毫秒设置为基准，选胶囊脚、零速度指令、关闭随机延迟。记录 500 个控制步，得到 499 对相邻状态。训练侧抬高备用角点，原生侧禁用。单步误差小不能保证闭环轨迹重合，也不能证明 GPU 或有指令时一致。
 
-## 2. 重新训练（需要 Linux 和 NVIDIA GPU）
+</details>
+
+<details>
+<summary>在 Linux 上用 NVIDIA GPU 训练</summary>
 
 验证不需要这一步。Linux 锁定的 PyTorch 为 2.14.1+cu130。训练依赖还会引入 mujoco-core 4.2，独立目录未在干净 Linux GPU 环境重测，请先核对实际加载的引擎版本。
 
@@ -217,28 +255,35 @@ uv run --locked --extra train python scripts/parity_check.py --policy checkpoint
 
 `scripts/*.sbatch` 是针对原 SLURM 集群的模板，需按站点配置调整。当前训练前检查和训练结束后校验流程仅在独立目录中改进，未在集群实跑。训练期间 ONNX 每次保存都会被覆盖。`after_train.sh` 只支持未恢复训练的新作业，核对作业成功、最终迭代、导出时间和来源，再安排后续验证。它会提交新作业，复现本报告不用运行。
 
-## 3. 训练环境和验证环境的区别
+</details>
 
-两边同属 MuJoCo 家族，所以在验证端主动拉开差距：
+<details>
+<summary>文件校验、历史数据与目录结构</summary>
 
-| | 训练（mjlab） | 验证（`sim2sim/`） |
-|---|---|---|
-| 物理引擎 | MuJoCo-Warp，GPU，单精度，4096 并行 | 原生 MuJoCo，CPU，双精度 |
-| 控制代码 | mjlab 的观测/动作/电机管理器 | 独立实现，只用 `mujoco` + `onnxruntime` + `numpy` |
-| 物理步长 | 5 ms | 2 ms |
-| 电机 | 内置隐式位置伺服 | 每个物理步显式计算 PD 力矩并截断 |
-| 求解器迭代 | 10 / 20 | 100 / 50 |
-| 参数 | 域随机化 | 固定，逐项改变，部分设到训练范围之外（`sim2sim/conditions.py`） |
-| 机器人模型 | mjlab 自带 G1 | 同一份导出模型；另加 Menagerie 的 G1 |
+uv 会自动安装 Python 3.12。仓库中的复测结果来自 macOS（Apple M4）。
 
-`conditions.MATCHED` 是尽量复刻训练设置的对照组，用来区分「引擎差异」和「部署设置差异」。
+从 GitHub 克隆或下载源码包后，用 `bash scripts/fetch_menagerie.sh` 获取第二份 G1 模型。
 
-## 4. 目录
+**配套交付包**　解压后进入 `g1-yoga-ball` 目录。包内另含第二份 G1 模型和 `SHA256SUMS`，可用 `shasum -a 256 -c SHA256SUMS` 校验。为缩小体积，交付包省略了历史版本的视频。
+
+`fetch_menagerie.sh` 检查第二份 G1 模型的 XML、网格和许可文件，逐个核对 SHA-256。仅在缺少模型目录时从 GitHub 下载固定版本。v3b 快速抽查和完整评测都使用 `--require-complete`，缺少模型会终止。若省略此选项，默认评测会跳过 1 项稳健性和 3 项诊断，不能当作完整结果。轻量环境会跳过依赖 mjlab 的训练测试。
+
+### 与早先版本的区别
+
+`524da5e` 和 `a6278df` 是历史存档的标识，在当前仓库里可以比较两份记录。旧版验证程序读取的身体姿态和角速度晚一个物理步。定位辅助实验的指令历史也曾被最新值覆盖。
+下列命令分别比较观测修正前后，以及保留同步观测并更新场景和部署代码前后。两次均使用同一台 macOS 机器对应的记录，成败有变化时退出码为 1。其他策略只将本次实际复测的部分计入当前结果。
+
+```bash
+uv run --locked python -m sim2sim.compare results/archive_524da5e/stand_v3b_macos.json results/archive_a6278df/stand_v3b.json
+uv run --locked python -m sim2sim.compare results/archive_a6278df/stand_v3b.json results/stand_v3b.json
+```
+
+### 目录
 
 ```
 src/g1_yoga_ball/   训练任务：环境配置、奖励/终止/随机化、PPO 配置（依赖 mjlab）
 sim2sim/            原生 MuJoCo 部署与评测（不依赖 mjlab）
-  ball.py feet.py     球和脚底接触模型，训练和验证共用同一份定义（训练侧和验证侧的切换方式不同，见顶部说明）
+  ball.py feet.py     球和脚底接触模型，训练和验证共用同一份定义（训练侧和验证侧的切换方式不同）
   policy.py           读取 ONNX 及其元数据（关节顺序、PD 增益、默认姿态、动作缩放）
   sensing.py          在同一时刻读取全部传感器信号，不影响物理计算
   observation.py      按训练时的顺序和历史长度拼观测
@@ -254,9 +299,12 @@ tests/              单元测试：uv run pytest
 assets/scene_train/ 从训练环境导出的 MJCF 场景（验证端加载它）
 ```
 
-## 5. 参考与许可
+</details>
 
-- 任务设定参考 DrEureka（Ma et al., RSS 2024）；未使用其代码。
-- 训练框架、G1 模型、基础奖励项来自 mjlab（[Apache-2.0](licenses/mjlab-Apache-2.0.txt)）；`assets/scene_train/` 中的网格文件随 mjlab 分发，原始来源为 Unitree。
-- PPO 实现：rsl_rl。第二份验证模型取自 MuJoCo Menagerie 的 `unitree_g1`，按该目录的 [Unitree 许可](licenses/Unitree-G1.txt) 分发。固定提交及文件清单见 `scripts/fetch_menagerie.sh` 与 `scripts/menagerie_g1.sha256`。
-- 开发过程使用了 Claude Code 和 OpenAI Codex，详见报告最后一节。
+## 参考
+
+球上平衡的任务设定来自 [DrEureka](https://arxiv.org/abs/2406.01967)，没有用它的代码。项目基于 mjlab 的 G1 平地行走任务，改写了[训练任务](src/g1_yoga_ball/)和奖励，另写了 [MuJoCo 验证程序](sim2sim/)。PPO 使用 rsl_rl 的实现。
+
+G1 模型和基础奖励来自 mjlab（[Apache-2.0](licenses/mjlab-Apache-2.0.txt)），网格原始来源为 Unitree。另一份 G1 来自 MuJoCo Menagerie，见 [Unitree 许可](licenses/Unitree-G1.txt) 和[文件清单](scripts/menagerie_g1.sha256)。
+
+开发和复核用到了 Claude Code 和 OpenAI Codex，具体分工见报告末节。

@@ -58,7 +58,8 @@ def sim2sim(inputs: ReportInputs) -> str:
   <p>仿真器只是对真实世界的近似。策略可能学会利用某个仿真器特有的漏洞，在训练环境里表现很好，换个环境就摔。
   <strong>sim2sim</strong> 就是把训练好的策略原样搬到另一套仿真程序里再考一次。它不能替代真机测试，但能在摔坏机器人之前，用很低的成本发现一批问题。</p>
   <p>训练使用 GPU 上的 MuJoCo-Warp，验证使用独立编写的原生 MuJoCo 程序。验证端重新实现传感器读取和关节控制，改变物理步长、求解参数，并测试另一份机器人模型。两边共享 MuJoCo 的物理基础，仍可能存在共同的仿真偏差。<strong>这里验证了策略能否移植到独立控制程序，没有进行跨物理引擎验证。</strong></p>
-  <details><summary>训练和标准验证的参数差异</summary>{_setup_table(inputs)}</details>
+  <details><summary>训练和标准验证的参数差异</summary>{_setup_table(inputs)}
+  <p>站立表里的对照组和标准组都在原生 MuJoCo 上运行。对照组沿用训练时的步长、关节控制和求解参数。两组同时改变了多项设置，无法单独看出某一项的影响。</p></details>
   <details><summary>两套程序的逐步核对</summary>{_parity(inputs)}</details>
   {_training_details()}
 </section>"""
@@ -96,7 +97,7 @@ def _corrections(inputs: ReportInputs) -> str:
   <p>{_hold_change(inputs)}。该实验同时修正了传感器时序和指令历史，无法分别归因。</p>
   <h3>第二轮 · 保留同步观测，更新场景和部署程序</h3>
   {sections.before_after_table(inputs.scene_change)}
-  <p>表内的推力以牛顿计，每次持续 0.2 秒。失败回合只统计到失败时刻。</p>
+  <p>表内的推力以牛顿计，设定时长为 0.2 秒。提前判负时停止施力。</p>
   </details>"""
 
 

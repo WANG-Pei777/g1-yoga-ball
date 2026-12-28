@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from sim2sim.compare import compare
+from sim2sim.compare import check_exact, compare
 from sim2sim.evaluate import summarize, summarize_monitor
 from sim2sim.position_hold import BIAS, CASES, LIMIT, PositionHold
 from sim2sim.position_hold import summarize as summarize_hold
@@ -158,8 +158,6 @@ def test_changed_failure_criteria_block_comparison(sample):
 
 
 def test_strict_replay_rejects_trajectory_drift_even_if_outcomes_match(sample):
-  from sim2sim.compare import check_exact
-
   replay = copy.deepcopy(sample)
   replay["episodes"] = replay["episodes"][1:]
   check_exact(sample, replay)
@@ -169,9 +167,35 @@ def test_strict_replay_rejects_trajectory_drift_even_if_outcomes_match(sample):
     check_exact(sample, replay)
 
 
-def test_independent_quick_replay_matches_every_field():
-  from sim2sim.compare import check_exact
+def test_strict_replay_checks_selected_trials_script():
+  reference = json.loads((ROOT / "results/v4/stand_v4_selected.json").read_text())
+  replay = {**reference, "episodes": reference["episodes"][:2]}
+  assert compare(reference, replay, subset=True)["compared"] == 2
+  check_exact(reference, replay)
+  replay["selection_script_sha256"] = "0" * 64
+  with pytest.raises(ValueError, match="selection_script_sha256"):
+    check_exact(reference, replay)
+  del replay["selection_script_sha256"]
+  with pytest.raises(ValueError, match="selection_script_sha256"):
+    check_exact(replay, replay)
 
+
+@pytest.mark.parametrize("missing", ["reference", "replay"])
+def test_strict_replay_rejects_one_sided_script_hash(sample, missing):
+  recorded = {**sample, "selection_script_sha256": "a" * 64}
+  pair = (sample, recorded) if missing == "reference" else (recorded, sample)
+  with pytest.raises(ValueError, match="selection_script_sha256"):
+    check_exact(*pair)
+
+
+@pytest.mark.parametrize("digest", [None, 123, "a" * 63, "g" * 64])
+def test_strict_replay_rejects_matching_invalid_script_hashes(sample, digest):
+  sample["selection_script_sha256"] = digest
+  with pytest.raises(ValueError, match="selection_script_sha256"):
+    check_exact(sample, sample)
+
+
+def test_independent_quick_replay_matches_every_field():
   reference = json.loads((ROOT / "results/stand_v3b.json").read_text())
   replay = json.loads((ROOT / "results/diagnostics/quick_stand_v3b.json").read_text())
   paired = compare(reference, replay, subset=True)

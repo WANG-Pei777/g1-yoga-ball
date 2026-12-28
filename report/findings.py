@@ -59,7 +59,7 @@ def header(inputs: ReportInputs) -> str:
   <h1>G1 能站在瑜伽球上，但会随球移动</h1>
   <p class="lead">在直径 90 厘米、可以自由滚动的刚性球上，G1 有 {nominal.successes}/{nominal.episodes} 次站满一分钟。
   这段时间内，球心离起点最远平均 {nominal.mean_max_ball_excursion:.2f} 米。机器人从球顶起步，还没有上过真机。<br>
-  单次水平推力持续 0.2 秒，每回合共 15 秒。用 100 牛推，{final.row("push", "100N").successes}/{final.row("push", "100N").episodes} 次站到测试结束。加到 150 牛，只剩 {final.row("push", "150N").successes}/{final.row("push", "150N").episodes} 次。</p>
+  单推测试每回合最多 15 秒。用 100 牛的力水平推 0.2 秒，{final.row("push", "100N").successes}/{final.row("push", "100N").episodes} 次站到测试结束。加到 150 牛，只剩 {final.row("push", "150N").successes}/{final.row("push", "150N").episodes} 次。</p>
   {sections.summary_tiles(final)}
   <p class="callout">本次交付 <strong>stand_v3b</strong>。它在脚底接触代码修正前训练，以上结果来自修正后场景的复测。
   修正后重训的 v4 也能站满一分钟，但标准条件下离起点更远。<a href="#comparison">查看两版对照</a>。<br>
@@ -130,22 +130,26 @@ def standing(inputs: ReportInputs) -> str:
   final = inputs.final.evaluation
   nominal = final.row("stand", "nominal")
   robustness = final.suite("robustness")
+  weaker = final.row("robustness", "weak_motors_kp0.8")
   shown = tuple(final.row("robustness", label) for label in REPRESENTATIVE)
   soft = inputs.soft_contact.suite("supplementary")
   push_rows = final.suite("push")
   return f"""
 <section>
   <h2 id="tests">站立、条件变化和抗推</h2>
-  <p>每次测试，机器人都从球顶附近的随机位置和随机朝向出发，关节角度也略有偏差。骨盆掉到离球顶不足 45 厘米，或者身体倾斜超过 60°，就算失败。每 20 毫秒检查一次。判定使用上一个物理步的姿态，标准条件下相差 2 毫秒。另逐步记录脚部接触等异常，不用这些记录改变判定。</p>
+  <p>机器人从球顶附近起步，前后、左右各随机偏移最多 4 厘米，朝向随机，关节角度也略有变化。骨盆离球顶不足 45 厘米，或者身体倾斜超过 60°，就算失败。</p>
+  <p>程序每 20 毫秒检查一次，使用上一个物理步的姿态，标准条件下相差 2 毫秒。脚部接触等异常单独记录，不参与判定。</p>
   <h3>能站多久</h3>
   <p>每次最长 60 秒，站满即停。标准测试 {nominal.episodes} 次，平均站立 {nominal.mean_survival_time:.1f} 秒，最短 {nominal.min_survival_time:.1f} 秒。
   即使这批样本全部站满，也不能保证下一次一定成功。按同样条件估算，成功率的 95% 置信区间下限为 {pct(nominal.wilson_lower)}。</p>
   {sections.condition_table(final.suite("stand"))}
   {_credibility(final)}
   <h3>条件变化后还能站住吗</h3>
-  <p>真实世界的参数不会和仿真完全一样。我们改变了 {len(robustness)} 种条件，每种测 {robustness[0].episodes} 次，每次 60 秒。{_robustness_verdict(final)}下面是四项代表性测试。不同条件重复使用相同的种子，因此不能把全部回合当作同一条件下的独立样本。</p>
+  <p>我们改变了 {len(robustness)} 种条件，每种测 {robustness[0].episodes} 次，每次最多 60 秒。{_robustness_verdict(final)}</p>
+  <p><strong>这里只看能否站满一分钟。</strong>例如把关节控制的刚度和阻尼都调低 20%，{weaker.episodes} 次中有 {weaker.successes} 次站满，球心离起点的最远距离却平均达到 {weaker.mean_max_ball_excursion:.2f} 米。</p>
   {sections.condition_table(shown)}
   <details><summary>查看全部 {len(robustness)} 项条件和参数</summary>
+  <p>不同条件重复使用相同的随机种子，因此不能把全部回合当作同一条件下的独立样本。</p>
   {sections.condition_table(robustness)}
   </details>
   <p class="callout warn"><strong>脚下接触变软时，漂移加大。</strong>这批测试中的软接触项只改变球和地面之间的接触。
@@ -153,10 +157,10 @@ def standing(inputs: ReportInputs) -> str:
   球仍然不会变形。这项补测单列。</p>
   <details><summary>软接触补测参数</summary>{sections.condition_table(soft)}</details>
   <h3>推一把</h3>
-  <p>机器人站 5 秒后，在躯干上施加一个水平推力，持续 {final.push_duration_s} 秒，方向随机，然后再观察约 10 秒，每回合共 {push_rows[0].duration_cap:.0f} 秒。每回合只推一次，每个力度测 {push_rows[0].episodes} 次。
-  冲量等于力乘以时间，例如 100 N 推 {final.push_duration_s} 秒是 {100 * final.push_duration_s:.0f} N·s。开头视频里的连续五推是演示，不计入这里的统计。</p>
+  <p>机器人站 5 秒后，从随机方向水平推一下躯干。每个力度测 {push_rows[0].episodes} 次，每回合最多 {push_rows[0].duration_cap:.0f} 秒。开头录像的连续五推不计入统计。</p>
+  <p>图表按设定冲量分组。例如用 100 N 的力推 {final.push_duration_s} 秒，设定冲量就是 {100 * final.push_duration_s:.0f} N·s。机器人一旦失稳，测试和推力立即停止。如果还没推满 {final.push_duration_s} 秒，实际冲量就会更小。</p>
   <figure>{sections.push_chart([(inputs.final.name, final)])}
-  <figcaption>横轴是推力冲量，纵轴是到回合结束仍站在球上的比例。鼠标悬停在圆点上可以看到具体次数。</figcaption></figure>
+  <figcaption>横轴是设定冲量，纵轴是站到第 {push_rows[0].duration_cap:.0f} 秒的比例。鼠标悬停在圆点上可以看到具体次数。</figcaption></figure>
   {sections.push_table(final)}
   <h3 id="failure">一次没站住的回合</h3>
   <figure class="failure">
@@ -263,9 +267,10 @@ def _walking(inputs: ReportInputs) -> str:
   return f"""
   <h3>按指令移动，仍是初步结果</h3>
   <p>另测两份能接收速度指令的策略，行走 A（walk_v2）和行走 B（walk_v3b）。前、后、左、右各测 {reference.suite("walk")[0].episodes} 次，每次 30 秒。
-  速度指令为 {reference.walk_speed} m/s。表中只列沿指令方向的速度，负值代表反向移动，该列不含横向偏差。不掉球也可能走错方向。</p>
+  速度指令为 {reference.walk_speed} m/s。</p>
+  <p>前后左右随机器人转身而改变。我们按每一时刻的机身朝向计算骨盆速度，只列出沿指令方向的平均分量，负值代表反向移动。机器人可能一边前进一边转弯，最后又回到起点附近。</p>
   {sections.walk_table(list(inputs.walk))}
-  <p>例如让行走 A 向后移动时，向后分量平均为 {-backward[0]:.2f} m/s，另有向左 {backward[1]:.2f} m/s 的偏移。
+  <p>例如让行走 A 向后移动时，速度的向后分量平均为 {-backward[0]:.2f} m/s，向左分量为 {backward[1]:.2f} m/s。
   行走 B 收到向左指令时，向左分量为 {left_b[1]:.2f} m/s，同时还向前移动了 {left_b[0]:.2f} m/s。两份策略均未作为主交付。这组测试没有叠加推力。</p>
   <details><summary>观看行走 A 的四向指令演示</summary>
   <figure>

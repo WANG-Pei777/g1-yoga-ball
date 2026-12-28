@@ -9,7 +9,7 @@ WILSON_Z = 1.96  # 95 % confidence.
 
 # Plain-language description of every validation condition.
 CONDITION_TEXT = {
-  "matched": ("对照组：尽量复刻训练环境", "5 ms 步长、内置位置伺服、使用训练求解器设置"),
+  "matched": ("对照组（原生 MuJoCo）", "5 ms 步长、内置位置伺服、使用训练求解器设置"),
   "nominal": ("标准验证台", "2 ms 步长、独立计算关节力矩、MuJoCo 默认求解精度"),
   "raised_soles_15mm": ("脚底碰撞体上移 1.5 cm", "v3b 训练时按约 50% 的概率选到该设置"),
   "corner_feet": ("换一种脚底接触模型", "脚底由 7 条细胶囊换成 4 个角点。v3b 没有用这组角点训练"),

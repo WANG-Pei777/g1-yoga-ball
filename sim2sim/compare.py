@@ -7,6 +7,7 @@ files come from different simulation code (a before/after comparison) or differe
 import argparse
 import json
 import math
+import re
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean
@@ -122,6 +123,14 @@ def check_exact(reference, replay):
       raise ValueError(f"Missing or different {field}")
   for field in ("source_sha256", "menagerie_xml_sha256"):
     if not reference["code"].get(field) or reference["code"][field] != replay["code"].get(field):
+      raise ValueError(f"Missing or different {field}")
+  # check_selected.py records its own digest outside code.source_sha256.
+  field = "selection_script_sha256"
+  if any(field in data or data.get("selected_trials_only") for data in (reference, replay)):
+    digest = reference.get(field)
+    if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+      raise ValueError(f"Missing or invalid {field}")
+    if digest != replay.get(field):
       raise ValueError(f"Missing or different {field}")
   ref = _index(reference)
   for key, episode in _index(replay).items():

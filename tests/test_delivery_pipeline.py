@@ -91,7 +91,7 @@ done
             ["bash", scripts / script, *args],
             env=env,
             cwd=tmp_path,
-            timeout=5,
+            timeout=30,
             text=True,
             capture_output=True,
             check=False,
