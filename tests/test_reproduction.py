@@ -203,3 +203,35 @@ def test_independent_quick_replay_matches_every_field():
   assert paired["missing"] == 2678
   assert not paired["changed_outcomes"]
   check_exact(reference, replay)
+
+
+def test_compare_command_exit_status(tmp_path, sample):
+  import subprocess
+  import sys
+
+  ref = tmp_path / "ref.json"
+  replay = tmp_path / "replay.json"
+  ref.write_text(json.dumps(sample))
+
+  def check(expected, *options):
+    result = subprocess.run(
+      [sys.executable, "-m", "sim2sim.compare", str(ref), str(replay), *options],
+      cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == expected, result.stderr
+    assert "Traceback" not in result.stderr
+    return result
+
+  check(2)  # Missing input.
+  replay.write_text("not JSON")
+  check(2)
+  replay.write_text(json.dumps({**sample, "episodes": sample["episodes"][:1]}))
+  assert "Coverage mismatch" in check(2).stderr
+  assert "Compared 1, missing 1" in check(0, "--subset").stdout
+  sample["episodes"][0]["mean_ball_speed"] += 0.001
+  replay.write_text(json.dumps(sample))
+  check(0)
+  assert "Exact comparison failed" in check(1, "--exact").stderr
+  sample["episodes"][0].update(survived=False, failure_reason="fell_off_ball")
+  replay.write_text(json.dumps(sample))
+  assert "changed outcomes 1" in check(1).stdout

@@ -1,7 +1,7 @@
 """Pair two native evaluations by suite, label and seed. Standard library only.
 
-Exit status 1 means at least one episode changed its outcome. That is expected when the two
-files come from different simulation code (a before/after comparison) or different platforms.
+Exit status: 0 for a match, 1 for changed outcomes or a failed --exact check,
+2 for input, coverage or output errors.
 """
 
 import argparse
@@ -148,14 +148,20 @@ def main():
     "--exact", action="store_true", help="Also require identical sources, platform and episode fields"
   )
   args = parser.parse_args()
-  reference = json.loads(args.reference.read_text())
-  replay = json.loads(args.replay.read_text())
-  result = compare(reference, replay, args.subset)
-  if args.exact:
-    check_exact(reference, replay)
-    print("Exact match of recorded environment, sources and every paired episode field")
-  if args.out:
-    args.out.write_text(json.dumps(result, indent=2) + "\n")
+  try:
+    reference = json.loads(args.reference.read_text())
+    replay = json.loads(args.replay.read_text())
+    result = compare(reference, replay, args.subset)
+    if args.exact:
+      try:
+        check_exact(reference, replay)
+      except ValueError as error:
+        parser.exit(1, f"Exact comparison failed: {error}\n")
+      print("Exact match of recorded environment, sources and every paired episode field")
+    if args.out:
+      args.out.write_text(json.dumps(result, indent=2) + "\n")
+  except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+    parser.error(f"Cannot compare evaluations: {error}")
   print(
     f"Compared {result['compared']}, missing {result['missing']}, "
     f"changed outcomes {len(result['changed_outcomes'])}"
