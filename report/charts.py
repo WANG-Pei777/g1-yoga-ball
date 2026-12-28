@@ -29,10 +29,10 @@ def _axes(
     parts.append(f'<line x1="{left}" x2="{right}" y1="{y:.1f}" y2="{y:.1f}" class="grid"/>')
     parts.append(f'<text x="{left - 8}" y="{y + 4:.1f}" text-anchor="end" class="tick">{escape(label)}</text>')
   for value, label in x_ticks:
-    parts.append(f'<text x="{sx(value):.1f}" y="{bottom + 18}" text-anchor="middle" class="tick">{escape(label)}</text>')
+    parts.append(f'<text x="{sx(value):.1f}" y="{bottom + 25}" text-anchor="middle" class="tick">{escape(label)}</text>')
   parts.append(f'<line x1="{left}" x2="{right}" y1="{bottom}" y2="{bottom}" class="axis"/>')
   parts.append(f'<text x="{(left + right) / 2:.1f}" y="{height - 6}" text-anchor="middle" class="axis-label">{escape(x_label)}</text>')
-  parts.append(f'<text x="4" y="{top - 14}" text-anchor="start" class="axis-label">{escape(y_label)}</text>')
+  parts.append(f'<text x="4" y="{top - 22}" text-anchor="start" class="axis-label">{escape(y_label)}</text>')
   return parts, sx, sy
 
 
@@ -42,7 +42,8 @@ def line_chart(
   title: str, markers: bool = False, width: int = 720, height: int = 320,
 ) -> str:
   """series: [{"name", "slot" (1-based palette slot), "points": [(x, y, tooltip)]}]."""
-  pad = {"l": 56, "r": 120, "t": 34, "b": 48}
+  # Leave room for larger labels on narrow screens, including ticks below the zero markers.
+  pad = {"l": 56, "r": 120, "t": 44, "b": 60}
   parts, sx, sy = _axes(width, height, pad, x_ticks, y_ticks, x_range, y_range, x_label, y_label)
   for s in series:
     coords = [(sx(x), sy(y)) for x, y, _ in s["points"]]

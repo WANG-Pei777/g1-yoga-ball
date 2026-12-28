@@ -1,12 +1,15 @@
 """Loads everything the report needs: result files, videos and the report configuration."""
 
 import base64
+import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from statistics import fmean
 
-from report.data import Evaluation, load_evaluation
+from report.data import WALK_TEXT, Evaluation, load_evaluation
 from report.paired import load_pair
+from report.push_timing import push_step_counts
 from sim2sim.compare import check_exact, compare
 
 
@@ -29,6 +32,7 @@ class ReportInputs:
   soft_contact: Evaluation  # Supplementary test, reported apart from the main evaluation.
   endurance: dict
   torque: dict
+  sensor_delay: dict
   hold: dict
   before_after: dict  # sim2sim.compare: old and new simulation code on the same machine.
   quick_count: int
@@ -43,6 +47,8 @@ class ReportInputs:
   failure_video_data_uri: str
   failure_video_poster: str
   failure_episode: dict
+  push_steps: dict[int, int]  # Applied physics steps -> number of single-push trials.
+  push_dt: float  # Nominal physics timestep in seconds.
   paired: list[dict]
   video_description: str
   walk_video_data_uri: str | None
@@ -75,9 +81,68 @@ def _poster_data_uri(video: Path) -> str:
   return "data:image/jpeg;base64," + base64.b64encode(jpeg).decode("ascii")
 
 
+def _load_walk(root: Path, entries: list[dict]) -> tuple[tuple[str, Evaluation], ...]:
+  """The text and video identify A and B by name, independent of the result paths."""
+  policies = (("行走 A", "walk_v2.onnx"), ("行走 B", "walk_v3b.onnx"))
+  if [e.get("name") for e in entries] != [name for name, _ in policies]:
+    raise ValueError("Expected walking policies 行走 A then 行走 B")
+  a, b = (root / e["evaluation"] for e in entries)
+  if a.samefile(b):
+    raise ValueError("Walking policies A and B use the same evaluation file")
+
+  results = []
+  for (name, policy), path in zip(policies, (a, b), strict=True):
+    walk = load_evaluation(path)
+    expected = hashlib.sha256((root / "checkpoints" / policy).read_bytes()).hexdigest()
+    if walk.policy_file != policy or walk.policy_sha256 != expected:
+      raise ValueError(f"Unexpected policy or hash for {name} ({policy}) in {path}")
+    rows = walk.suite("walk")
+    if (
+      len(rows) != 4 or {r.label for r in rows} != WALK_TEXT.keys()
+      or any(r.episodes != 100 or r.duration_cap != 30 for r in rows)
+    ):
+      raise ValueError("Report requires four directions at 100 trials of 30 seconds each")
+    results.append((name, walk))
+  first, second = (walk for _, walk in results)
+  if first.policy_sha256 == second.policy_sha256:
+    raise ValueError("Walking policies A and B have identical checkpoints")
+  if first.walk_speed != second.walk_speed:
+    raise ValueError("Walking policies A and B used different speed commands")
+  return tuple(results)
+
+
+def _load_sensor_delay(root: Path, path: Path, current: dict) -> dict:
+  """Check the supplementary experiment before showing its results alongside the main run."""
+  data = _load_json(path)
+  digest = hashlib.sha256((root / "scripts/check_sensor_delay.py").read_bytes()).hexdigest()
+  if data["script_sha256"] != digest or data["failure_criteria"] != current["failure_criteria"]:
+    raise ValueError("Sensor delay protocol differs from the reported experiment")
+  cases = {
+    "nominal": ("nominal", 0.0), "action_delay_20ms": ("action_delay_20ms", 0.0),
+    "sensor_delay_20ms": ("nominal", 0.02), "both_delay_20ms": ("action_delay_20ms", 0.02),
+  }
+  seeds = list(range(20))
+  if data["duration_cap"] != 60 or data["seeds"] != seeds or len(data["episodes"]) != 80:
+    raise ValueError("Expected four delay conditions on the same 20 seeds")
+  for name, (base, delay) in cases.items():
+    expected = {**current["conditions"][base], "sensor_delay_s": delay}
+    rows = [e for e in data["episodes"] if e["case"] == name]
+    if data["conditions"][name] != expected or sorted(e["seed"] for e in rows) != seeds:
+      raise ValueError(f"Incorrect sensor delay conditions or seeds for {name}")
+    summary = data["summary"][name]
+    if (
+      summary["episodes"] != len(rows) or summary["survived"] != sum(e["survived"] for e in rows)
+      or summary["mean_survival_time"] != fmean(e["survival_time"] for e in rows)
+      or any(e["time_rewinds"] or e["mujoco_warnings"] or e["nonfinite_steps"] for e in rows)
+    ):
+      raise ValueError(f"Unreliable sensor delay results for {name}")
+  return data
+
+
 def load_inputs(config_path: Path) -> ReportInputs:
   config = _load_json(config_path)
   root = config_path.parent.parent
+  walk = _load_walk(root, config.get("walk", []))
 
   def versions(group: str) -> tuple[Version, ...]:
     return tuple(
@@ -110,10 +175,11 @@ def load_inputs(config_path: Path) -> ReportInputs:
     repo_url=config["repo_url"],
     versions=versions("versions"),
     history=versions("history"),
-    walk=tuple((w["name"], load_evaluation(root / w["evaluation"])) for w in config.get("walk", [])),
+    walk=walk,
     soft_contact=load_evaluation(root / config["soft_contact"]),
     endurance=_load_json(root / config["endurance"]),
     torque=_load_json(root / config["torque"]),
+    sensor_delay=_load_sensor_delay(root, root / config["sensor_delay"], current),
     hold=_load_json(root / config["hold"]),
     before_after=compare(
       _load_json(root / config["before_fix"]), _load_json(root / config["after_sync"])
@@ -131,6 +197,8 @@ def load_inputs(config_path: Path) -> ReportInputs:
     failure_video_data_uri=_video_data_uri(root / config["failure_video"]),
     failure_video_poster=_poster_data_uri(root / config["failure_video"]),
     failure_episode=failure,
+    push_steps=push_step_counts(current),
+    push_dt=current["conditions"]["nominal"]["timestep"],
     paired=paired,
     video_description=config["video_description"],
     walk_video_data_uri=_video_data_uri(root / walk_video) if walk_video else None,
@@ -149,18 +217,25 @@ def _check_consistency(inputs: ReportInputs) -> None:
   hashes = {e.simulation_sha256 for e in (*evaluations, inputs.soft_contact)}
   hashes |= {
     d["code"]["simulation_sha256"]
-    for d in (inputs.endurance, inputs.torque, inputs.hold, inputs.parity, inputs.feet)
+    for d in (inputs.endurance, inputs.torque, inputs.hold, inputs.parity, inputs.feet, inputs.sensor_delay)
   }
   if not code or hashes != {code}:
     raise ValueError(f"Results come from different simulation code: {sorted(hashes)}")
-  delivered = {d["policy_sha256"] for d in (inputs.endurance, inputs.torque, inputs.parity, inputs.feet)}
-  delivered |= {inputs.soft_contact.policy_sha256, inputs.cross_platform["policy_sha256"]}
-  if delivered != {final.policy_sha256}:
+  supplements = {
+    (d["policy_file"], d["policy_sha256"])
+    for d in (inputs.endurance, inputs.torque, inputs.parity, inputs.feet, inputs.sensor_delay)
+  }
+  supplements.add((inputs.soft_contact.policy_file, inputs.soft_contact.policy_sha256))
+  if (
+    supplements != {(final.policy_file, final.policy_sha256)}
+    or inputs.cross_platform["policy_sha256"] != final.policy_sha256
+  ):
     raise ValueError("Supplementary results do not belong to the delivered policy")
-  walk_b = inputs.walk[1][1].policy_sha256
-  if any(d["policy_sha256"] != walk_b for d in (
-    inputs.hold, inputs.hold_before, inputs.hold_after_sync
-  )):
+  walk_b = inputs.walk[1][1]
+  if any(
+    (d["policy_file"], d["policy_sha256"]) != (walk_b.policy_file, walk_b.policy_sha256)
+    for d in (inputs.hold, inputs.hold_before, inputs.hold_after_sync)
+  ):
     raise ValueError("Position feedback policy does not match walking policy B")
   old = [v.evaluation for v in inputs.history]
   if (
@@ -172,6 +247,3 @@ def _check_consistency(inputs: ReportInputs) -> None:
     raise ValueError("Historical and current protocols mixed or baseline policy changed")
   if final.total_episodes != 2800 or len(final.suite("robustness")) != 14:
     raise ValueError("Report requires a complete 2800-episode standing run")
-  for _, walk in inputs.walk:
-    if len(walk.suite("walk")) != 4 or any(r.episodes != 100 for r in walk.suite("walk")):
-      raise ValueError("Report requires four directions at 100 trials each")

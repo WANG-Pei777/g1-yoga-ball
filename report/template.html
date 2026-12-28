@@ -124,17 +124,37 @@ video { aspect-ratio: 16 / 9; }
   .failure { display: grid; grid-template-columns: 3fr 2fr; align-items: center; gap: 1.25rem; }
 }
 .table-wrap { scrollbar-color: var(--ink-soft) var(--surface); }
-.table-wrap th:first-child { min-width: 7rem; }
-.table-wrap td:first-child:not(.num) { min-width: 9rem; }
-.table-wrap td .sub { min-width: 10rem; }
+table:not(.walk, .push) th:first-child { min-width: 7rem; }
+table:not(.walk, .push) td:first-child:not(.num) { min-width: 9rem; }
+td .sub { min-width: 10rem; }
+.walk th { vertical-align: middle; line-height: 1.4; }
+.walk th[colspan] { text-align: center; }
+.walk colgroup + colgroup { border-left: 1px solid var(--rule); }
 tr:hover { background-color: var(--bg); }
+@media screen and (max-width: 50rem) {
+  nav::after { content: "宽表和图表可以左右滑动。"; flex-basis: 100%; color: var(--ink-soft); font-size: .85rem; }
+  table:not(.walk, .push) :is(th, td):first-child {
+    position: sticky; left: 0; background: var(--surface); box-shadow: 1px 0 var(--rule);
+  }
+  td .sub { min-width: 7rem; }
+  .meter { display: none; }
+}
 @media (max-width: 38rem) {
   body { font-size: 15px; } main { padding: 1.1rem .9rem 3rem; gap: 1.9rem; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
   .tile { padding: .68rem; } .tile:last-child { grid-column: 1 / -1; }
   .tile:last-child .note { display: none; } .tile .value { font-size: 1.4rem; }
   figure { padding: .55rem; overflow-x: auto; } figure > video { min-width: 0; }
-  .chart:not(.square) { min-width: 32rem; } th, td { padding: .45rem .55rem; }
+  .chart:not(.square):not(:has(.marker)) { min-width: 32rem; }
+  .chart:has(.marker) text { font-size: 19px; }
+  th, td { padding: .45rem .55rem; }
+  table:has(th:nth-child(3):last-child) :is(th, td):first-child { min-width: 5rem; }
+  table:has(th:nth-child(3):last-child) td:nth-child(2):not(.num) { min-width: 4.4rem; }
+  th:nth-child(3):last-child { white-space: normal; text-wrap: balance; }
+  .walk, .push { font-size: .84rem; }
+  :is(.walk, .push) :is(th, td) { padding: .42rem .26rem; }
+  :is(.walk, .push) th { font-size: .77rem; white-space: normal; text-wrap: balance; line-height: 1.4; }
+  .push .pill { padding: 0 .26rem; }
 }
 @media print {
   main { display: block; padding: 0; } section { margin-top: 1.6rem; }

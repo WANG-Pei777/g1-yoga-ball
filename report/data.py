@@ -9,13 +9,13 @@ WILSON_Z = 1.96  # 95 % confidence.
 
 # Plain-language description of every validation condition.
 CONDITION_TEXT = {
-  "matched": ("对照组（原生 MuJoCo）", "5 ms 步长、内置位置伺服、使用训练求解器设置"),
-  "nominal": ("标准验证台", "2 ms 步长、独立计算关节力矩、MuJoCo 默认求解精度"),
+  "matched": ("对照组（5 ms）", "5 ms 步长、内置位置伺服、使用训练求解器设置"),
+  "nominal": ("标准组（2 ms）", "2 ms 步长、独立计算关节力矩、MuJoCo 默认求解精度"),
   "raised_soles_15mm": ("脚底碰撞体上移 1.5 cm", "v3b 训练时按约 50% 的概率选到该设置"),
   "corner_feet": ("换一种脚底接触模型", "脚底由 7 条细胶囊换成 4 个角点。v3b 没有用这组角点训练"),
   "elliptic_cone": ("换一种摩擦模型", "椭圆摩擦锥（训练用金字塔近似）"),
-  "action_delay_10ms": ("指令延迟 10 ms", "模拟通信和电机响应延迟；在交付版训练范围 0–20 ms 之内"),
-  "action_delay_20ms": ("指令延迟 20 ms", "交付版训练范围的上限；早期两版未加入延迟"),
+  "action_delay_10ms": ("关节目标延迟 10 ms", "只延迟目标角度，关节控制器仍读取当前状态"),
+  "action_delay_20ms": ("关节目标延迟 20 ms", "训练时动作延迟的上限。未延迟传给策略的读数"),
   "sensor_noise": ("传感器噪声", "角速度、重力方向、关节角度和关节速度加入与训练同幅度的噪声"),
   "ball_light_0.4x": ("球更轻：1.0 kg", "训练范围 1.2–5.0 kg 之外"),
   "ball_heavy_2.5x": ("球更重：6.25 kg", "训练范围之外"),

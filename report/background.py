@@ -10,11 +10,11 @@ from report.sections import pct
 def _training_details() -> str:
   return """
   <details><summary>策略怎么训练，机器人能感知什么</summary>
-  <p>我们没有手写平衡算法，而是让机器人在仿真里反复试错，站得久、站得稳就得分，掉下来就重来。</p>
+  <p>我们用强化学习训练机器人。它在仿真里反复试错，站得久、站得稳就得分，掉下来就重来。</p>
   <div class="flow">
     <div><strong>搭建场景</strong><span>G1 机器人（29 个关节）、一个空心球（直径 90 厘米、2.5 公斤）和地面。每次从球顶附近出发。</span></div>
     <div><strong>大规模试错</strong><span>4096 个机器人同时在 GPU 上练习。6000 轮累计约 5.9 亿个控制步。</span></div>
-    <div><strong>导出策略</strong><span>训练结果是一个小型神经网络（约 1.6 MB），每秒 50 次读取传感器，输出 29 个关节的目标角度。</span></div>
+    <div><strong>导出策略</strong><span>小型神经网络（约 1.6 MB）每秒给出 50 组动作。控制程序将各关节的调整量按比例加到默认站姿上，得到 29 个目标角度。</span></div>
     <div><strong>换环境验证</strong><span>把同一个网络接到独立编写的 MuJoCo 程序上，在多种条件下测试几千次。</span></div>
   </div>
   <p>策略的输入是身体角速度、重力方向、关节角度和速度、上一步的动作，以及一个速度指令（站立时恒为零），各保留最近 5 次（0.1 秒）。
@@ -92,12 +92,12 @@ def _corrections(inputs: ReportInputs) -> str:
   <p>固定策略、电脑和种子，先修正观测，{comparison["compared"]} 个回合中有 {changed} 个的成败或失败原因改变。
   随后在保留同步观测的情况下更新场景与部署代码，成败或失败原因改变的回合数为 {len(inputs.scene_change["changed_outcomes"])}。两次都没有重新训练 v3b。</p>
   <details><summary>两轮改动前后逐项对比（macOS）</summary>
-  <h3>第一轮 · 同一旧场景，修正观测</h3>
+  <p>表内的推力以牛顿计，设定时长 0.2 秒。最远偏移从开局算到判负或到时，包括受推前的 5 秒。越早失稳，记录越短。不能据此把偏移小解读成更抗推。</p>
+  <h3>第一轮，在旧场景中修正观测</h3>
   {sections.before_after_table(comparison)}
   <p>{_hold_change(inputs)}。该实验同时修正了传感器时序和指令历史，无法分别归因。</p>
-  <h3>第二轮 · 保留同步观测，更新场景和部署程序</h3>
+  <h3>第二轮，保留同步观测，更新场景和部署程序</h3>
   {sections.before_after_table(inputs.scene_change)}
-  <p>表内的推力以牛顿计，设定时长为 0.2 秒。提前判负时停止施力。</p>
   </details>"""
 
 
@@ -130,7 +130,7 @@ def problems(inputs: ReportInputs) -> str:
   用 v3b 在原生 CPU 上各跑 8 次，每次 5 秒，角点模式下，前者有 {lift["mixed_steps"]}/{lift["steps"]} 个物理步混触，后者为 {mask["mixed_steps"]}/{mask["steps"]}。
   混触指同一只脚两组法向力分别超过 {inputs.feet["threshold_N"]} N。这是短时对照，无法代表 GPU 训练的发生率。</p>
   {_corrections(inputs)}
-  <details><summary>历史实验 · 旧版 Linux 数据与训练曲线</summary>
+  <details><summary>历史实验和旧版 Linux 训练曲线</summary>
   <p>本栏三版均来自修正观测前的 Linux 存档，保留它们是为了说明开发过程。请勿用这里的数字替代上方新场景复测。</p>
   <ul>
     <li><strong>积分方法不一致。</strong>第一次搬到 MuJoCo 时，机器人 4 秒就摔了。原因之一是训练端的求解器设置没有随模型导出，MuJoCo 用了默认的另一种积分方法。</li>
@@ -152,24 +152,22 @@ def limitations(inputs: ReportInputs) -> str:
   return f"""
 <section>
   <h2 id="limits">局限，以及上真机前要做的事</h2>
-  <h3>已知局限</h3>
+  <p class="callout warn"><strong>当前交付只验证了仿真中的平衡能力。</strong>真机测试为零。机器人从球顶附近起步，不会上球、下球，也没有跌落保护。现有策略不能直接用于真机上球。</p>
+  <h3>仿真里还缺什么</h3>
   <ul>
-    <li><strong>没有真机数据。</strong>真机表现可能明显差于本报告的数字。</li>
     <li><strong>球不会变形。</strong>真实瑜伽球会被踩扁、会回弹，滚动阻力随气压变化。仿真里的球是刚性的，直径也只测了 90 厘米一种。</li>
-    <li><strong>不能留在原地。</strong>没有外部定位时，场地必须足够大。</li>
-    <li><strong>不会上球，也不会安全下球。</strong>掉下来之后没有保护动作。</li>
+    <li><strong>姿态来自仿真器。</strong>程序直接用骨盆姿态计算重力方向。真机需要从惯性传感器估计姿态，测量偏差、时钟错位和丢包都可能影响平衡。</li>
+    <li><strong>无法保证活动范围。</strong>标准测试中没有一次全程留在起点 1 米内，仿真测到的最大偏移也不能用作真机安全距离。</li>
     <li><strong>电机过于理想。</strong>没有模拟力矩随转速下降、发热降额、齿轮间隙和传动弹性。</li>
-    <li><strong>训练和验证都属于 MuJoCo 家族。</strong>两边共有的偏差测不出来。换用 PhysX 等其他引擎验证会更有说服力，这次没有做。</li>
+    <li><strong>两边都用 MuJoCo。</strong>训练和验证可能共享同样的物理偏差，尚未做跨引擎验证。</li>
   </ul>
-  <h3>上真机前</h3>
+  <h3>从仿真走向实机（sim2real）还要做哪些验证</h3>
   <ol>
     <li><strong>核验训练时脚底如何受力。</strong>已在原生仿真中对比新旧策略。还需在 GPU 训练环境中跟踪两种脚底同时受力的频率，并分别重复训练，区分脚底改动与训练随机性的影响。</li>
-    <li><strong>测量真实的球和电机。</strong>测球的重量、直径、滚动阻力和压缩刚度；测踝、膝、髋关节的实际刚度、延迟和摩擦，再调整训练范围。</li>
-    <li><strong>在会变形的球上测试。</strong>先在仿真里加入球的形变，确认策略不失效。</li>
-    <li><strong>接入宇树官方接口。</strong>用 unitree_mujoco 和 unitree_sdk2 走一遍与真机相同的通信链路，确认机载计算机能稳定跑 50 Hz。</li>
-    <li><strong>核对电机余量。</strong>仿真中被推时，{sections.joint_text(worst["worst_joint"])}最高用到模型上限的 {pct(worst["worst_utilization"])}。要对照真实电机的转速、力矩和温升曲线，确认能不能承受。</li>
-    <li><strong>补上启动和失败流程。</strong>包括扶上球后的接管、跌落检测和关节阻尼模式。</li>
-    <li><strong>分级试验。</strong>由现场安全负责人确认防坠、隔离、急停和退出条件后，分阶段开展受保护测试。</li>
+    <li><strong>测量接触和形变。</strong>在台架上量出不同气压下球的压缩、回弹、滚动阻力和脚底摩擦。把实测范围放回仿真，同时检查跌落和漂移。</li>
+    <li><strong>先在仿真中跑通硬件接口。</strong>核对具体机型和开发权限，用<a href="https://github.com/unitreerobotics/unitree_mujoco">宇树的仿真接口</a>逐项核对关节顺序、方向、单位和时间戳。分别测量采样到推理、推理到执行的延迟，重放抖动、丢包和超时。只测网络运行频率会漏掉这些风险。</li>
+    <li><strong>核对电机能力。</strong>100 牛受推组的完整回合中，{sections.joint_text(worst["worst_joint"])}最高用到模型上限的 {pct(worst["worst_utilization"])}。要用同一时刻的力矩、转速和持续负荷，对照实测电机曲线与温升限制。</li>
+    <li><strong>验证异常退出。</strong>先在台架验证传感器失效、指令超时、越界和失稳时能否安全退出。接管和退出方案、防坠、人员隔离及急停必须由现场安全负责人验证。任何一项未通过，都不进入上球测试。参见<a href="https://www.unitree.com/g1/">宇树 G1 官方安全提示</a>。</li>
   </ol>
 </section>"""
 
@@ -213,7 +211,7 @@ def credits(inputs: ReportInputs) -> str:
   <p>作者确定了任务目标和验收要求，要求评测时保留原始权重、保持判定标准、记录失败回合。</p>
   <ul>
     <li><strong>Claude Code</strong> 协助阅读 mjlab 源码、编写训练任务和初版验证程序、提交和跟踪训练及评测作业、修正训练脚底碰撞、核对 v4 训练来源、起草报告，并独立复核交付数据。</li>
-    <li><strong>OpenAI Codex</strong> 协助审查观测和评测口径、整合训练与部署代码、检查脚底受力、在 macOS 上复测和录像、逐回合比较两版策略、更新报告及验证复现步骤。</li>
+    <li><strong>OpenAI Codex</strong> 协助审查观测和评测口径、整合训练与部署代码、检查脚底受力、在 macOS 上复测和录像、逐回合比较两版策略、更新报告及验证复现步骤，补测传感器读数与关节目标分别延迟的影响。</li>
   </ul>
   <p>项目还修正了传感器读取时序和指令历史，补做了耐久与力矩测试。现有记录能核对代码和结果，无法逐项确认这些早期改动由哪个 AI 工具协助完成。</p>
   <h3 id="repeat">如何复现</h3>
@@ -223,7 +221,7 @@ bash scripts/fetch_menagerie.sh
 uv run --locked python -m sim2sim.evaluate --policy checkpoints/{policy} --require-complete --out runs/check.json
 uv run --locked python scripts/verify_eval.py --task stand --policy checkpoints/{policy} --results runs/check.json --require-current
 uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json</code></pre>
-  <p>完整评测 {final.total_episodes} 个回合。另在解压目录内独立抽查了 {inputs.quick_count} 个回合，全部记录字段与对应的主评测回合一致。快速抽查、版本对照、失稳回放、耐久、力矩和定位辅助的命令见 README。</p>
+  <p>完整评测 {final.total_episodes} 个回合。另在解压目录内独立抽查了 {inputs.quick_count} 个回合，全部记录字段与对应的主评测回合一致。快速抽查、版本对照、延迟补测、失稳回放、耐久、力矩和定位辅助的命令见 README。</p>
   {_cross_platform(inputs)}
 </section>
 <footer>策略文件 SHA-256：<code>{final.policy_sha256}</code><br>

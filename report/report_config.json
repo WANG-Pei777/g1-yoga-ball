@@ -33,6 +33,7 @@
   "cross_platform": "results/archive_524da5e/replay_macos.json",
   "soft_contact": "results/soft_contact_stand_v3b.json",
   "endurance": "results/endurance_stand_v3b.json",
+  "sensor_delay": "results/diagnostics/sensor_delay.json",
   "torque": "results/torque_stand_v3b.json",
   "history": [
     {

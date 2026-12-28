@@ -61,7 +61,7 @@ def summary_tiles(evaluation: Evaluation) -> str:
       f"{nominal.successes}/{nominal.episodes}",
       f"平均站立 {nominal.mean_survival_time:.1f} 秒，到 60 秒即停表",
     ),
-    tile("成功率达 95% 的最大设定冲量", push_value, push_note),
+    tile("已测档位中成功率至少 95% 的最高设定冲量", push_value, push_note),
     tile(
       "全程留在起点 1 米内",
       f"{evaluation.within_one_metre}/{nominal.episodes}",
@@ -113,9 +113,9 @@ def push_table(evaluation: Evaluation) -> str:
       "</tr>"
     )
   return (
-    '<div class="table-wrap"><table><thead><tr>'
+    '<div class="table-wrap"><table class="push"><thead><tr>'
     '<th class="num">推力</th><th class="num">设定冲量</th>'
-    '<th class="num">第 15 秒仍在球上</th><th class="num">成功/总数</th><th>结论</th>'
+    '<th class="num">站到第 15 秒</th><th class="num">成功/总数</th><th>结论</th>'
     f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
   )
 
@@ -141,6 +141,7 @@ def push_chart(versions: list[tuple[str, Evaluation]]) -> str:
   return charts.line_chart(
     series, x_ticks, y_ticks, (0.0, max_impulse), (0.0, 100.0),
     "设定冲量（N·s）", "推后仍在球上的比例", "不同设定冲量下保持平衡的比例", markers=True,
+    width=600, height=280,
   )
 
 
@@ -165,21 +166,20 @@ def walk_table(policies: list[tuple[str, Evaluation]]) -> str:
   body = []
   for row in reference.suite("walk"):
     index, sign = axis[row.label]
-    cells = [f"<td>{WALK_TEXT[row.label]}</td>", f'<td class="num">{reference.walk_speed:.2f} m/s</td>']
+    cells = [f"<td>{WALK_TEXT[row.label]}</td>", f'<td class="num">{reference.walk_speed:.2f}</td>']
     for _, evaluation in policies:
       r = evaluation.row("walk", row.label)
       achieved = r.mean_heading_velocity_xy[index] * sign
-      cells.append(f'<td class="num">{achieved:.2f} m/s</td>')
-      cells.append(f'<td class="num">{pct(r.success_rate)}（{r.successes}/{r.episodes}）</td>')
+      cells.append(f'<td class="num">{achieved:.2f}</td>')
+      cells.append(f'<td class="num">{r.successes}/{r.episodes}</td>')
     body.append(f"<tr>{''.join(cells)}</tr>")
-  head = "".join(
-    f'<th class="num">{escape(name)} 沿指令方向的速度分量</th><th class="num">{escape(name)} 不掉球</th>'
-    for name, _ in policies
-  )
+  columns = '<colgroup span="2"></colgroup>' * (1 + len(policies))
+  groups = "".join(f'<th scope="colgroup" colspan="2">{escape(name)}</th>' for name, _ in policies)
+  metrics = '<th class="num">速度分量<br>m/s</th><th class="num">不掉球<br>次数</th>' * len(policies)
   return (
-    '<div class="table-wrap"><table><thead><tr>'
-    f'<th>指令方向</th><th class="num">指令速度</th>{head}'
-    f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
+    f'<div class="table-wrap"><table class="walk">{columns}<thead><tr>'
+    '<th rowspan="2">指令方向</th><th rowspan="2" class="num">指令速度<br>m/s</th>'
+    f'{groups}</tr><tr>{metrics}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
   )
 
 
@@ -265,7 +265,7 @@ def torque_table(torque: dict, count: int = 6) -> str:
     for j in push
   ]
   return table(
-    ("关节", "模型上限 N·m", "静站均方根 N·m", "静站峰值 N·m", "被推时峰值 N·m", "被推时最高转速 rad/s"),
+    ("关节", "模型上限 N·m", "静站均方根 N·m", "静站峰值 N·m", "受推组峰值 N·m", "受推组最高转速 rad/s"),
     rows,
   )
 
