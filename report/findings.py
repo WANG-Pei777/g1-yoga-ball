@@ -63,7 +63,7 @@ def header(inputs: ReportInputs) -> str:
   {sections.summary_tiles(final)}
   <p class="callout">本次交付 <strong>stand_v3b</strong>。它在脚底接触代码修正前训练，以上结果来自修正后场景的复测。
   修正后重训的 v4 也能站满一分钟，但标准条件下离起点更远。<a href="#comparison">查看两版对照</a>。<br>
-  复现请用随附源码包，<a href="{url}">项目仓库</a>需要访问权限，版本也可能不同。</p>
+  复现可使用配套交付包，或从<a href="{url}">项目私有仓库</a>取得包含本报告的源码。仓库需要访问权限。</p>
   <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
 </header>"""
 
@@ -74,7 +74,8 @@ def demo(inputs: ReportInputs) -> str:
   <h2 id="demo">一分钟演示</h2>
   <p>以下录像完整展示一次连续 60 秒的仿真运行，由验证程序直接渲染，按原速播放，未剪辑或拼接。左上角显示仿真时间和球心位置，红色箭头表示实际施加的推力。</p>
   <figure>
-    <video controls muted playsinline preload="metadata" src="{inputs.video_data_uri}"></video>
+    <video aria-label="G1 球上站立一分钟与五次推力演示" controls muted playsinline preload="metadata"
+      poster="{inputs.video_poster}" src="{inputs.video_data_uri}"></video>
     <figcaption>{escape(inputs.video_description)}</figcaption>
   </figure>
 </section>"""
@@ -159,7 +160,8 @@ def standing(inputs: ReportInputs) -> str:
   {sections.push_table(final)}
   <h3 id="failure">一次没站住的回合</h3>
   <figure class="failure">
-    <video aria-label="150 牛单推失稳回放" controls muted playsinline preload="metadata" src="{inputs.failure_video_data_uri}"></video>
+    <video aria-label="150 牛单推失稳回放" controls muted playsinline preload="metadata"
+      poster="{inputs.failure_video_poster}" src="{inputs.failure_video_data_uri}"></video>
     <figcaption>第 5 秒，躯干受到 150 牛的水平推力，持续 {final.push_duration_s} 秒。
     第 {inputs.failure_episode["survival_time"]:.2f} 秒，骨盆离球顶不足 45 厘米，仿真随即停止。画面到判定失败为止，没有继续模拟落地过程。<br>
     这是主评测中该档第一回合（种子 {inputs.failure_episode["seed"]}）的原速重放，使用相同参数重新渲染，未重复计数。</figcaption>
@@ -267,7 +269,8 @@ def _walking(inputs: ReportInputs) -> str:
   行走 B 收到向左指令时，向左分量为 {left_b[1]:.2f} m/s，同时还向前移动了 {left_b[0]:.2f} m/s。两份策略均未作为主交付。这组测试没有叠加推力。</p>
   <details><summary>观看行走 A 的四向指令演示</summary>
   <figure>
-    <video controls muted playsinline preload="metadata" src="{inputs.walk_video_data_uri}"></video>
+    <video aria-label="行走 A 四向速度指令演示" controls muted playsinline preload="metadata"
+      poster="{inputs.walk_video_poster}" src="{inputs.walk_video_data_uri}"></video>
     <figcaption>{escape(inputs.walk_video_description)}</figcaption>
   </figure>
   </details>"""

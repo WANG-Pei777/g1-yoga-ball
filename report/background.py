@@ -209,11 +209,14 @@ def credits(inputs: ReportInputs) -> str:
     <li>训练端与验证端的逐步核对工具、耐久和力矩测试、定位辅助实验，以及本报告。</li>
   </ul>
   <h3>AI 工具</h3>
-  <p>上面这些内容是在 AI 工具协助下完成的。Claude Code 用于阅读 mjlab 源码、编写训练和验证程序、提交训练作业、排查问题、起草报告，并在最后一轮复核中修正观测错误、补充测试和重跑评测。
-  Claude 还协助核对了 v4 的训练来源。OpenAI Codex 用于审查观测和评测口径、逐回合比对、定位辅助、脚底受力检查、部署与训练源码整合、在 macOS 上复测和录像、新旧策略配对比较、更新报告和复现测试。
-  任务目标、验收要求，以及「不改权重、不放宽判定、保留失败记录」的原则由作者确定。</p>
+  <p>作者确定了任务目标和验收要求，要求评测时保留原始权重、保持判定标准、记录失败回合。</p>
+  <ul>
+    <li><strong>Claude Code</strong> 协助阅读 mjlab 源码、编写训练任务和初版验证程序、提交和跟踪训练及评测作业、修正训练脚底碰撞、核对 v4 训练来源、起草报告，并独立复核交付数据。</li>
+    <li><strong>OpenAI Codex</strong> 协助审查观测和评测口径、整合训练与部署代码、检查脚底受力、在 macOS 上复测和录像、逐回合比较两版策略、更新报告及验证复现步骤。</li>
+  </ul>
+  <p>项目还修正了传感器读取时序和指令历史，补做了耐久与力矩测试。现有记录能核对代码和结果，无法逐项确认这些早期改动由哪个 AI 工具协助完成。</p>
   <h3 id="repeat">如何复现</h3>
-  <p>不需要 GPU。安装 uv 和 Git 后，在随附源码包根目录依次运行下列命令。</p>
+  <p>复测不需要 GPU。安装 uv 和 Git 后，在仓库或配套交付包的根目录依次运行下列命令。首次安装依赖需要联网。第二份 G1 模型已随交付包提供，从 GitHub 取得源码时脚本会下载同一版本并校验文件。</p>
   <pre><code>uv sync --locked
 bash scripts/fetch_menagerie.sh
 uv run --locked python -m sim2sim.evaluate --policy checkpoints/{policy} --require-complete --out runs/check.json

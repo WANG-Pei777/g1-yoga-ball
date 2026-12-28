@@ -39,11 +39,14 @@ class ReportInputs:
   cross_platform: dict  # sim2sim.compare: Linux and macOS, old simulation code only.
   parity: dict
   video_data_uri: str
+  video_poster: str
   failure_video_data_uri: str
+  failure_video_poster: str
   failure_episode: dict
   paired: list[dict]
   video_description: str
   walk_video_data_uri: str | None
+  walk_video_poster: str | None
   walk_video_description: str
 
   @property
@@ -61,6 +64,15 @@ def _video_data_uri(path: Path) -> str:
   if not path.exists():
     raise FileNotFoundError(f"Missing video: {path}")
   return "data:video/mp4;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def _poster_data_uri(video: Path) -> str:
+  """Use the same-stem JPEG made by scripts/extract_posters.py. No decoder needed."""
+  path = video.with_suffix(".jpg")
+  jpeg = path.read_bytes()
+  if not jpeg.startswith(b"\xff\xd8") or not jpeg.endswith(b"\xff\xd9"):
+    raise ValueError(f"Invalid JPEG poster: {path}")
+  return "data:image/jpeg;base64," + base64.b64encode(jpeg).decode("ascii")
 
 
 def load_inputs(config_path: Path) -> ReportInputs:
@@ -115,11 +127,14 @@ def load_inputs(config_path: Path) -> ReportInputs:
     cross_platform=_load_json(root / config["cross_platform"]),
     parity=_load_json(root / config["parity"]),
     video_data_uri=_video_data_uri(root / config["video"]),
+    video_poster=_poster_data_uri(root / config["video"]),
     failure_video_data_uri=_video_data_uri(root / config["failure_video"]),
+    failure_video_poster=_poster_data_uri(root / config["failure_video"]),
     failure_episode=failure,
     paired=paired,
     video_description=config["video_description"],
     walk_video_data_uri=_video_data_uri(root / walk_video) if walk_video else None,
+    walk_video_poster=_poster_data_uri(root / walk_video) if walk_video else None,
     walk_video_description=config.get("walk_video_description", ""),
   )
   _check_consistency(inputs)

@@ -31,7 +31,19 @@ Unitree G1 人形机器人在瑜伽球上保持平衡：用 [mjlab](https://gith
 ## 1. 只验证结果（不需要 GPU）
 
 需要 macOS 或 Linux、[uv](https://docs.astral.sh/uv/) 和 git。uv 会自动安装 Python 3.12。当前结果是在 macOS（Apple M4）上得到的。
-请解压随附源码包后在项目根目录运行。远端 main 的 b6b5bf5 与本包不同，不能按远端版本复现这次整合。打开单文件报告无需网络，首次安装 Python 依赖需要网络。随附压缩包已包含验证所需的第二份 G1 模型。
+单文件报告下载到本地后可离线打开，包含视频和封面。首次安装 Python 依赖需要联网。请选择一种方式取得项目。
+
+- **私有仓库**　有读取权限时，运行以下命令取得 `main` 并记录版本。通过 Git 克隆或下载 GitHub 自动生成的源码包后，还需用下方脚本获取第二份 G1 模型。
+
+  ```bash
+  git clone --branch main https://github.com/WANG-Pei777/g1-yoga-ball.git
+  cd g1-yoga-ball
+  git rev-parse HEAD
+  ```
+
+- **配套交付包**　解压后进入 `g1-yoga-ball` 目录。包内另含第二份 G1 模型和 `SHA256SUMS`，可用 `shasum -a 256 -c SHA256SUMS` 校验。为缩小体积，交付包省略了历史版本的视频。
+
+两种方式都在项目根目录运行以下命令。请使用同一版本的代码、策略、评测记录和报告。
 
 ```bash
 uv sync --locked
@@ -39,7 +51,7 @@ bash scripts/fetch_menagerie.sh
 uv run --locked python -m pytest -q
 ```
 
-`fetch_menagerie.sh` 检查第二份 G1 模型的 XML、网格和许可文件，逐个核对 SHA-256。仅在缺少模型目录时从 GitHub 下载固定版本。以下命令都使用 `--require-complete`，缺少模型会终止。若省略此选项，默认评测会跳过 1 项稳健性和 3 项诊断，不能当作完整结果。轻量环境会跳过依赖 mjlab 的训练测试。
+`fetch_menagerie.sh` 检查第二份 G1 模型的 XML、网格和许可文件，逐个核对 SHA-256。仅在缺少模型目录时从 GitHub 下载固定版本。v3b 快速抽查和完整评测都使用 `--require-complete`，缺少模型会终止。若省略此选项，默认评测会跳过 1 项稳健性和 3 项诊断，不能当作完整结果。轻量环境会跳过依赖 mjlab 的训练测试。
 
 ### 快速抽查：122 回合
 
@@ -139,7 +151,9 @@ ff=$(uv run --locked python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg
 
 ### 报告用了哪些文件
 
-报告读取 [`report/report_config.json`](report/report_config.json) 列出的结果文件，说明见 [`results/README.md`](results/README.md)。重新生成：
+报告读取 [`report/report_config.json`](report/report_config.json) 列出的结果文件、三段视频和同名 JPEG 封面。封面分别取自站立第五次受推、失稳后仰和行走后退指令的画面，仅在播放前显示，不改变录像帧数和时长。
+
+如需核对封面，可运行 `uv run --locked python scripts/extract_posters.py --out runs/posters`，从发布的 MP4 重新抽帧到新目录。脚本拒绝覆盖已有文件。报告默认使用 `media/` 下的封面。数据说明见 [`results/README.md`](results/README.md)。可用下列命令重建报告。
 
 ```bash
 uv run --locked python -m report.build_report --out runs/report.html
