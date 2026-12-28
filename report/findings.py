@@ -260,6 +260,7 @@ def drift(inputs: ReportInputs) -> str:
 
 def paired_comparison(inputs: ReportInputs) -> str:
   nominal, corners, light, heavy = inputs.paired
+  delay = inputs.linux["delay"]
   total = sum(r["n"] for r in inputs.paired)
   policies = ("v3b", "v4")
 
@@ -289,7 +290,8 @@ def paired_comparison(inputs: ReportInputs) -> str:
   <p>共 {total} 对回合。两版使用同一台电脑、同一套验证程序和相同的随机种子，逐对比较。
   v3b 的回合来自前面的主评测，v4 在本机选取这四组条件做对照。表中「全程在 1 米内」还要求站满 60 秒。</p>
   <p>150 牛单推时，只有 v3b 站住的有 {heavy["v3b_only"]} 对，只有 v4 站住的有 {heavy["v4_only"]} 对。
-  单看成功次数，无法断定哪版抗推更好。每版只比较了一份训练结果，也无法把差异单独归因于脚底修正。</p>
+  单看成功次数，无法断定哪版抗推更好。</p>
+  <p>在 Linux 上另做的延迟测试中，v4 表现更好。不施加推力，让传感器读数和关节目标各晚 20 毫秒，v4 有 {delay["stand_v4.onnx", 0, 20, 20]}/100 次站满一分钟，v3b 是 {delay["stand_v3b.onnx", 0, 20, 20]}/100。两版都低于通过线。每版只比较了一份训练结果，无法把差异单独归因于脚底修正。</p>
 </section>"""
 
 

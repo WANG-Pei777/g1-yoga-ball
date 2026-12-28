@@ -196,6 +196,7 @@ def test_published_report_preserves_policy_order_and_hardware_caveats():
   assert "测试项目 v3b · 交付 v4 · 对照" in rows
   assert "四角着地 · 全程在 1 米内 89/100 96/100" in rows
   assert "150 牛单推 · 站满 15 秒 36/100 30/100" in rows
+  assert "v4 有 13/100 次站满一分钟，v3b 是 0/100" in comparison
   assert "从 100 次降到 94 次" in html
   assert "116.6 N·m" in html and "13 次至少一侧膝关节" in html
   assert "平均相差 1.20 米，单次最多相差 4.94 米" in html
