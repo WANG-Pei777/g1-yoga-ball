@@ -119,6 +119,10 @@ nav { display: flex; gap: .45rem 1.25rem; flex-wrap: wrap; font-size: .93rem; }
 nav a { text-underline-offset: .22em; }
 h2 { padding-top: .9rem; }
 video { aspect-ratio: 16 / 9; }
+.failure { border-left: 3px solid var(--warn); }
+@media (min-width: 48rem) {
+  .failure { display: grid; grid-template-columns: 3fr 2fr; align-items: center; gap: 1.25rem; }
+}
 .table-wrap { scrollbar-color: var(--ink-soft) var(--surface); }
 .table-wrap th:first-child { min-width: 7rem; }
 .table-wrap td:first-child:not(.num) { min-width: 9rem; }

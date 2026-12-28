@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from report.data import Evaluation, load_evaluation
+from report.paired import load_pair
 from sim2sim.compare import check_exact, compare
 
 
@@ -38,6 +39,9 @@ class ReportInputs:
   cross_platform: dict  # sim2sim.compare: Linux and macOS, old simulation code only.
   parity: dict
   video_data_uri: str
+  failure_video_data_uri: str
+  failure_episode: dict
+  paired: list[dict]
   video_description: str
   walk_video_data_uri: str | None
   walk_video_description: str
@@ -74,7 +78,15 @@ def load_inputs(config_path: Path) -> ReportInputs:
       for v in config[group]
     )
 
-  current = _load_json(root / config["versions"][-1]["evaluation"])
+  delivered = root / config["versions"][-1]["evaluation"]
+  current = _load_json(delivered)
+  paired = load_pair(root, delivered, root / config["paired_stand"])
+  failure, = (
+    ep for ep in current["episodes"]
+    if (ep["suite"], ep["label"], ep["seed"]) == ("push", "150N", 0)
+  )
+  if failure["survived"] or failure["failure_reason"] != "fell_off_ball":
+    raise ValueError("The recorded failure no longer matches the published push trial")
   quick = _load_json(root / config["quick"])
   quick_pairs = compare(current, quick, subset=True)
   check_exact(current, quick)
@@ -103,6 +115,9 @@ def load_inputs(config_path: Path) -> ReportInputs:
     cross_platform=_load_json(root / config["cross_platform"]),
     parity=_load_json(root / config["parity"]),
     video_data_uri=_video_data_uri(root / config["video"]),
+    failure_video_data_uri=_video_data_uri(root / config["failure_video"]),
+    failure_episode=failure,
+    paired=paired,
     video_description=config["video_description"],
     walk_video_data_uri=_video_data_uri(root / walk_video) if walk_video else None,
     walk_video_description=config.get("walk_video_description", ""),

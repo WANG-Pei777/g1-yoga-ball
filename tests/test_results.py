@@ -135,15 +135,25 @@ def test_torque_summary_matches_episodes_and_the_main_push_test():
       assert (e["survived"], e["survival_time"]) == (ref["survived"], ref["survival_time"])
 
 
-def test_report_regenerates_and_contains_both_videos():
+def test_report_regenerates_and_contains_all_videos():
   html = build(load_inputs(ROOT / "report/report_config.json"))
 
   assert html == (ROOT / "report/report.html").read_text()
   videos = re.findall(r'src="data:video/mp4;base64,([^"]+)"', html)
-  assert len(videos) == 2
-  for name, data in zip(["stand_v3b", "walk_v2"], videos, strict=True):
-    expected = (ROOT / f"media/{name}_demo_small.mp4").read_bytes()
+  names = ["stand_v3b_demo_small", "stand_v3b_failure", "walk_v2_demo_small"]
+  for name, data in zip(names, videos, strict=True):
+    expected = (ROOT / f"media/{name}.mp4").read_bytes()
     assert base64.b64decode(data, validate=True) == expected
+
+
+def test_report_links_and_comparison_are_visible():
+  html = (ROOT / "report/report.html").read_text()
+  targets = re.findall(r' id="([^"]+)"', html)
+  assert len(set(targets)) == len(targets)
+  assert set(re.findall(r'href="#([^"]+)"', html)) <= set(targets)
+  visible = re.sub(r"<details\b.*?</details>", "", html, flags=re.DOTALL)
+  assert 'id="failure"' in visible and 'id="comparison"' in visible
+  assert all(s in visible for s in ("5.44 秒", "17.51 米", "4.65 米", "96/100", "30/100"))
 
 
 @pytest.mark.parametrize("name", ["stand_v3b", "walk_v2"])

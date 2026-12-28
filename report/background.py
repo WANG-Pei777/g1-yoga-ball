@@ -162,7 +162,7 @@ def limitations(inputs: ReportInputs) -> str:
   </ul>
   <h3>上真机前</h3>
   <ol>
-    <li><strong>核验修正后的训练结果。</strong>跟踪两类脚底在运动中的实际受力，在同一验证条件下对比新旧策略。</li>
+    <li><strong>核验训练时脚底如何受力。</strong>已在原生仿真中对比新旧策略。还需在 GPU 训练环境中跟踪两种脚底同时受力的频率，并分别重复训练，区分脚底改动与训练随机性的影响。</li>
     <li><strong>测量真实的球和电机。</strong>测球的重量、直径、滚动阻力和压缩刚度；测踝、膝、髋关节的实际刚度、延迟和摩擦，再调整训练范围。</li>
     <li><strong>在会变形的球上测试。</strong>先在仿真里加入球的形变，确认策略不失效。</li>
     <li><strong>接入宇树官方接口。</strong>用 unitree_mujoco 和 unitree_sdk2 走一遍与真机相同的通信链路，确认机载计算机能稳定跑 50 Hz。</li>
@@ -210,7 +210,7 @@ def credits(inputs: ReportInputs) -> str:
   </ul>
   <h3>AI 工具</h3>
   <p>上面这些内容是在 AI 工具协助下完成的。Claude Code 用于阅读 mjlab 源码、编写训练和验证程序、提交训练作业、排查问题、起草报告，并在最后一轮复核中修正观测错误、补充测试和重跑评测。
-  OpenAI Codex 用于审查观测和评测口径、逐回合比对、定位辅助、脚底受力检查、部署与训练源码整合、在 macOS 上复测和录像、更新报告和复现测试。
+  Claude 还协助核对了 v4 的训练来源。OpenAI Codex 用于审查观测和评测口径、逐回合比对、定位辅助、脚底受力检查、部署与训练源码整合、在 macOS 上复测和录像、新旧策略配对比较、更新报告和复现测试。
   任务目标、验收要求，以及「不改权重、不放宽判定、保留失败记录」的原则由作者确定。</p>
   <h3 id="repeat">如何复现</h3>
   <p>不需要 GPU。安装 uv 和 Git 后，在随附源码包根目录依次运行下列命令。</p>
@@ -219,7 +219,7 @@ bash scripts/fetch_menagerie.sh
 uv run --locked python -m sim2sim.evaluate --policy checkpoints/{policy} --require-complete --out runs/check.json
 uv run --locked python scripts/verify_eval.py --task stand --policy checkpoints/{policy} --results runs/check.json --require-current
 uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json</code></pre>
-  <p>完整评测 {final.total_episodes} 个回合。另在解压目录内独立抽查了 {inputs.quick_count} 个回合，全部记录字段与对应的主评测回合一致。快速抽查、耐久、力矩和定位辅助的命令见 README。</p>
+  <p>完整评测 {final.total_episodes} 个回合。另在解压目录内独立抽查了 {inputs.quick_count} 个回合，全部记录字段与对应的主评测回合一致。快速抽查、版本对照、失稳回放、耐久、力矩和定位辅助的命令见 README。</p>
   {_cross_platform(inputs)}
 </section>
 <footer>策略文件 SHA-256：<code>{final.policy_sha256}</code><br>

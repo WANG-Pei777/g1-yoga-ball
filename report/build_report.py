@@ -24,6 +24,7 @@ def build(inputs: ReportInputs) -> str:
     background.sim2sim(inputs),
     findings.standing(inputs),
     findings.drift(inputs),
+    findings.paired_comparison(inputs),
     findings.endurance_and_torque(inputs),
     findings.walking_and_position_hold(inputs),
     background.problems(inputs),

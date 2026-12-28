@@ -3,6 +3,8 @@
   "date": "2026 年 12 月 28 日",
   "repo_url": "https://github.com/WANG-Pei777/g1-yoga-ball",
   "video": "media/stand_v3b_demo_small.mp4",
+  "failure_video": "media/stand_v3b_failure.mp4",
+  "paired_stand": "results/v4/stand_v4_selected.json",
   "video_description": "标准条件，种子 0。第 12、22、32、42、52 秒各推一次，方向依次为 0°、90°、180°、270°、45°，每次 100 N、0.2 秒。每次推完后，右上角的文字会多留约 1 秒，注明这次推力已结束。",
   "hold": "results/position_hold.json",
   "parity": "results/parity_stand_v3b.json",

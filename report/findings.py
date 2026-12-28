@@ -61,9 +61,10 @@ def header(inputs: ReportInputs) -> str:
   这段时间内，球心离起点最远平均 {nominal.mean_max_ball_excursion:.2f} 米。机器人从球顶起步，还没有上过真机。<br>
   单次水平推力持续 0.2 秒，每回合共 15 秒。用 100 牛推，{final.row("push", "100N").successes}/{final.row("push", "100N").episodes} 次站到测试结束。加到 150 牛，只剩 {final.row("push", "150N").successes}/{final.row("push", "150N").episodes} 次。</p>
   {sections.summary_tiles(final)}
-  <p class="callout">本次交付 <strong>stand_v3b</strong>。它在脚底接触代码修正前训练。下文使用修正后的场景重新验证同一份策略，未采用 v4 的结果。
+  <p class="callout">本次交付 <strong>stand_v3b</strong>。它在脚底接触代码修正前训练，以上结果来自修正后场景的复测。
+  修正后重训的 v4 也能站满一分钟，但标准条件下离起点更远。<a href="#comparison">查看两版对照</a>。<br>
   复现请用随附源码包，<a href="{url}">项目仓库</a>需要访问权限，版本也可能不同。</p>
-  <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#drift">漂移</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
+  <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
 </header>"""
 
 
@@ -156,6 +157,13 @@ def standing(inputs: ReportInputs) -> str:
   <figure>{sections.push_chart([(inputs.final.name, final)])}
   <figcaption>横轴是推力冲量，纵轴是到回合结束仍站在球上的比例。鼠标悬停在圆点上可以看到具体次数。</figcaption></figure>
   {sections.push_table(final)}
+  <h3 id="failure">一次没站住的回合</h3>
+  <figure class="failure">
+    <video aria-label="150 牛单推失稳回放" controls muted playsinline preload="metadata" src="{inputs.failure_video_data_uri}"></video>
+    <figcaption>第 5 秒，躯干受到 150 牛的水平推力，持续 {final.push_duration_s} 秒。
+    第 {inputs.failure_episode["survival_time"]:.2f} 秒，骨盆离球顶不足 45 厘米，仿真随即停止。画面到判定失败为止，没有继续模拟落地过程。<br>
+    这是主评测中该档第一回合（种子 {inputs.failure_episode["seed"]}）的原速重放，使用相同参数重新渲染，未重复计数。</figcaption>
+  </figure>
 </section>"""
 
 
@@ -179,6 +187,42 @@ def drift(inputs: ReportInputs) -> str:
   <figcaption>交付策略 {long["episodes"]} 次 {long["duration_cap"] / 60:.0f} 分钟测试的球心轨迹俯视图，起点对齐到中心，圆点是结束位置，绿圈是 1 米范围。
   离起点最远平均 {long["mean_max_excursion"]:.1f} 米，最大 {long["max_excursion"]:.1f} 米。</figcaption></figure>
   <p>这里的最大值只覆盖已测样本，不能用来确定真机的安全场地半径。加上定位能改善多少，见后面的补充实验。</p>
+</section>"""
+
+
+def paired_comparison(inputs: ReportInputs) -> str:
+  nominal, corners, light, heavy = inputs.paired
+  total = sum(r["n"] for r in inputs.paired)
+  policies = ("v3b", "v4")
+
+  def count(title: str, case: dict, field: str = "survived") -> tuple[str, ...]:
+    return (title, *(f'{case[p][field]}/{case["n"]}' for p in policies))
+
+  def distance(title: str, case: dict, digits: int) -> tuple[str, ...]:
+    return (title, *(f'{case[p]["mean_excursion"]:.{digits}f} 米' for p in policies))
+
+  rows = [
+    count("标准脚底 · 站满 60 秒", nominal),
+    distance("标准脚底 · 平均最远偏移", nominal, 2),
+    count("标准脚底 · 全程在 1 米内", nominal, "within"),
+    count("四角着地 · 站满 60 秒", corners),
+    distance("四角着地 · 平均最远偏移", corners, 3),
+    count("四角着地 · 全程在 1 米内", corners, "within"),
+    count("100 牛单推 · 站满 15 秒", light),
+    count("150 牛单推 · 站满 15 秒", heavy),
+  ]
+  return f"""
+<section>
+  <h2 id="comparison">为什么交付 v3b</h2>
+  <p>修正脚底接触代码后，重新训练得到 v4。两版在标准脚底下都站住了，但 v4 平均最远偏移
+  {nominal["v4"]["mean_excursion"]:.2f} 米，v3b 为 {nominal["v3b"]["mean_excursion"]:.2f} 米。考虑到场地需求，本次保留 v3b。</p>
+  <p>换成每只脚只用四个角点接触球面，结果反过来。v4 更常留在起点 1 米以内。
+  两档推力都用标准脚底，每次推 0.2 秒。</p>
+  {sections.table(("测试项目", "v3b · 交付", "v4 · 对照"), rows)}
+  <p>共 {total} 对回合。两版使用同一台电脑、同一套验证程序和相同的随机种子，逐对比较。
+  v3b 的回合来自前面的主评测，v4 在本机选取这四组条件做对照。表中「全程在 1 米内」还要求站满 60 秒。</p>
+  <p>150 牛单推时，只有 v3b 站住的有 {heavy["v3b_only"]} 对，只有 v4 站住的有 {heavy["v4_only"]} 对。
+  单看成功次数，无法断定哪版抗推更好。每版只比较了一份训练结果，也无法把差异单独归因于脚底修正。</p>
 </section>"""
 
 

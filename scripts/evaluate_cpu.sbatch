@@ -39,6 +39,6 @@ trap 'rm -f "$stage/episodes.json"; rmdir "$stage"' EXIT
 uv run --locked --extra train python -m sim2sim.evaluate "$@" --policy "$POLICY" \
   --out "$stage/episodes.json" --workers "${SLURM_CPUS_PER_TASK}" --num-walk "$walk" --require-complete
 uv run --locked --extra train python scripts/verify_eval.py \
-  --results "$stage/episodes.json" --policy "$POLICY" --task "$task"
+  --results "$stage/episodes.json" --policy "$POLICY" --task "$task" --require-current
 ln "$stage/episodes.json" "$dest"
 echo "evaluation verified $dest"

@@ -7,10 +7,13 @@ Unitree G1 人形机器人在瑜伽球上保持平衡：用 [mjlab](https://gith
 
 - 报告（单文件，双击打开）：[`report/report.html`](report/report.html)
 - 连续演示视频（60 秒）[站立五推](media/stand_v3b_demo.mp4) · [四向行走](media/walk_v2_demo.mp4)
-- 交付的策略：[`checkpoints/stand_v3b.onnx`](checkpoints/)（站立）；`checkpoints/` 里还有此前各版和行走策略（ONNX，各约 1.6 MB）
+- [150 N 单推失稳回放](media/stand_v3b_failure.mp4)从起步录到第 5.44 秒判负
+- 主交付为 [`stand_v3b.onnx`](checkpoints/stand_v3b.onnx)。[v4 对照策略](checkpoints/stand_v4.onnx)和行走策略只用于实验
 - 全部评测原始数据：[`results/`](results/README.md)（每个回合一条记录）
 
-**交付状态**　主策略为 `stand_v3b`。训练时角点碰撞未生效。当前代码已重新启用角点并排除同侧膝部支架与脚底碰撞。训练通过抬高 15 mm 切换接触几何，运动中仍可能短暂混触。原生验证明确关闭未选中的几何。当前报告将旧策略在新场景下的复测和旧场景的历史成绩分开列出。没有把 v4 的训练结果归给 v3b。
+**为什么保留 v3b**　修正脚底接触后重训得到 v4。在同一台 Mac 的标准条件下，两版都 200/200 站满一分钟，球心平均最远偏移分别为 v3b 的 4.65 米和 v4 的 17.51 米。换成四角接触时，v4 有 96/100 次全程留在 1 米内，v3b 为 89/100。详见 [500 对回合的统计与复现](results/v4/README.md)。
+
+**训练限制**　v3b 训练时角点碰撞未生效。当前代码已重新启用角点并排除同侧膝部支架与脚底碰撞。训练通过抬高 15 mm 切换接触几何，运动中仍可能短暂混触。原生验证明确关闭未选中的几何。新场景复测和旧场景历史数据分开统计。
 
 ### 本包的复测结果
 
@@ -23,7 +26,7 @@ Unitree G1 人形机器人在瑜伽球上保持平衡：用 [mjlab](https://gith
 | 补测更软的脚与球、球与地接触 | 100/100，平均最远偏移 17.59 米 |
 | 标准条件 10 分钟耐久 | 20/20，平均最远偏移 5.06 米，最大 5.86 米 |
 
-旧 Linux 记录的 30 N·s 为 34/100，平均最远偏移 6.32 米。两者使用的观测时序和平台不同。保留同步观测后，在本机更新验证场景与部署代码，2,800 条主评测记录与同步版旧场景一致。源码未提交，复现依据见 [结果说明](results/README.md) 和包内 `SHA256SUMS`。
+旧 Linux 记录的 30 N·s 为 34/100，平均最远偏移 6.32 米。两者使用的观测时序和平台不同。保留同步观测后，在本机更新验证场景与部署代码，2,800 条主评测记录与同步版旧场景一致。评测早于本地整合提交，存档保留运行时的 Git 状态。复现依据见 [结果说明](results/README.md) 和包内 `SHA256SUMS`。
 
 ## 1. 只验证结果（不需要 GPU）
 
@@ -44,6 +47,16 @@ uv run --locked python -m pytest -q
 uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --num-stand 5 --num-robust 3 --num-push 10 --num-diag 0 --require-complete --out runs/quick.json
 uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/quick.json --subset
 ```
+
+### v4 对照复测（可选，500 回合）
+
+```bash
+mkdir -p runs
+uv run --locked python scripts/check_selected.py checkpoints/stand_v4.onnx runs/stand_v4_selected.json --workers 8
+uv run --locked python -m sim2sim.compare results/v4/stand_v4_selected.json runs/stand_v4_selected.json
+```
+
+只跑标准、角点、100 N 和 150 N 单推四组。v3b 对应回合已包含在主评测内。相同平台可在比较命令后加 `--exact` 逐字段核验。报告生成时会核对两份策略、场景、验证程序、参数、回合数及种子。
 
 ### 完整评测：2,800 回合
 
@@ -96,7 +109,7 @@ uv run --locked python -m scripts.audit_feet --policy checkpoints/stand_v3b.onnx
 uv run --locked python -m sim2sim.play --policy checkpoints/stand_v3b.onnx
 ```
 
-macOS 上把 `python` 换成 `mjpython`。没有显示器的服务器录像前要设置 `export MUJOCO_GL=egl`（有 GPU）或 `osmesa`。报告里两段视频的录制命令：
+macOS 上看交互画面时，把 `python` 换成 `mjpython`。没有显示器的服务器录像前要设置 `export MUJOCO_GL=egl`（有 GPU）或 `osmesa`。以下命令录制两段一分钟的演示。
 
 ```bash
 uv run --locked python -m sim2sim.record --policy checkpoints/stand_v3b.onnx --out runs/stand_v3b_demo.mp4 --duration 60 --require-full-duration --push 12:100:0 --push 22:100:90 --push 32:100:180 --push 42:100:270 --push 52:100:45
@@ -109,6 +122,17 @@ uv run --locked python -m sim2sim.record --policy checkpoints/walk_v2.onnx --out
 for tag in stand_v3b walk_v2; do
   uv run --locked python -c 'import imageio_ffmpeg,subprocess,sys; subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-n","-i",sys.argv[1],"-vf","scale=960:540","-an","-c:v","libx264","-crf","30","-preset","medium","-threads","2","-pix_fmt","yuv420p","-movflags","+faststart",sys.argv[2]],check=True)' runs/${tag}_demo.mp4 runs/${tag}_demo_small.mp4
 done
+```
+
+### 重放一次失败
+
+以下命令重放主评测中 150 N 单推组的第一个回合。角度取自该回合的随机推力，15 秒为时间上限。该次在第 5.44 秒触发 `fell_off_ball`，录制随即结束。报告和仓库使用同一份 164 帧视频，只做压缩转码。重放不增加评测次数。
+
+```bash
+mkdir -p runs
+uv run --locked python -m sim2sim.record --policy checkpoints/stand_v3b.onnx --condition nominal --seed 0 --duration 15 --push 5:150:6.008544838966494 --title 'G1 stand_v3b | 150 N push | seed 0 | failure replay, uncut' --out runs/stand_v3b_failure.mp4
+ff=$(uv run --locked python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg_exe())')
+"$ff" -nostdin -n -xerror -loglevel error -i runs/stand_v3b_failure.mp4 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -movflags +faststart -an runs/stand_v3b_failure_small.mp4
 ```
 
 ### 报告用了哪些文件
