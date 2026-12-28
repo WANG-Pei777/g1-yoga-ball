@@ -57,11 +57,11 @@ def header(inputs: ReportInputs) -> str:
   delay = inputs.sensor_delay["summary"]["both_delay_20ms"]
   return f"""
 <header>
-  <p class="meta">宇树 G1 &nbsp; / &nbsp; MuJoCo 仿真验证 &nbsp; / &nbsp; {escape(inputs.author)} · {escape(inputs.date)}</p>
-  <h1>G1 能站在瑜伽球上，但会随球移动</h1>
-  <p class="lead">在直径 90 厘米、可以自由滚动的刚性球上，G1 有 {nominal.successes}/{nominal.episodes} 次站满一分钟。
-  这段时间内，球心离起点最远平均 {nominal.mean_max_ball_excursion:.2f} 米。机器人从球顶起步，还没有上过真机。<br>
-  单推测试每回合最多 15 秒。用 100 牛的力水平推 0.2 秒，{final.row("push", "100N").successes}/{final.row("push", "100N").episodes} 次站到测试结束。加到 150 牛，降至 {final.row("push", "150N").successes}/{final.row("push", "150N").episodes} 次。</p>
+  <p class="meta">MuJoCo 仿真验证　{escape(inputs.author)}　<time>{escape(inputs.date)}</time></p>
+  <h1>G1 站稳了，瑜伽球还在滚</h1>
+  <p class="lead">在仿真里，宇树 G1 从直径 90 厘米的刚性球顶起步，靠小碎步维持平衡。
+  标准测试中，{nominal.successes}/{nominal.episodes} 次站满了一分钟，但机器人不能把球停在原地。每次取球心离起点最远的距离，平均为 {nominal.mean_max_ball_excursion:.2f} 米。</p>
+  <p>以下都是仿真结果。<strong>真机测试为零。</strong>机器人还不会自己上球、下球或在跌倒时保护自己。</p>
   {sections.summary_tiles(final)}
   <p class="callout warn"><strong>没有外力推搡，延迟也会让机器人失稳。</strong>传感器读数和关节目标各晚 20 毫秒时，{delay["survived"]}/{delay["episodes"]} 次站满一分钟，平均站立 {delay["mean_survival_time"]:.2f} 秒。<a href="#delay">查看四组对照</a>。</p>
   <p class="callout">本次交付 <strong>stand_v3b</strong>。它在脚底接触代码修正前训练，以上结果来自修正后场景的复测。
@@ -131,6 +131,11 @@ def _credibility(final: Evaluation) -> str:
 
 def _delay_comparison(inputs: ReportInputs) -> str:
   data = inputs.sensor_delay
+  linux = inputs.linux["delay"]
+
+  def wins(force, ms):
+    return linux["stand_v3b.onnx", force, ms, 0]
+
   rows = []
   for name, title in (
     ("nominal", "无额外延迟"),
@@ -144,7 +149,9 @@ def _delay_comparison(inputs: ReportInputs) -> str:
   <h3 id="delay">如果读数和动作都慢一步</h3>
   <p>策略每 20 毫秒更新一次。我们分别让传感器读数和关节目标晚一个周期，再把两种延迟叠加。四组使用同样的 {len(data["seeds"])} 个初始状态，无推力，每次最多 60 秒。</p>
   {sections.table(("延迟加在哪里", "站满一分钟", "平均站立时长"), rows)}
-  <p>这组补测单列，前两组复用了主评测的条件和种子。传感器延迟只影响策略输入，关节控制器仍每 2 毫秒读取当前角度和速度。只测了这四种固定延迟，无法从中确定真机能承受的延迟上限。</p>"""
+  <p>上表来自 Mac，前两组沿用主评测条件和种子。训练时，关节目标随机延迟 0–20 毫秒。这里的延迟是固定的，关节控制器仍每 2 毫秒读取当前角度和速度。</p>
+  <p><strong>静站看不出的影响，受推时会显现。</strong>在 Linux 上另做对照，每组 100 次。关节目标晚 20 毫秒时，无推力仍有 {wins(0, 20)} 次站满一分钟。用 150 牛的力推 0.2 秒后，站到第 15 秒的次数从 {wins(150, 0)} 次降到 {wins(150, 20)} 次。</p>
+  <p>只延迟关节目标、没有外力时，延迟 32、36 和 40 毫秒，分别有 {wins(0, 32)}、{wins(0, 36)} 和 {wins(0, 40)} 次站满一分钟。真机的信号会有抖动，也可能丢失。这些仿真数字不能用来设定真机的延迟上限。</p>"""
 
 
 def _push_duration_note(inputs: ReportInputs) -> str:
@@ -266,8 +273,7 @@ def paired_comparison(inputs: ReportInputs) -> str:
   <h2 id="comparison">为什么交付 v3b</h2>
   <p>修正脚底接触代码后，重新训练得到 v4。两版在标准脚底下都站住了，但 v4 平均最远偏移
   {nominal["v4"]["mean_excursion"]:.2f} 米，v3b 为 {nominal["v3b"]["mean_excursion"]:.2f} 米。考虑到场地需求，本次保留 v3b。</p>
-  <p>换成每只脚只用四个角点接触球面，结果反过来。v4 更常留在起点 1 米以内。
-  两档推力都用标准脚底，每次推 0.2 秒。</p>
+  <p>换成每只脚四个角点接触球面后，{corners["n"]} 对回合中，只有 v4 全程留在起点 1 米内的有 {corners["v4_only_within"]} 对，只有 v3b 做到的有 {corners["v3b_only_within"]} 对。还需要重复训练才能判断这个差别是否稳定。两档推力测试都用标准脚底，每次推 0.2 秒。</p>
   {sections.table(("测试项目", "v3b · 交付", "v4 · 对照"), rows)}
   <p>共 {total} 对回合。两版使用同一台电脑、同一套验证程序和相同的随机种子，逐对比较。
   v3b 的回合来自前面的主评测，v4 在本机选取这四组条件做对照。表中「全程在 1 米内」还要求站满 60 秒。</p>

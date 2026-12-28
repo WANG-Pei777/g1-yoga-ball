@@ -178,7 +178,10 @@ def load_pair(root: Path, ref: Path, cand: Path) -> list[dict]:
     a, b = reference[case], candidate[case]
     left = {seed for seed in a if a[seed]["survived"]}
     right = {seed for seed in b if b[seed]["survived"]}
+    near_a = {i for i in left if a[i]["max_ball_excursion"] <= 1.0}
+    near_b = {i for i in right if b[i]["max_ball_excursion"] <= 1.0}
     rows.append({
+      "v3b_only_within": len(near_a - near_b), "v4_only_within": len(near_b - near_a),
       "suite": case[0], "condition": case[1], "n": n,
       "v3b": _stats(a), "v4": _stats(b),
       "v3b_only": len(left - right), "v4_only": len(right - left),

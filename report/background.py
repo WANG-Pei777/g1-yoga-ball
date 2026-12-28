@@ -10,14 +10,14 @@ from report.sections import pct
 def _training_details() -> str:
   return """
   <details><summary>策略怎么训练，机器人能感知什么</summary>
-  <p>我们用强化学习训练机器人。它在仿真里反复试错，站得久、站得稳就得分，掉下来就重来。</p>
+  <p>我们采用现有的强化学习算法 PPO 训练一个小型神经网络。机器人在仿真里反复试错，站得久、站得稳就得分，掉下来就重来。</p>
   <div class="flow">
     <div><strong>搭建场景</strong><span>G1 机器人（29 个关节）、一个空心球（直径 90 厘米、2.5 公斤）和地面。每次从球顶附近出发。</span></div>
     <div><strong>大规模试错</strong><span>4096 个机器人同时在 GPU 上练习。6000 轮累计约 5.9 亿个控制步。</span></div>
     <div><strong>导出策略</strong><span>小型神经网络（约 1.6 MB）每秒给出 50 组动作。控制程序将各关节的调整量按比例加到默认站姿上，得到 29 个目标角度。</span></div>
     <div><strong>换环境验证</strong><span>把同一个网络接到独立编写的 MuJoCo 程序上，在多种条件下测试几千次。</span></div>
   </div>
-  <p>策略的输入是身体角速度、重力方向、关节角度和速度、上一步的动作，以及一个速度指令（站立时恒为零），各保留最近 5 次（0.1 秒）。
+  <p>策略的输入是身体角速度、重力方向、关节角度和速度、上一步的动作，以及一个速度指令（站立时恒为零），各保留最近 5 次，采样间隔 20 毫秒。
   它看不到球，也没有对地位置和对地线速度信息。</p></details>"""
 
 
@@ -37,18 +37,20 @@ def _setup_table(inputs: ReportInputs) -> str:
 
 def _parity(inputs: ReportInputs) -> str:
   parity = inputs.parity
+  gpu = [e["one_step_error"]["metadata_action_scale"]["gyro_synced"] for e in inputs.linux["gpu"]]
   rounded, exact = (
     parity["one_step_error"]["metadata_action_scale"], parity["one_step_error"]["exact_action_scale"]
   )
   return f"""
   <h3>从相同状态出发，误差有多大</h3>
-  <p>这次只核对站立任务。两端都用 CPU，步长 5 毫秒，胶囊脚底，零速度指令，没有随机延迟。
-  连续记录 {parity["control_steps"]} 个控制步，第一次输入的最大分量差为 {parity["divergence"][0]["obs"]:.2g}。这项核对没有覆盖 GPU 或行走指令。</p>
+  <p>先在 CPU 上核对站立任务。两端都用 5 毫秒步长和胶囊脚底，速度指令为零，关闭随机延迟。
+  连续记录 {parity["control_steps"]} 个控制步，第一次输入的最大分量差为 {parity["divergence"][0]["obs"]:.2g}。没有测试行走指令。</p>
   <p>再从训练端存下的状态出发，每次只走 20 毫秒，逐次比较 {parity["paired_transitions"]} 对结果。
   同步读取传感器后，角速度最大分量差的中位数由 {rounded["gyro_stale"]["median"]:.2g} 降到 {rounded["gyro_synced"]["median"]:.2g} rad/s。</p>
   <p>使用策略文件里的动作缩放系数时，位置状态向量的最大分量差中位数为 {rounded["qpos"]["median"]:.2g}。
   在对照实验中改用训练配置原始精度后为 {exact["qpos"]["median"]:.2g}。向量含位置、四元数及关节角，不能把这个差值换算成距离。
-  正式评测保留文件原值。各自连续运行时轨迹仍会分开，到记录的最后一个控制步，位置状态向量最大分量差为 {parity["divergence"][-1]["qpos"]:.3g}。</p>"""
+  正式评测保留文件原值。各自连续运行时轨迹仍会分开，到记录的最后一个控制步，位置状态向量最大分量差为 {parity["divergence"][-1]["qpos"]:.3g}。</p>
+  <p>另在 Linux 上把训练端换成 GPU，验证端仍用 CPU。用同一份策略核对两次，每次 {inputs.linux["gpu"][0]["paired_transitions"]} 对。同步后，角速度最大分量差的中位数分别为 {gpu[0]["median"]:.3g} 和 {gpu[1]["median"]:.3g} rad/s，最大值分别为 {gpu[0]["max"]:.3g} 和 {gpu[1]["max"]:.3g} rad/s。两次结果也有差别，不能保证长时间运行时动作一致。</p>"""
 
 
 def sim2sim(inputs: ReportInputs) -> str:
@@ -181,7 +183,7 @@ def _cross_platform(inputs: ReportInputs) -> str:
   return f"""
   <p>修正前的程序在 Linux 和 macOS 上各跑过一遍，{replay["compared"]} 个回合里有 {same} 个的成败一致。
   成败一致不等于轨迹一致：两台电脑上同一回合的最远偏移，标准条件平均相差 {groups["stand", "nominal"]["mae"]:.2f} 米，多项叠加平均相差 {groups["robustness", "combined_hard"]["mae"]:.2f} 米，单个回合最多相差 {largest:.2f} 米。
-  本报告的新场景复测在 macOS（{escape(final.software["machine"])}）上完成，尚未做同版本跨平台核对。</p>"""
+  本报告的新场景复测在 macOS（{escape(final.software["machine"])}）上完成，用相同版本在 Linux 复跑交付策略的 {inputs.linux["quick"]["compared"]} 个抽查回合，成败或失败原因有 {len(inputs.linux["quick"]["changed_outcomes"])} 个不同。v4 的 {inputs.linux["v4"]["compared"]} 个回合里有 {len(inputs.linux["v4"]["changed_outcomes"])} 个不同。</p>"""
 
 
 def credits(inputs: ReportInputs) -> str:
@@ -210,15 +212,15 @@ def credits(inputs: ReportInputs) -> str:
   <h3>AI 工具</h3>
   <p>作者确定了任务目标和验收要求，要求评测时保留原始权重、保持判定标准、记录失败回合。</p>
   <ul>
-    <li><strong>Claude Code</strong> 协助阅读 mjlab 源码、编写训练任务和初版验证程序、提交和跟踪训练及评测作业、修正训练脚底碰撞、核对 v4 训练来源、起草报告，并独立复核交付数据。</li>
-    <li><strong>OpenAI Codex</strong> 协助审查观测和评测口径、整合训练与部署代码、检查脚底受力、在 macOS 上复测和录像、逐回合比较两版策略、更新报告及验证复现步骤，补测传感器读数与关节目标分别延迟的影响。</li>
+    <li><strong>Claude Code</strong> 协助阅读 mjlab 源码、编写训练任务和初版验证程序、提交和跟踪训练及评测作业、修正训练脚底碰撞、核对 v4 训练来源、起草报告，并编写延迟扫描程序，在 Linux 上复核交付数据。</li>
+    <li><strong>OpenAI Codex</strong> 协助审查观测和评测口径、整合训练与部署代码、检查脚底受力、在 macOS 上复测和录像、逐回合比较两版策略、更新报告及验证复现步骤，复核 Linux 依赖和 GPU 对拍，补测传感器读数与关节目标分别延迟的影响。</li>
   </ul>
   <p>项目还修正了传感器读取时序和指令历史，补做了耐久与力矩测试。现有记录能核对代码和结果，无法逐项确认这些早期改动由哪个 AI 工具协助完成。</p>
   <h3 id="repeat">如何复现</h3>
   <p>复测不需要 GPU。安装 uv 和 Git 后，在仓库或配套交付包的根目录依次运行下列命令。首次安装依赖需要联网。第二份 G1 模型已随交付包提供，从 GitHub 取得源码时脚本会下载同一版本并校验文件。</p>
   <pre><code>uv sync --locked
 bash scripts/fetch_menagerie.sh
-uv run --locked python -m sim2sim.evaluate --policy checkpoints/{policy} --require-complete --out runs/check.json
+uv run --locked python -m sim2sim.evaluate --policy checkpoints/{policy} --workers 4 --require-complete --out runs/check.json
 uv run --locked python scripts/verify_eval.py --task stand --policy checkpoints/{policy} --results runs/check.json --require-current
 uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json</code></pre>
   <p>完整评测 {final.total_episodes} 个回合。另在解压目录内独立抽查了 {inputs.quick_count} 个回合，全部记录字段与对应的主评测回合一致。快速抽查、版本对照、延迟补测、失稳回放、耐久、力矩和定位辅助的命令见 README。</p>

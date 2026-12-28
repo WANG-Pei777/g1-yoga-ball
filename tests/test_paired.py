@@ -27,6 +27,8 @@ def test_local_paired_results(tmp_path):
     ("push", "100N", 100), ("push", "150N", 100),
   ]
   fields = {"suite", "condition", "n", "v3b", "v4", "v3b_only", "v4_only"}
+  fields.update(("v3b_only_within", "v4_only_within"))
+  assert (rows[1]["v3b_only_within"], rows[1]["v4_only_within"]) == (4, 11)
   assert all(set(r) == fields for r in rows)
   assert [(r["v3b"]["survived"], r["v4"]["survived"]) for r in rows] == [
     (200, 200), (100, 100), (100, 99), (36, 30),

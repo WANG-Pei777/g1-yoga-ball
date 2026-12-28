@@ -114,6 +114,7 @@ main > *, section > *, header > *, details > * { min-width: 0; }
 h2, h3 { scroll-margin-top: 1.5rem; }
 header { border-top: 4px solid var(--accent); padding-top: 1rem; }
 header .meta { color: var(--accent); font-weight: 600; }
+header time { white-space: nowrap; }
 header .lead { font-size: 1.16rem; max-width: 45rem; }
 nav { display: flex; gap: .45rem 1.25rem; flex-wrap: wrap; font-size: .93rem; }
 nav a { text-underline-offset: .22em; }
@@ -142,8 +143,8 @@ tr:hover { background-color: var(--bg); }
 @media (max-width: 38rem) {
   body { font-size: 15px; } main { padding: 1.1rem .9rem 3rem; gap: 1.9rem; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-  .tile { padding: .68rem; } .tile:last-child { grid-column: 1 / -1; }
-  .tile:last-child .note { display: none; } .tile .value { font-size: 1.4rem; }
+  .tile { padding: .68rem; }
+  .tile .value { font-size: 1.4rem; }
   figure { padding: .55rem; overflow-x: auto; } figure > video { min-width: 0; }
   .chart:not(.square):not(:has(.marker)) { min-width: 32rem; }
   .chart:has(.marker) text { font-size: 19px; }
@@ -168,12 +169,12 @@ tr:hover { background-color: var(--bg); }
 <main>
 
 <header>
-  <p class="meta">宇树 G1 &nbsp; / &nbsp; MuJoCo 仿真验证 &nbsp; / &nbsp; 王佩 · 2026 年 12 月 28 日</p>
-  <h1>G1 能站在瑜伽球上，但会随球移动</h1>
-  <p class="lead">在直径 90 厘米、可以自由滚动的刚性球上，G1 有 200/200 次站满一分钟。
-  这段时间内，球心离起点最远平均 4.65 米。机器人从球顶起步，还没有上过真机。<br>
-  单推测试每回合最多 15 秒。用 100 牛的力水平推 0.2 秒，100/100 次站到测试结束。加到 150 牛，降至 36/100 次。</p>
-  <div class="tiles"><div class="tile"><span class="label">保持平衡满 60 秒</span><span class="value">200/200</span><span class="note">平均站立 60.0 秒，到 60 秒即停表</span></div><div class="tile"><span class="label">已测档位中成功率至少 95% 的最高设定冲量</span><span class="value">20 N·s</span><span class="note">100 N 推 0.2 秒，100/100 次没有掉下来</span></div><div class="tile"><span class="label">全程留在起点 1 米内</span><span class="value">0/200</span><span class="note">60 秒内离起点最远平均 4.65 米</span></div><div class="tile"><span class="label">主评测回合数</span><span class="value">2800</span><span class="note">全部是仿真，每回合都有记录</span></div><div class="tile"><span class="label">真机测试</span><span class="value">0 次</span><span class="note">还没有上过真机</span></div></div>
+  <p class="meta">MuJoCo 仿真验证　王佩　<time>2026 年 12 月 28 日</time></p>
+  <h1>G1 站稳了，瑜伽球还在滚</h1>
+  <p class="lead">在仿真里，宇树 G1 从直径 90 厘米的刚性球顶起步，靠小碎步维持平衡。
+  标准测试中，200/200 次站满了一分钟，但机器人不能把球停在原地。每次取球心离起点最远的距离，平均为 4.65 米。</p>
+  <p>以下都是仿真结果。<strong>真机测试为零。</strong>机器人还不会自己上球、下球或在跌倒时保护自己。</p>
+  <div class="tiles"><div class="tile"><span class="label">站满一分钟</span><span class="value">200/200</span><span class="note">平均站立 60.0 秒，限时 60 秒</span></div><div class="tile"><span class="label">球心全程在起点 1 米内</span><span class="value">0/200</span><span class="note">平均最远偏移 4.65 米</span></div><div class="tile"><span class="label">水平推 100 牛</span><span class="value">100/100</span><span class="note">推 0.2 秒，站到第 15 秒</span></div><div class="tile"><span class="label">水平推 150 牛</span><span class="value">36/100</span><span class="note">推 0.2 秒，站到第 15 秒</span></div></div>
   <p class="callout warn"><strong>没有外力推搡，延迟也会让机器人失稳。</strong>传感器读数和关节目标各晚 20 毫秒时，0/20 次站满一分钟，平均站立 10.27 秒。<a href="#delay">查看四组对照</a>。</p>
   <p class="callout">本次交付 <strong>stand_v3b</strong>。它在脚底接触代码修正前训练，以上结果来自修正后场景的复测。
   修正后重训的 v4 也能站满一分钟，但标准条件下离起点更远。<a href="#comparison">查看两版对照</a>。<br>
@@ -203,23 +204,24 @@ tr:hover { background-color: var(--bg); }
   <p>站立表里的对照组和标准组都在原生 MuJoCo 上运行。对照组沿用训练时的步长、关节控制和求解参数。两组同时改变了多项设置，无法单独看出某一项的影响。</p></details>
   <details><summary>两套程序的逐步核对</summary>
   <h3>从相同状态出发，误差有多大</h3>
-  <p>这次只核对站立任务。两端都用 CPU，步长 5 毫秒，胶囊脚底，零速度指令，没有随机延迟。
-  连续记录 500 个控制步，第一次输入的最大分量差为 3e-08。这项核对没有覆盖 GPU 或行走指令。</p>
+  <p>先在 CPU 上核对站立任务。两端都用 5 毫秒步长和胶囊脚底，速度指令为零，关闭随机延迟。
+  连续记录 500 个控制步，第一次输入的最大分量差为 3e-08。没有测试行走指令。</p>
   <p>再从训练端存下的状态出发，每次只走 20 毫秒，逐次比较 499 对结果。
   同步读取传感器后，角速度最大分量差的中位数由 0.065 降到 0.00057 rad/s。</p>
   <p>使用策略文件里的动作缩放系数时，位置状态向量的最大分量差中位数为 0.0011。
   在对照实验中改用训练配置原始精度后为 1.7e-07。向量含位置、四元数及关节角，不能把这个差值换算成距离。
-  正式评测保留文件原值。各自连续运行时轨迹仍会分开，到记录的最后一个控制步，位置状态向量最大分量差为 0.0579。</p></details>
+  正式评测保留文件原值。各自连续运行时轨迹仍会分开，到记录的最后一个控制步，位置状态向量最大分量差为 0.0579。</p>
+  <p>另在 Linux 上把训练端换成 GPU，验证端仍用 CPU。用同一份策略核对两次，每次 499 对。同步后，角速度最大分量差的中位数分别为 0.000563 和 0.000562 rad/s，最大值分别为 0.0442 和 0.00757 rad/s。两次结果也有差别，不能保证长时间运行时动作一致。</p></details>
 
   <details><summary>策略怎么训练，机器人能感知什么</summary>
-  <p>我们用强化学习训练机器人。它在仿真里反复试错，站得久、站得稳就得分，掉下来就重来。</p>
+  <p>我们采用现有的强化学习算法 PPO 训练一个小型神经网络。机器人在仿真里反复试错，站得久、站得稳就得分，掉下来就重来。</p>
   <div class="flow">
     <div><strong>搭建场景</strong><span>G1 机器人（29 个关节）、一个空心球（直径 90 厘米、2.5 公斤）和地面。每次从球顶附近出发。</span></div>
     <div><strong>大规模试错</strong><span>4096 个机器人同时在 GPU 上练习。6000 轮累计约 5.9 亿个控制步。</span></div>
     <div><strong>导出策略</strong><span>小型神经网络（约 1.6 MB）每秒给出 50 组动作。控制程序将各关节的调整量按比例加到默认站姿上，得到 29 个目标角度。</span></div>
     <div><strong>换环境验证</strong><span>把同一个网络接到独立编写的 MuJoCo 程序上，在多种条件下测试几千次。</span></div>
   </div>
-  <p>策略的输入是身体角速度、重力方向、关节角度和速度、上一步的动作，以及一个速度指令（站立时恒为零），各保留最近 5 次（0.1 秒）。
+  <p>策略的输入是身体角速度、重力方向、关节角度和速度、上一步的动作，以及一个速度指令（站立时恒为零），各保留最近 5 次，采样间隔 20 毫秒。
   它看不到球，也没有对地位置和对地线速度信息。</p></details>
 </section>
 <section>
@@ -249,7 +251,9 @@ tr:hover { background-color: var(--bg); }
   <h3 id="delay">如果读数和动作都慢一步</h3>
   <p>策略每 20 毫秒更新一次。我们分别让传感器读数和关节目标晚一个周期，再把两种延迟叠加。四组使用同样的 20 个初始状态，无推力，每次最多 60 秒。</p>
   <div class="table-wrap"><table><thead><tr><th>延迟加在哪里</th><th class="num">站满一分钟</th><th class="num">平均站立时长</th></tr></thead><tbody><tr><td>无额外延迟</td><td class="num">20/20</td><td class="num">60.00 秒</td></tr><tr><td>关节目标晚 20 毫秒</td><td class="num">20/20</td><td class="num">60.00 秒</td></tr><tr><td>传感器读数晚 20 毫秒</td><td class="num">20/20</td><td class="num">60.00 秒</td></tr><tr><td>两处各晚 20 毫秒</td><td class="num">0/20</td><td class="num">10.27 秒</td></tr></tbody></table></div>
-  <p>这组补测单列，前两组复用了主评测的条件和种子。传感器延迟只影响策略输入，关节控制器仍每 2 毫秒读取当前角度和速度。只测了这四种固定延迟，无法从中确定真机能承受的延迟上限。</p>
+  <p>上表来自 Mac，前两组沿用主评测条件和种子。训练时，关节目标随机延迟 0–20 毫秒。这里的延迟是固定的，关节控制器仍每 2 毫秒读取当前角度和速度。</p>
+  <p><strong>静站看不出的影响，受推时会显现。</strong>在 Linux 上另做对照，每组 100 次。关节目标晚 20 毫秒时，无推力仍有 100 次站满一分钟。用 150 牛的力推 0.2 秒后，站到第 15 秒的次数从 36 次降到 18 次。</p>
+  <p>只延迟关节目标、没有外力时，延迟 32、36 和 40 毫秒，分别有 100、65 和 0 次站满一分钟。真机的信号会有抖动，也可能丢失。这些仿真数字不能用来设定真机的延迟上限。</p>
   <h3>推一把</h3>
   <p>机器人站 5 秒后，从随机方向水平推一下躯干。每个力度测 100 次，每回合最多 15 秒。开头录像的连续五推不计入统计。</p>
   <p>图表按设定冲量分组。例如用 100 N 的力推 0.2 秒，设定冲量就是 20 N·s。程序一旦判定失败，仿真和施力同时停止。如果还没推满 0.2 秒，实际冲量就会更小。</p>
@@ -282,8 +286,7 @@ tr:hover { background-color: var(--bg); }
   <h2 id="comparison">为什么交付 v3b</h2>
   <p>修正脚底接触代码后，重新训练得到 v4。两版在标准脚底下都站住了，但 v4 平均最远偏移
   17.51 米，v3b 为 4.65 米。考虑到场地需求，本次保留 v3b。</p>
-  <p>换成每只脚只用四个角点接触球面，结果反过来。v4 更常留在起点 1 米以内。
-  两档推力都用标准脚底，每次推 0.2 秒。</p>
+  <p>换成每只脚四个角点接触球面后，100 对回合中，只有 v4 全程留在起点 1 米内的有 11 对，只有 v3b 做到的有 4 对。还需要重复训练才能判断这个差别是否稳定。两档推力测试都用标准脚底，每次推 0.2 秒。</p>
   <div class="table-wrap"><table><thead><tr><th>测试项目</th><th class="num">v3b · 交付</th><th class="num">v4 · 对照</th></tr></thead><tbody><tr><td>标准脚底 · 站满 60 秒</td><td class="num">200/200</td><td class="num">200/200</td></tr><tr><td>标准脚底 · 平均最远偏移</td><td class="num">4.65 米</td><td class="num">17.51 米</td></tr><tr><td>标准脚底 · 全程在 1 米内</td><td class="num">0/200</td><td class="num">0/200</td></tr><tr><td>四角着地 · 站满 60 秒</td><td class="num">100/100</td><td class="num">100/100</td></tr><tr><td>四角着地 · 平均最远偏移</td><td class="num">0.687 米</td><td class="num">0.575 米</td></tr><tr><td>四角着地 · 全程在 1 米内</td><td class="num">89/100</td><td class="num">96/100</td></tr><tr><td>100 牛单推 · 站满 15 秒</td><td class="num">100/100</td><td class="num">99/100</td></tr><tr><td>150 牛单推 · 站满 15 秒</td><td class="num">36/100</td><td class="num">30/100</td></tr></tbody></table></div>
   <p>共 500 对回合。两版使用同一台电脑、同一套验证程序和相同的随机种子，逐对比较。
   v3b 的回合来自前面的主评测，v4 在本机选取这四组条件做对照。表中「全程在 1 米内」还要求站满 60 秒。</p>
@@ -411,22 +414,22 @@ tr:hover { background-color: var(--bg); }
   <h3>AI 工具</h3>
   <p>作者确定了任务目标和验收要求，要求评测时保留原始权重、保持判定标准、记录失败回合。</p>
   <ul>
-    <li><strong>Claude Code</strong> 协助阅读 mjlab 源码、编写训练任务和初版验证程序、提交和跟踪训练及评测作业、修正训练脚底碰撞、核对 v4 训练来源、起草报告，并独立复核交付数据。</li>
-    <li><strong>OpenAI Codex</strong> 协助审查观测和评测口径、整合训练与部署代码、检查脚底受力、在 macOS 上复测和录像、逐回合比较两版策略、更新报告及验证复现步骤，补测传感器读数与关节目标分别延迟的影响。</li>
+    <li><strong>Claude Code</strong> 协助阅读 mjlab 源码、编写训练任务和初版验证程序、提交和跟踪训练及评测作业、修正训练脚底碰撞、核对 v4 训练来源、起草报告，并编写延迟扫描程序，在 Linux 上复核交付数据。</li>
+    <li><strong>OpenAI Codex</strong> 协助审查观测和评测口径、整合训练与部署代码、检查脚底受力、在 macOS 上复测和录像、逐回合比较两版策略、更新报告及验证复现步骤，复核 Linux 依赖和 GPU 对拍，补测传感器读数与关节目标分别延迟的影响。</li>
   </ul>
   <p>项目还修正了传感器读取时序和指令历史，补做了耐久与力矩测试。现有记录能核对代码和结果，无法逐项确认这些早期改动由哪个 AI 工具协助完成。</p>
   <h3 id="repeat">如何复现</h3>
   <p>复测不需要 GPU。安装 uv 和 Git 后，在仓库或配套交付包的根目录依次运行下列命令。首次安装依赖需要联网。第二份 G1 模型已随交付包提供，从 GitHub 取得源码时脚本会下载同一版本并校验文件。</p>
   <pre><code>uv sync --locked
 bash scripts/fetch_menagerie.sh
-uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --require-complete --out runs/check.json
+uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --workers 4 --require-complete --out runs/check.json
 uv run --locked python scripts/verify_eval.py --task stand --policy checkpoints/stand_v3b.onnx --results runs/check.json --require-current
 uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json</code></pre>
   <p>完整评测 2800 个回合。另在解压目录内独立抽查了 122 个回合，全部记录字段与对应的主评测回合一致。快速抽查、版本对照、延迟补测、失稳回放、耐久、力矩和定位辅助的命令见 README。</p>
 
   <p>修正前的程序在 Linux 和 macOS 上各跑过一遍，2800 个回合里有 2799 个的成败一致。
   成败一致不等于轨迹一致：两台电脑上同一回合的最远偏移，标准条件平均相差 0.15 米，多项叠加平均相差 1.36 米，单个回合最多相差 5.95 米。
-  本报告的新场景复测在 macOS（arm64）上完成，尚未做同版本跨平台核对。</p>
+  本报告的新场景复测在 macOS（arm64）上完成，用相同版本在 Linux 复跑交付策略的 122 个抽查回合，成败或失败原因有 0 个不同。v4 的 500 个回合里有 1 个不同。</p>
 </section>
 <footer>策略文件 SHA-256：<code>5e9e3730ddbaa620b60cb8b5d075c04824e5f682692a0cae2a4ac55c974b8130</code><br>
 验证程序版本：<code>63fc5712a42fe7b0</code> · MuJoCo 3.16.0 · Python 3.12.13 · macOS-27.3.1-arm64-arm-64bit<br>

@@ -46,29 +46,27 @@ def tile(label: str, value: str, note: str) -> str:
 
 def summary_tiles(evaluation: Evaluation) -> str:
   nominal = evaluation.row("stand", "nominal")
-  push = strongest_passed_push(evaluation)
-  push_value, push_note = ("无", "所有推力档位的成功率都低于 95%")
-  if push is not None:
-    impulse = push_impulse(push.label, evaluation.push_duration_s)
-    push_value = f"{impulse:.0f} N·s"
-    push_note = (
-      f"{push_force(push.label):.0f} N 推 {evaluation.push_duration_s} 秒，"
-      f"{push.successes}/{push.episodes} 次没有掉下来"
+  def pushed(label: str) -> str:
+    row = evaluation.row("push", label)
+    return tile(
+      f"水平推 {push_force(label):.0f} 牛",
+      f"{row.successes}/{row.episodes}",
+      f"推 {evaluation.push_duration_s} 秒，站到第 15 秒",
     )
+
   tiles = (
     tile(
-      "保持平衡满 60 秒",
+      "站满一分钟",
       f"{nominal.successes}/{nominal.episodes}",
-      f"平均站立 {nominal.mean_survival_time:.1f} 秒，到 60 秒即停表",
+      f"平均站立 {nominal.mean_survival_time:.1f} 秒，限时 60 秒",
     ),
-    tile("已测档位中成功率至少 95% 的最高设定冲量", push_value, push_note),
     tile(
-      "全程留在起点 1 米内",
+      "球心全程在起点 1 米内",
       f"{evaluation.within_one_metre}/{nominal.episodes}",
-      f"60 秒内离起点最远平均 {nominal.mean_max_ball_excursion:.2f} 米",
+      f"平均最远偏移 {nominal.mean_max_ball_excursion:.2f} 米",
     ),
-    tile("主评测回合数", f"{evaluation.total_episodes}", "全部是仿真，每回合都有记录"),
-    tile("真机测试", "0 次", "还没有上过真机"),
+    pushed("100N"),
+    pushed("150N"),
   )
   return f'<div class="tiles">{"".join(tiles)}</div>'
 

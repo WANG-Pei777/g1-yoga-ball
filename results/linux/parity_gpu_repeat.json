@@ -1,0 +1,225 @@
+{
+ "policy_file": "stand_v3b.onnx",
+ "policy_sha256": "5e9e3730ddbaa620b60cb8b5d075c04824e5f682692a0cae2a4ac55c974b8130",
+ "mujoco_version": "3.16.0",
+ "platform": "Linux-6.8.0-139-generic-x86_64-with-glibc2.39",
+ "software": {
+  "python": "3.12.15",
+  "numpy": "2.5.5",
+  "onnxruntime": "1.32.0",
+  "machine": "x86_64",
+  "mjlab": "1.6.0",
+  "mujoco-warp": "3.16.0",
+  "warp-lang": "1.20.1",
+  "torch": "2.14.1+cu130",
+  "mjviser": "0.0.14"
+ },
+ "code": {
+  "simulation_sha256": "63fc5712a42fe7b08365bc9fc764c76b91a176ffbe55c880ab0a9866e67524e5",
+  "git_commit": "568d94445206081ad151bd2439b814b8e1e09f94-dirty",
+  "source_sha256": {
+   "sim2sim/ball.py": "3fba549eaf2fc06ff70acb48c6543092800d3b44460fd9865bcd313e77c56dd7",
+   "sim2sim/conditions.py": "c1fc272a35c9d447f1640534b71ceff622534930f7e3c7d3a1fb2c75508c86dd",
+   "sim2sim/feet.py": "7a23929b73dd12781959ba51fa48c827bab893a74bce8cffc3ed34eeff71608e",
+   "sim2sim/monitor.py": "9be9d7e9ceb104fa6e095155f435b9340095de260a38bb4868e09ab9dedf65da",
+   "sim2sim/observation.py": "dee8f618d3c0c43b8d51927f6b23a348a0bc986afb95e176fd40be91330de9bb",
+   "sim2sim/policy.py": "ca6cf1ea3514280eca1ced5320cf488c5a8b6f6d93cd5d61e11d2362d707d366",
+   "sim2sim/rollout.py": "fd4074bd140635edfb5577c9370650e7e951592b0480837410793aadd4b6c6fb",
+   "sim2sim/scene.py": "ee36ea89e27e947b53857906a28c310f8c64cbc5600b7b2549b33b093b391284",
+   "sim2sim/sensing.py": "64d1d92d6298a5677c6b598cd50f45bcc40c76b5568cba2b0a3c9217770720aa",
+   "sim2sim/evaluate.py": "d712078c77c41361c2d2fe6c58a6675576cf50dc265174110d5f3e8307875cea",
+   "sim2sim/provenance.py": "42399395b8c80a6f6b7bc5e4c28c92abcb4eb88439487479f629f1c7412d76d4",
+   "sim2sim/endurance.py": "aed233c0601b7162c0fc59395ee36684597ecbb08ee07391cca802aea26c408d",
+   "sim2sim/actuator_diagnostics.py": "e0cb6722f1521748ed182527499348b2b8e3dadf56907cfa86009b1798d60cd5",
+   "sim2sim/position_hold.py": "a5939ffc129d6a1e52afd405a9079ba227e37a339ede0e1e31dfbe23587c4cb6",
+   "assets/scene_train/scene.xml": "a6acc4da4aae89ac6769de44c10c4ef1a2f8662d335466e395fbab52580f53c4",
+   "uv.lock": "12146d5506cabb632d1595204b675dec6443dda84992255fb0125d8ff8152e42"
+  },
+  "menagerie_xml_sha256": "106adfe8ad759da081d4eaef3a34fc28d6c4c99f3c7f4a385decbac402a51489",
+  "observation_sync": "derived quantities recomputed at the current qpos/qvel (separate MjData)"
+ },
+ "failure_criteria": {
+  "min_pelvis_height_above_ball_top_m": 0.45,
+  "max_tilt_deg": 60.0,
+  "note": "checked every 20 ms on body poses one physics step old, as in training"
+ },
+ "parity_script_sha256": "7fdfb62cd35747a58ac73cea78f9d5cee56bb9214819e75b7ac7ee33285c9ca7",
+ "task_source_sha256": {
+  "__init__.py": "5ec3b49ecc53b091b491ee7ab1a84c69898835b3d8000095a7aeaf84f56bef25",
+  "env_cfg.py": "3d618cdc817a82abf9c911bc6adc036990e2f2fcef74e4e28866376bce101c3d",
+  "mdp.py": "08833cff613dae3509fa6efc430081e189ee2eea34c5b3a69eca701a75ea1ad4",
+  "rl_cfg.py": "2884831c219f2fab1e10eda97ea6393593999d32ca7367ff20501cf5c5c5a60c"
+ },
+ "training_device": "cuda:0",
+ "training_task": "G1-YogaBall-Stand",
+ "seed": 0,
+ "command": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "control_dt_s": 0.02,
+ "initial_observation_tolerance": {
+  "rtol": 1e-05,
+  "atol": 1e-05
+ },
+ "foot_contact": "capsules",
+ "requested_steps": 500,
+ "paired_transitions": 499,
+ "control_steps": 500,
+ "condition": "matched",
+ "training_options": {
+  "timestep": 0.005,
+  "integrator": 3,
+  "cone": 0,
+  "solver": 2,
+  "iterations": 10,
+  "ls_iterations": 20,
+  "tolerance": 1e-08,
+  "impratio": 1.0,
+  "noslip_iterations": 0,
+  "ccd_iterations": 50,
+  "jacobian": 2,
+  "disableflags": 0,
+  "enableflags": 0
+ },
+ "native_options": {
+  "timestep": 0.005,
+  "integrator": 3,
+  "cone": 0,
+  "solver": 2,
+  "iterations": 10,
+  "ls_iterations": 20,
+  "tolerance": 1e-08,
+  "impratio": 1.0,
+  "noslip_iterations": 0,
+  "ccd_iterations": 50,
+  "jacobian": 2,
+  "disableflags": 0,
+  "enableflags": 0
+ },
+ "divergence": [
+  {
+   "step": 0,
+   "obs": 2.95639037695139e-08,
+   "action": 2.980232238769531e-07,
+   "qpos": 0.0
+  },
+  {
+   "step": 1,
+   "obs": 0.007736469886501451,
+   "action": 0.0011687278747558594,
+   "qpos": 0.00035364984531233157
+  },
+  {
+   "step": 2,
+   "obs": 0.02051643636209466,
+   "action": 0.002910614013671875,
+   "qpos": 0.0005129861056654278
+  },
+  {
+   "step": 5,
+   "obs": 0.03234886648130075,
+   "action": 0.008891105651855469,
+   "qpos": 0.0024183191033652074
+  },
+  {
+   "step": 10,
+   "obs": 0.026849647903602225,
+   "action": 0.012104034423828125,
+   "qpos": 0.004740816243938184
+  },
+  {
+   "step": 25,
+   "obs": 0.5050800721896114,
+   "action": 0.019117414951324463,
+   "qpos": 0.005121839514498405
+  },
+  {
+   "step": 50,
+   "obs": 0.1094051466355559,
+   "action": 0.08558845520019531,
+   "qpos": 0.009972670274909778
+  },
+  {
+   "step": 100,
+   "obs": 1.033459451152459,
+   "action": 0.08832985162734985,
+   "qpos": 0.011190796894638921
+  },
+  {
+   "step": 150,
+   "obs": 0.17703171604133905,
+   "action": 0.025459766387939453,
+   "qpos": 0.006117889657171555
+  },
+  {
+   "step": 200,
+   "obs": 1.0200110197109369,
+   "action": 0.15064525604248047,
+   "qpos": 0.013123932113570602
+  },
+  {
+   "step": 499,
+   "obs": 0.19462833195786766,
+   "action": 0.09309816360473633,
+   "qpos": 0.01518592262320173
+  }
+ ],
+ "one_step_error": {
+  "metadata_action_scale": {
+   "qpos": {
+    "median": 0.0011180124768719324,
+    "p95": 0.0011470246502561343,
+    "max": 0.0027849231476114455
+   },
+   "gyro_synced": {
+    "median": 0.0005620750091077653,
+    "p95": 0.0010122599742024006,
+    "max": 0.007565717377431835
+   },
+   "gravity_synced": {
+    "median": 7.703925140011003e-06,
+    "p95": 1.4709886510065604e-05,
+    "max": 5.787385461272082e-05
+   },
+   "gyro_stale": {
+    "median": 0.06964558917816649,
+    "p95": 0.18578365592021545,
+    "max": 0.32158893896274326
+   },
+   "gravity_stale": {
+    "median": 0.0013948865189973361,
+    "p95": 0.003529105924044002,
+    "max": 0.005331768016526517
+   }
+  },
+  "exact_action_scale": {
+   "qpos": {
+    "median": 1.561981433535753e-07,
+    "p95": 3.7901602275916544e-07,
+    "max": 0.00035364984531233157
+   },
+   "gyro_synced": {
+    "median": 3.24071242796542e-06,
+    "p95": 9.711161224866539e-06,
+    "max": 1.684083665190461e-05
+   },
+   "gravity_synced": {
+    "median": 4.410655080749892e-08,
+    "p95": 1.183533069023036e-07,
+    "max": 2.5880244142878484e-07
+   },
+   "gyro_stale": {
+    "median": 0.06950751736861444,
+    "p95": 0.1854261648053079,
+    "max": 0.32153503064887706
+   },
+   "gravity_stale": {
+    "median": 0.0013981990658129403,
+    "p95": 0.0035378017474459364,
+    "max": 0.005345245236033157
+   }
+  }
+ }
+}

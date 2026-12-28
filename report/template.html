@@ -114,6 +114,7 @@ main > *, section > *, header > *, details > * { min-width: 0; }
 h2, h3 { scroll-margin-top: 1.5rem; }
 header { border-top: 4px solid var(--accent); padding-top: 1rem; }
 header .meta { color: var(--accent); font-weight: 600; }
+header time { white-space: nowrap; }
 header .lead { font-size: 1.16rem; max-width: 45rem; }
 nav { display: flex; gap: .45rem 1.25rem; flex-wrap: wrap; font-size: .93rem; }
 nav a { text-underline-offset: .22em; }
@@ -142,8 +143,8 @@ tr:hover { background-color: var(--bg); }
 @media (max-width: 38rem) {
   body { font-size: 15px; } main { padding: 1.1rem .9rem 3rem; gap: 1.9rem; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-  .tile { padding: .68rem; } .tile:last-child { grid-column: 1 / -1; }
-  .tile:last-child .note { display: none; } .tile .value { font-size: 1.4rem; }
+  .tile { padding: .68rem; }
+  .tile .value { font-size: 1.4rem; }
   figure { padding: .55rem; overflow-x: auto; } figure > video { min-width: 0; }
   .chart:not(.square):not(:has(.marker)) { min-width: 32rem; }
   .chart:has(.marker) text { font-size: 19px; }

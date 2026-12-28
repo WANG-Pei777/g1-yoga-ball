@@ -26,13 +26,13 @@ uv run --locked python -m pytest -q
 ```bash
 uv run --locked python -m sim2sim.evaluate \
   --policy checkpoints/stand_v3b.onnx \
-  --num-stand 5 --num-robust 3 --num-push 10 --num-diag 0 \
+  --num-stand 5 --num-robust 3 --num-push 10 --num-diag 0 --workers 4 \
   --require-complete --out runs/quick.json
 uv run --locked python -m sim2sim.compare \
   results/stand_v3b.json runs/quick.json --subset
 ```
 
-同一环境下应看到 `Compared 122, missing 2678, changed outcomes 0`。这里的 `2678` 是快测没跑的回合数。轻量环境会跳过依赖 mjlab 的训练测试。换平台后，个别回合的结果可能不同。
+同一环境下应看到 `Compared 122, missing 2678, changed outcomes 0`。这里的 `2678` 是快测没跑的回合数。轻量环境会跳过依赖 mjlab 的训练测试。换平台后，个别回合的结果可能不同。[查看 Linux 复跑记录](results/linux/README.md)。
 
 ## 受推表现
 
@@ -48,7 +48,9 @@ uv run --locked python -m sim2sim.compare \
 
 ## 离真机还有多远
 
-还没上过真机。最值得警惕的是延迟。用同一批初始状态做[补测](results/diagnostics/sensor_delay.json)，只让传感器读数晚 20 毫秒，或只让关节目标晚 20 毫秒，两组各 20 次都站满了一分钟。两处同时各晚 20 毫秒，**20 次全部失稳，平均只站了 10.27 秒**。这组仿真没有施加推力，也没有延迟关节控制器自身的反馈。实际硬件能承受多大延迟还不知道。
+还没上过真机。最值得警惕的是延迟。训练时，关节目标随机延迟 0–20 毫秒。用同一批初始状态做[补测](results/diagnostics/sensor_delay.json)，只让传感器读数晚 20 毫秒，或只让关节目标晚 20 毫秒，两组各 20 次都站满了一分钟。两处同时各晚 20 毫秒，**20 次全部失稳，平均只站了 10.27 秒**。这组仿真没有施加推力，也没有延迟关节控制器自身的反馈。实际硬件能承受多大延迟还不知道。
+
+在 [Linux 补测](results/linux/README.md)里，只让关节目标晚 20 毫秒，不推时仍有 100/100 次站满一分钟。但用 150 N 水平推 0.2 秒，站到第 15 秒的次数从 36/100 降到 18/100。
 
 球的接触也很敏感。只调软球和地面的接触，平均最远偏移是 4.11 米。保持这个设置，再调软脚和球的接触，平均最远偏移增至 17.59 米。两组各 100 次都站满了。仿真里的球直径 90 厘米，受力不会变形。
 
@@ -58,7 +60,7 @@ uv run --locked python -m sim2sim.compare \
 
 训练 v3b 时，原计划让每个环境在初始化时有一半概率选四角脚底。后来发现，这四个角点没有参与碰撞。修好后重新训练，得到 v4。
 
-换成四角着地后，v4 有 96/100 次全程留在起点 1 米内，v3b 有 89/100 次。用默认的胶囊脚底，两版各跑 200 次都站满了 60 秒，但 v4 平均最远漂了 17.51 米，v3b 是 4.65 米。
+换成四角着地后，v4 有 96/100 次全程留在起点 1 米内，v3b 有 89/100 次。同一批起始状态里，有 11 次只有 v4 做到，4 次只有 v3b 做到。两版各训练了一份用于对照的策略，差异能否重复还有待验证。用默认的胶囊脚底，两版各跑 200 次都站满了 60 秒，但 v4 平均最远漂了 17.51 米，v3b 是 4.65 米。
 
 默认策略仍是 `stand_v3b`。两版在相同条件下的结果见[对照实验](results/v4/README.md)。
 
@@ -70,12 +72,12 @@ uv run --locked python -m sim2sim.compare \
 <summary>完整评测（v3b 2,800 回合，v4 500 回合）</summary>
 
 ```bash
-uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --require-complete --out runs/check.json
+uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --workers 4 --require-complete --out runs/check.json
 uv run --locked python scripts/verify_eval.py --task stand --policy checkpoints/stand_v3b.onnx --results runs/check.json --require-current
 uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json
 ```
 
-主评测包含标准与对照各 200，14 项稳健性各 100，6 项诊断各 50，7 档推力各 100。条件间重复使用种子，2,800 次不能合并成一个通用成功率。评测耗时随负载变化。默认进程数等于 CPU 核数，可用 `--workers` 调整。新结果都写到 `runs/`，这个目录不进版本库，不会覆盖 `results/` 里的存档。
+主评测包含标准与对照各 200，14 项稳健性各 100，6 项诊断各 50，7 档推力各 100。条件间重复使用种子，2,800 次不能合并成一个通用成功率。评测耗时随负载变化。默认进程数来自系统的 CPU 计数。在共享服务器或容器上，建议先用 `--workers 4`，再按分配的 CPU 和可用内存调整。新结果都写到 `runs/`，这个目录不进版本库，不会覆盖 `results/` 里的存档。
 
 `compare` 先核对策略文件的 SHA-256、MuJoCo 版本和测试条件，任何一项不同就报错。然后按测试组、条件和种子逐回合配对，并说明两份结果是否来自同一版验证程序。
 退出码 0 表示配对回合的成败和失败原因都一致，1 表示至少一项不同，2 表示文件、覆盖范围、测试条件等不满足比较要求。系统和依赖版本相同时，可以追加 `--exact`，再核对仿真源码、环境和每个回合的记录字段。严格核对不通过也返回 1。换平台后个别回合可能变化，成败一致时轨迹也可能不同。`mae` 是逐回合差值绝对值的平均。
