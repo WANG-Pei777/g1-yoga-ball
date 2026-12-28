@@ -23,9 +23,9 @@ small="media/${NAME}_small.mp4"
 [[ ! -e $full && ! -e $small ]] || { echo "video already exists" >&2; exit 1; }
 stage=$(mktemp -d media/.video.XXXXXXXX)
 trap 'rm -f "$stage/full.mp4" "$stage/small.mp4"; rmdir "$stage"' EXIT
-uv run --locked --extra train python -m sim2sim.record "$@" \
+uv run --locked python -m sim2sim.record "$@" \
   --policy "$POLICY" --out "$stage/full.mp4" --require-full-duration
-FFMPEG=$(uv run --locked --extra train python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
+FFMPEG=$(uv run --locked python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
 "$FFMPEG" -nostdin -n -xerror -loglevel error -i "$stage/full.mp4" -vf scale=960:540 \
   -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart -an "$stage/small.mp4"
 ln "$stage/full.mp4" "$full"

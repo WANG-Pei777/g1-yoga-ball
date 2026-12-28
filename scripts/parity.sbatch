@@ -28,11 +28,11 @@ trap 'rm -f "$stage/parity.json" "$stage/curve.json"; rmdir "$stage"' EXIT
 # Even walk policies are tested with zero command on this scene, not evaluated for tracking.
 device=${PARITY_DEVICE:-cuda:0}
 echo "Parity: G1-YogaBall-Stand, zero command, matched capsule contacts, requested device $device"
-uv run --locked --extra train python -m pytest -q tests/test_train_env.py tests/test_scene.py
-uv run --locked --extra train python scripts/parity_check.py --policy "$POLICY" --steps 500 \
+.venv-train/bin/python -m pytest -q tests/test_train_env.py tests/test_scene.py
+.venv-train/bin/python scripts/parity_check.py --policy "$POLICY" --steps 500 \
   --device "$device" --condition matched --out "$stage/parity.json"
-uv run --locked --extra train python scripts/export_training_curve.py "$RUN_DIR" "$stage/curve.json"
-uv run --locked --extra train python - "$stage" "$device" "$POLICY" <<'CHECK'
+.venv-train/bin/python scripts/export_training_curve.py "$RUN_DIR" "$stage/curve.json"
+.venv-train/bin/python - "$stage" "$device" "$POLICY" <<'CHECK'
 import hashlib
 import json
 import sys

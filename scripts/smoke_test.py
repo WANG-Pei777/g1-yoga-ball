@@ -1,6 +1,6 @@
 """Check the mjlab environment and sample sole contacts with zero actions.
 
-Usage: uv run --locked --extra train python scripts/smoke_test.py --num-envs 64
+Usage: .venv-train/bin/python scripts/smoke_test.py --num-envs 64
 """
 
 import argparse

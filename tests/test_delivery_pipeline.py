@@ -37,6 +37,8 @@ def cluster(tmp_path):
     scripts.mkdir()
     for name in (
         "after_train.sh",
+        "setup_env.sbatch",
+        "setup_train.sh",
         "evaluate_cpu.sbatch",
         "sim2sim.sbatch",
         "parity.sbatch",
@@ -78,6 +80,10 @@ done
         exe.write_text("#!/bin/bash\n" + body + "\n")
         exe.chmod(0o755)
 
+    train_bin = tmp_path / ".venv-train/bin"
+    train_bin.mkdir(parents=True)
+    (train_bin / "python").symlink_to(tmp_path / "uv")
+
     def run(script, *args, state="COMPLETED", fail_at=""):
         env = {
             "PATH": f"{tmp_path}:/usr/bin:/bin",
@@ -98,6 +104,22 @@ done
         )
 
     return run
+
+
+def test_training_install_checks_dependencies_before_smoke(tmp_path, cluster):
+    result = cluster("setup_env.sbatch")
+    assert result.returncode == 0, result.stderr
+    calls = (tmp_path / "calls").read_text()
+    assert calls.count("sync --locked --extra train") == 1
+    assert "--no-install-package mujoco-core" in calls
+    assert "--no-install-package mjviser" in calls
+    assert calls.index("mjviser==0.0.14") < calls.index("pip check") < calls.index("smoke_test.py")
+    assert "run --" not in calls
+
+
+def test_training_dependency_failure_prevents_smoke(tmp_path, cluster):
+    assert cluster("setup_env.sbatch", fail_at="pip check").returncode
+    assert "smoke_test.py" not in (tmp_path / "calls").read_text()
 
 
 def test_handoff_checks_job_and_final_checkpoint(tmp_path, cluster):
@@ -121,6 +143,7 @@ def test_verified_evaluation_and_actual_demo_schedule(tmp_path, cluster, task):
     result = cluster("sim2sim.sbatch", "policy.onnx", f"{task}_test")
     assert result.returncode == 0, result.stderr
     calls = (tmp_path / "calls").read_text()
+    assert "--extra train" not in calls
     assert "--require-complete" in calls and "--require-full-duration" in calls
     assert calls.index("fetch") < calls.index("verify_eval.py") < calls.index("sim2sim.record")
     assert f"--task {task}" in calls

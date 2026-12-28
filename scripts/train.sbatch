@@ -23,8 +23,8 @@ export PYTHONUNBUFFERED=1
 echo "training source $(git describe --always --dirty --exclude='*')"
 sha256sum assets/scene_train/scene.xml uv.lock
 # Sanity check on the real GPU environment before spending an hour on it.
-uv run --locked --extra train python scripts/smoke_test.py --device cuda:0 --task "${TASK}" --num-envs 64 || exit 1
-uv run --locked --extra train python -m mjlab.scripts.train "${TASK}" \
+.venv-train/bin/python scripts/smoke_test.py --device cuda:0 --task "${TASK}" --num-envs 64 || exit 1
+.venv-train/bin/python -m mjlab.scripts.train "${TASK}" \
   --env.scene.num-envs 4096 \
   --agent.run-name "${RUN}" \
   "$@" || exit 1

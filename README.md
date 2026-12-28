@@ -240,20 +240,27 @@ uv run --locked python -m scripts.audit_feet --policy checkpoints/stand_v3b.onnx
 )
 ```
 
-对拍以 `G1-YogaBall-Stand` 的 5 毫秒设置为基准，选胶囊脚、零速度指令、关闭随机延迟。记录 500 个控制步，得到 499 对相邻状态。训练侧抬高备用角点，原生侧禁用。单步误差小不能保证闭环轨迹重合，也不能证明 GPU 或有指令时一致。
+对拍以 `G1-YogaBall-Stand` 的 5 毫秒设置为基准，选胶囊脚、零速度指令、关闭随机延迟。记录 500 个控制步，得到 499 对相邻状态。训练侧抬高备用角点，原生侧禁用。另用 [Linux GPU 训练环境与原生 CPU 做了两次对拍](results/linux/README.md)。单步误差小不能保证连续运行时轨迹重合，也没有覆盖行走指令。
 
 </details>
 
 <details>
 <summary>在 Linux 上用 NVIDIA GPU 训练</summary>
 
-验证不需要这一步。Linux 锁定的 PyTorch 为 2.14.1+cu130。训练依赖还会引入 mujoco-core 4.2，独立目录未在干净 Linux GPU 环境重测，请先核对实际加载的引擎版本。
+只做评测可以跳过这节。Linux 训练使用独立的 `.venv-train`，普通评测仍用 `.venv`。从项目根目录安装并检查环境。
 
 ```bash
-uv sync --locked --extra train
-uv run --locked --extra train python -c 'import mujoco, torch, mjlab; print(mujoco.__version__, torch.__version__); assert mujoco.mj_versionString() == "3.16.0" and callable(torch.jit.script)'
-uv run --locked --extra train python scripts/smoke_test.py --device cuda:0 --task G1-YogaBall-Stand --num-envs 64
-uv run --locked --extra train python -m mjlab.scripts.train G1-YogaBall-Stand --env.scene.num-envs 4096 --agent.run-name my_run
+bash scripts/setup_train.sh
+.venv-train/bin/python -m pytest -q
+.venv-train/bin/python scripts/smoke_test.py --device cuda:0 --task G1-YogaBall-Stand --num-envs 64
+```
+
+训练依赖里的 mjviser 0.0.17 会带入 mujoco-core 4.2.0，覆盖 MuJoCo 3.16.0 的部分文件。脚本保留评测用的 `uv.lock` 和 Linux 的 PyTorch 2.14.1+cu130，安装训练环境时跳过这两个冲突包，单独安装 mjviser 0.0.14，再检查依赖和实际加载的引擎版本。请直接调用这个环境的 Python，`uv run --extra train` 会重新装入冲突包。SLURM 模板先运行 `scripts/setup_env.sbatch`，成功后再提交训练或对拍任务。
+
+以下命令会启动新训练。复现已交付策略的结果无需运行。
+
+```bash
+.venv-train/bin/python -m mjlab.scripts.train G1-YogaBall-Stand --env.scene.num-envs 4096 --agent.run-name my_run
 ```
 
 单块 RTX 4090/5090 上 6000 轮约需 40–80 分钟。ONNX 文件和 `.pt` 一起写在 `logs/rsl_rl/g1_yoga_ball/` 下。
@@ -262,13 +269,13 @@ uv run --locked --extra train python -m mjlab.scripts.train G1-YogaBall-Stand --
 导出训练场景并逐项校验（会覆盖 `assets/scene_train/`）：
 
 ```bash
-uv run --locked --extra train python scripts/export_scene.py
+.venv-train/bin/python scripts/export_scene.py
 ```
 
 逐步核对训练端和验证端。`--steps` 是控制步数（每步 20 ms），`--device` 是训练端运行的设备，默认 `cpu`，用 GPU 时写 `cuda:0`：
 
 ```bash
-uv run --locked --extra train python scripts/parity_check.py --policy checkpoints/stand_v3b.onnx --steps 500 --device cpu --out runs/parity.json
+.venv-train/bin/python scripts/parity_check.py --policy checkpoints/stand_v3b.onnx --steps 500 --device cpu --out runs/parity.json
 ```
 
 `scripts/*.sbatch` 是针对原 SLURM 集群的模板，需按站点配置调整。当前训练前检查和训练结束后校验流程仅在独立目录中改进，未在集群实跑。训练期间 ONNX 每次保存都会被覆盖。`after_train.sh` 只支持未恢复训练的新作业，核对作业成功、最终迭代、导出时间和来源，再安排后续验证。它会提交新作业，复现本报告不用运行。

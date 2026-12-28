@@ -4,6 +4,7 @@ import json
 import math
 import sys
 from contextlib import closing, nullcontext
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -65,7 +66,12 @@ def test_record_cli_uses_the_evaluation_push(monkeypatch, tmp_path, failed_push)
   rollout.assert_called_once()
   condition, config = rollout.call_args.args[3:5]
   assert condition.name == failed_push["condition"]
-  assert config == evaluate.push_episode(failed_push["seed"], 150.0)
+  expected = evaluate.push_episode(failed_push["seed"], 150.0)
+  (push,) = config.pushes
+  # The random direction and the CLI's decimal angle can differ by a few ulps on x86.
+  force = expected.pushes[0].force_xy
+  assert push.force_xy == pytest.approx(force, rel=1e-12)
+  assert replace(config, pushes=(replace(push, force_xy=force),)) == expected
   assert rollout.call_args.kwargs["command_source"] is None
   publish.assert_called_once()
   assert publish.call_args.args[1:] == (
