@@ -5,8 +5,8 @@
 #SBATCH --partition=cpu
 #SBATCH --qos=high
 #SBATCH --time=1:30:00
-#SBATCH --cpus-per-task=16
-#SBATCH --mem=12G
+#SBATCH --cpus-per-task=10
+#SBATCH --mem=24G
 # CPU-only batch evaluation in native MuJoCo (no video). Assumes the scene is already exported.
 # Usage: sbatch scripts/evaluate_cpu.sbatch <policy.onnx> <tag> [evaluate args...]
 set -euo pipefail

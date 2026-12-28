@@ -39,6 +39,9 @@ def test_local_paired_results(tmp_path):
   ]
   assert rows[0]["v3b"]["mean_excursion"] == pytest.approx(4.65158937164301)
   assert rows[0]["v4"]["mean_excursion"] == pytest.approx(17.50956293224288)
+  assert rows[0]["v3b"]["forward_count"] == 200
+  assert rows[0]["v3b"]["mean_forward"] == pytest.approx(0.143629147)
+  assert rows[0]["v4"]["median_forward"] == pytest.approx(0.327736794)
   # These include the failed trials. Averaging over survivors yields different values.
   assert rows[-1]["v4"]["mean_excursion"] == pytest.approx(1.809406773805243)
   assert rows[-1]["v3b"]["mean_ball_speed"] == pytest.approx(0.24471196564568334)

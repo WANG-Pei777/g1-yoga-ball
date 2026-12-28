@@ -58,15 +58,15 @@ def header(inputs: ReportInputs) -> str:
   return f"""
 <header>
   <p class="meta">MuJoCo 仿真验证　{escape(inputs.author)}　<time>{escape(inputs.date)}</time></p>
-  <h1>G1 站稳了，瑜伽球还在滚</h1>
+  <h1>G1 站住了，瑜伽球还在滚</h1>
   <p class="lead">在仿真里，宇树 G1 从直径 90 厘米的刚性球顶起步，靠小碎步维持平衡。
   标准测试中，{nominal.successes}/{nominal.episodes} 次站满了一分钟，但机器人不能把球停在原地。每次取球心离起点最远的距离，平均为 {nominal.mean_max_ball_excursion:.2f} 米。</p>
   <p>以下都是仿真结果。<strong>真机测试为零。</strong>机器人还不会自己上球、下球或在跌倒时保护自己。</p>
   {sections.summary_tiles(final)}
-  <p class="callout warn"><strong>没有外力推搡，延迟也会让机器人失稳。</strong>传感器读数和关节目标各晚 20 毫秒时，{delay["survived"]}/{delay["episodes"]} 次站满一分钟，平均站立 {delay["mean_survival_time"]:.2f} 秒。<a href="#delay">查看四组对照</a>。</p>
+  <p class="callout warn"><strong>没有外力推搡，延迟也会让机器人失稳。</strong>传感器读数和关节目标各晚 20 毫秒，合计延迟 40 毫秒。{delay["survived"]}/{delay["episodes"]} 次站满一分钟，平均站立 {delay["mean_survival_time"]:.2f} 秒。<a href="#delay">查看四组对照</a>。</p>
   <p class="callout">本次交付 <strong>stand_v3b</strong>。它在脚底接触代码修正前训练，以上结果来自修正后场景的复测。
   修正后重训的 v4 也能站满一分钟，但标准条件下离起点更远。<a href="#comparison">查看两版对照</a>。<br>
-  复现可使用配套交付包，或从<a href="{url}">项目私有仓库</a>取得包含本报告的源码。仓库需要访问权限。</p>
+  <a href="{url}">项目仓库</a>为私有仓库。没有访问权限时，可直接用配套交付包里的代码和模型复现。</p>
   <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
 </header>"""
 
@@ -90,12 +90,15 @@ def capabilities(inputs: ReportInputs) -> str:
   robustness = final.suite("robustness")
   passed = sum(r.success_rate >= sections.PASS_THRESHOLD for r in robustness)
   long = inputs.endurance["summary"]
+  delay = inputs.sensor_delay["summary"]["both_delay_20ms"]
   rows = [
     ("站住不掉", "能", f"{nominal.successes}/{nominal.episodes} 次站满 60 秒"),
     ("站更久", "能" if long["survived"] == long["episodes"] else "部分",
      f"{long['survived']}/{long['episodes']} 次站满 {long['duration_cap'] / 60:.0f} 分钟"),
-    ("条件变化后仍能站住", "能" if passed == len(robustness) else "多数能",
+    ("主评测中改变条件", "能" if passed == len(robustness) else "多数能",
      f"{len(robustness)} 项改变条件的测试中，{passed} 项成功率不低于 95%"),
+    ("合计延迟 40 毫秒", "不能" if not delay["survived"] else "见对照",
+     f'读数和目标各晚 20 毫秒，超出训练范围，{delay["survived"]}/{delay["episodes"]} 次站满一分钟'),
     ("被推后不掉", "有限",
      _push_sentence(final) + _push_limit(final)),
     ("留在原地", "不能", f"{final.within_one_metre}/{nominal.episodes} 次全程留在起点 1 米内"),
@@ -107,6 +110,7 @@ def capabilities(inputs: ReportInputs) -> str:
 <section>
   <h2>能做什么，不能做什么</h2>
   {sections.table(("能力", "现状", "依据"), rows, text_columns=3)}
+  <p>在 Linux 上，关闭神经网络，让关节一直保持默认站姿，{inputs.hardware["wins"]["stand_no_policy"]}/100 次站满一分钟，平均只站了 {inputs.hardware["no_policy_time"]:.2f} 秒。用交付策略从同一批起始状态出发，{inputs.hardware["wins"]["stand"]}/100 次站满。</p>
   <p>本报告把成功率不低于 95% 记为「通过」。这是项目自己定的线，不是行业标准。</p>
 </section>"""
 
@@ -133,8 +137,16 @@ def _delay_comparison(inputs: ReportInputs) -> str:
   data = inputs.sensor_delay
   linux = inputs.linux["delay"]
 
-  def wins(force, ms):
-    return linux["stand_v3b.onnx", force, ms, 0]
+  def wins(force, action_ms, sensor_ms=0):
+    return linux["stand_v3b.onnx", force, action_ms, sensor_ms]
+
+  def split_counts(total):
+    counts = [wins(0, a, total - a) for a in (total, 0, total // 2)]
+    if len(set(counts)) == 1 and counts[0]:
+      return f"三组各有 {counts[0]} 次站满一分钟"
+    if not any(counts):
+      return "三组都没有一次站满一分钟"
+    return "三组分别有 " + "、".join(map(str, counts)) + " 次站满一分钟"
 
   rows = []
   for name, title in (
@@ -149,9 +161,9 @@ def _delay_comparison(inputs: ReportInputs) -> str:
   <h3 id="delay">如果读数和动作都慢一步</h3>
   <p>策略每 20 毫秒更新一次。我们分别让传感器读数和关节目标晚一个周期，再把两种延迟叠加。四组使用同样的 {len(data["seeds"])} 个初始状态，无推力，每次最多 60 秒。</p>
   {sections.table(("延迟加在哪里", "站满一分钟", "平均站立时长"), rows)}
-  <p>上表来自 Mac，前两组沿用主评测条件和种子。训练时，关节目标随机延迟 0–20 毫秒。这里的延迟是固定的，关节控制器仍每 2 毫秒读取当前角度和速度。</p>
-  <p><strong>静站看不出的影响，受推时会显现。</strong>在 Linux 上另做对照，每组 100 次。关节目标晚 20 毫秒时，无推力仍有 {wins(0, 20)} 次站满一分钟。用 150 牛的力推 0.2 秒后，站到第 15 秒的次数从 {wins(150, 0)} 次降到 {wins(150, 20)} 次。</p>
-  <p>只延迟关节目标、没有外力时，延迟 32、36 和 40 毫秒，分别有 {wins(0, 32)}、{wins(0, 36)} 和 {wins(0, 40)} 次站满一分钟。真机的信号会有抖动，也可能丢失。这些仿真数字不能用来设定真机的延迟上限。</p>"""
+  <p>上表来自 Mac。训练时只让关节目标随机延迟 0–20 毫秒，没有给传感器读数另加延迟。最后一组合计 40 毫秒，是训练上限的两倍。测试时延迟固定，关节控制器仍每 2 毫秒读取当前角度和速度。</p>
+  <p><strong>静站看不出的影响，受推时会显现。</strong>在 Linux 上另做对照，每组 100 次。关节目标晚 20 毫秒时，无推力仍有 {wins(0, 20)} 次站满一分钟。用 100 牛的力推 0.2 秒，站到第 15 秒的次数从 {wins(100, 0)} 次降到 {wins(100, 20)} 次，低于本项目的 {sections.PASS_THRESHOLD:.0%} 通过线。用 150 牛推，站住的次数从 {wins(150, 0)} 次降到 {wins(150, 20)} 次。</p>
+  <p>不推时，我们把延迟全部加在关节目标上、全部加在传感器读数上，或两处各加一半。合计晚 32 毫秒时，{split_counts(32)}。晚 36 毫秒时，{split_counts(36)}。增至 40 毫秒后，{split_counts(40)}。36 毫秒附近容易失稳，换电脑后同一回合的成败也可能改变。真机还可能遇到信号抖动和丢包，不能用这些结果设定安全上限。</p>"""
 
 
 def _push_duration_note(inputs: ReportInputs) -> str:
@@ -234,16 +246,15 @@ def drift(inputs: ReportInputs) -> str:
   long = inputs.endurance["summary"]
   return f"""
 <section>
-  <h2 id="drift">漂移和场地需求</h2>
-  <p>机器人靠连续的小碎步保持平衡，球会带着它慢慢移动。标准测试中球的平均速度是 {nominal.mean_ball_speed:.2f} m/s，60 秒内离起点最远平均 {nominal.mean_max_ball_excursion:.2f} 米。
-  主策略没有对地位置和对地线速度信息，它不知道自己已经离开了起点。</p>
+  <h2 id="drift">为什么站得住，却停不下来</h2>
+  <p>速度指令始终是零，但标准组有 {inputs.paired[0]["v3b"]["forward_count"]}/{nominal.episodes} 次，机器人沿自身朝向的平均速度为正。把每一步骨盆的移动按当时的朝向换算，平均每秒向前 {inputs.paired[0]["v3b"]["mean_forward"]:.3f} 米。策略不知道自己离起点多远。为什么它偏向前走，还没有查清。</p>
   {sections.table(("同一份策略", "平均球速", "60 秒内平均最远偏移"), rows)}
   <p>两组都在原生 MuJoCo 上运行。对照组沿用训练时的步长、关节控制和求解参数。多项设置同时改变，无法把差别归到其中某一项。</p>
-  <p>平均球速和最远偏移是两回事。来回晃动的球可以滚得快却走不远，慢慢朝一个方向滚的球反而走得远，因此需要分别看速度和距离。</p>
+  <p>看下面的俯视图，球心大致沿着环形路线移动。十分钟里，球心平均走了 {fmean(e["ball_travel"] for e in inputs.endurance["episodes"]):.0f} 米，但离起点最远的距离平均只有 {long["mean_max_excursion"]:.2f} 米。</p>
   <figure>{charts.track_plot(inputs.endurance["episodes"], inputs.endurance["track_interval_s"])}
   <figcaption>交付策略 {long["episodes"]} 次 {long["duration_cap"] / 60:.0f} 分钟测试的球心轨迹俯视图，起点对齐到中心，圆点是结束位置，绿圈是 1 米范围。
-  离起点最远平均 {long["mean_max_excursion"]:.1f} 米，最大 {long["max_excursion"]:.1f} 米。</figcaption></figure>
-  <p>这里的最大值只覆盖已测样本，不能用来确定真机的安全场地半径。加上定位能改善多少，见后面的补充实验。</p>
+  最远的一次离起点 {long["max_excursion"]:.2f} 米。</figcaption></figure>
+  <p>这里的最大值只覆盖已测样本，不能用来确定真机的安全场地半径。加上定位能改善多少，见<a href="#position-hold">定位辅助实验</a>。</p>
 </section>"""
 
 
@@ -272,7 +283,7 @@ def paired_comparison(inputs: ReportInputs) -> str:
 <section>
   <h2 id="comparison">为什么交付 v3b</h2>
   <p>修正脚底接触代码后，重新训练得到 v4。两版在标准脚底下都站住了，但 v4 平均最远偏移
-  {nominal["v4"]["mean_excursion"]:.2f} 米，v3b 为 {nominal["v3b"]["mean_excursion"]:.2f} 米。考虑到场地需求，本次保留 v3b。</p>
+  {nominal["v4"]["mean_excursion"]:.2f} 米，v3b 为 {nominal["v3b"]["mean_excursion"]:.2f} 米。按机器人自身朝向计算，每回合前向平均速度的中位数从 v3b 的 {nominal["v3b"]["median_forward"]:.2f} m/s 增至 v4 的 {nominal["v4"]["median_forward"]:.2f} m/s。考虑到场地需求，本次保留 v3b。</p>
   <p>换成每只脚四个角点接触球面后，{corners["n"]} 对回合中，只有 v4 全程留在起点 1 米内的有 {corners["v4_only_within"]} 对，只有 v3b 做到的有 {corners["v3b_only_within"]} 对。还需要重复训练才能判断这个差别是否稳定。两档推力测试都用标准脚底，每次推 0.2 秒。</p>
   {sections.table(("测试项目", "v3b · 交付", "v4 · 对照"), rows)}
   <p>共 {total} 对回合。两版使用同一台电脑、同一套验证程序和相同的随机种子，逐对比较。
@@ -298,6 +309,12 @@ def endurance_and_torque(inputs: ReportInputs) -> str:
   long, torque = inputs.endurance["summary"], inputs.torque["summary"]
   near = max(j["max_near_limit_s"] for j in torque["push"]["joints"])
   threshold = inputs.torque["near_limit_threshold"]
+  pushed = [e for e in inputs.torque["episodes"] if e["group"] == "push"]
+  names = inputs.torque["joint_names"]
+  knees = [names.index(f"{side}_knee_joint") for side in ("left", "right")]
+  ankle = names.index("right_ankle_pitch_joint")
+  peak = max(e["peak_torque"][knees[1]] for e in pushed)
+  exceed = sum(max(e["peak_torque"][i] for i in knees) > 90 for e in pushed)
   return f"""
 <section>
   <h2>长时间站立和关节力矩</h2>
@@ -305,8 +322,13 @@ def endurance_and_torque(inputs: ReportInputs) -> str:
   这组测试只用标准条件，没有推力，也没有模拟电机发热。</p>
   <p>关节力矩每 2 毫秒记录一次。{_torque_sentence(torque["stand"], "静站 60 秒")}{_torque_sentence(torque["push"], "推 20 N·s")}
   受推组中，单个关节达到或超过模型上限 {threshold:.0%} 的时间，单回合累计最多 {near * 1000:.0f} 毫秒。</p>
+  <p><strong>没有碰到模型上限，真机仍可能出力不足。</strong>在 {inputs.torque["push"]["force_n"]:.0f} 牛推力组，右膝峰值为 {peak:.1f} N·m，约为<a href="https://www.unitree.com/g1/">宇树公布的 G1 EDU 膝关节最大力矩</a>（120 N·m）的 {peak / 120:.0%}。本策略控制 29 个关节，需核实具体机型的关节配置和实际出力。</p>
+  <details class="torque"><summary>查看关节峰值和模型上限</summary>
   {sections.torque_table(inputs.torque)}
-  <p>表中列出受推组最接近上限的六个关节。力矩和转速在整个回合内分别取峰值，可能发生在不同时间，甚至来自不同回合。「模型上限」是仿真模型里写的数值。真实电机能给出多大力矩还取决于转速、温度和持续时间，所以这些数字不能证明真机有余量。</p>
+  <p>表中列出受推组最接近上限的六个关节。力矩和转速在整个回合内分别取峰值，可能发生在不同时间，甚至来自不同回合。</p>
+  <p>基础版 G1 有 23 个自由度，不能直接运行这份 29 关节策略。仅作数值对照，{len(pushed)} 次中有 {exceed} 次至少一侧膝关节超过基础版标称的 90 N·m。</p>
+  <p>本项目模型的膝关节限值为 {pushed[0]["torque_limit"][knees[1]]:.0f} N·m，踝关节俯仰限值为 {pushed[0]["torque_limit"][ankle]:.0f} N·m。宇树公开的<a href="https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf">29 关节模型文件</a>分别写作 139 和 35 N·m。真机出力还受转速、温度和持续时间影响。</p>
+  </details>
 </section>"""
 
 
@@ -347,7 +369,7 @@ def _position_hold(inputs: ReportInputs) -> str:
       cells += [f"{r['survived']}/{r['n']}", f"{r['within_1m']}/{r['n']}"]
     rows.append(tuple(cells))
   return f"""
-  <h3>知道自己在哪里，能留在原地吗</h3>
+  <h3 id="position-hold">知道自己在哪里，能留在原地吗</h3>
   <p class="callout">这组补测用的是行走 B，网络权重保持不变。控制程序在固定速度指令的基础上，按照仿真器给出的骨盆位置和朝向调整速度，让机器人往起点走。结果单列。</p>
   <p>标准条件下，零指令组平均最远偏移 {sections.hold_excursion(data, False):.2f} 米，只有固定指令时为 {bias_mean:.2f} 米，加上理想定位后为 {sections.hold_excursion(data, True):.2f} 米。三组全程留在 1 米内的次数分别为 {base["within_1m"]}/{base["n"]}、{bias_near}/{len(bias)} 和 {aided["within_1m"]}/{aided["n"]}。</p>
   <p><strong>换模型或受推后，定位效果下降。</strong>换另一份 G1 模型后，只有 {second["within_1m"]}/{second["n"]} 次站满并留在 1 米内。连续五次受推后为 {pushes["within_1m"]}/{pushes["n"]}。</p>

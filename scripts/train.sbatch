@@ -8,7 +8,6 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --gres=gpu:1
-#SBATCH --exclude=liver
 # Train a yoga-ball policy. Usage:
 #   sbatch scripts/train.sbatch <task-id> <run-name> [extra train args...]
 set -euo pipefail

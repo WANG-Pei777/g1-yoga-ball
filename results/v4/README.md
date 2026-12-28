@@ -39,7 +39,7 @@ uv run --locked python -m sim2sim.compare results/v4/stand_v4_selected.json runs
 
 ## 来源与边界
 
-2026 年 12 月 28 日，Claude 事后核对训练日志、末次检查点和导出的 ONNX 指纹，Codex 核对交接文件并在 macOS 上完成上述复测。未在本机从训练检查点重新导出。下列 SHA-256 对应本包文件，场景及验证源码指纹见结果 JSON 的 `code` 字段。
+2026 年 12 月 28 日，Claude 事后核对训练日志、末次检查点和导出的 ONNX 指纹，Codex 核对收到的文件指纹并在 macOS 上完成上述复测。未在本机从训练检查点重新导出。下列 SHA-256 对应本包文件，场景及验证源码指纹见结果 JSON 的 `code` 字段。
 
 ```text
 a41590505ec632b7259c36c288712c8d4efba83cea1fdafc921d98837aaf2e03  checkpoints/stand_v4.onnx

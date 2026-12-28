@@ -263,7 +263,7 @@ def torque_table(torque: dict, count: int = 6) -> str:
     for j in push
   ]
   return table(
-    ("关节", "模型上限 N·m", "静站均方根 N·m", "静站峰值 N·m", "受推组峰值 N·m", "受推组最高转速 rad/s"),
+    ("关节", "模型上限<br>N·m", "静站均方根<br>N·m", "静站峰值<br>N·m", "受推组峰值<br>N·m", "受推组最高转速<br>rad/s"),
     rows,
   )
 

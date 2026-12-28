@@ -92,3 +92,16 @@ def test_walk_verifies_raw_trials_against_summary(tmp_path, walk, error):
   walk[0]["evaluation"] = str(path)
   with pytest.raises(ValueError, match="mismatch"):
     inputs._load_walk(ROOT, walk)
+
+
+@pytest.mark.parametrize("slot", ["versions", "paired_stand", "quick"])
+def test_report_rejects_linux_baseline(monkeypatch, slot):
+  config = json.loads(CONFIG.read_text())
+  if slot == "versions":
+    config[slot][-1]["evaluation"] = "results/linux/stand_v3b.json"
+  else:
+    config[slot] = "results/linux/" + ("quick.json" if slot == "quick" else "stand_v4_selected.json")
+  load = inputs._load_json
+  monkeypatch.setattr(inputs, "_load_json", lambda path: config if path == CONFIG else load(path))
+  with pytest.raises(ValueError, match=r"linux/.*macOS.*sim2sim.compare"):
+    inputs.load_inputs(CONFIG)

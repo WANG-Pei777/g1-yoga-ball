@@ -10,7 +10,7 @@
 
 训练用 [mjlab](https://github.com/mujocolab/mjlab)（MuJoCo-Warp，GPU）。导出 [ONNX 策略](checkpoints/stand_v3b.onnx) 后，验证用原生 MuJoCo 在 CPU 上跑。两个环境的物理步长分别是 5 毫秒和 2 毫秒。训练时用内置位置伺服，验证时在[控制循环](sim2sim/rollout.py)里每个物理步算一次 PD 力矩。
 
-本次复测使用 Apple M4。锁定的 ONNX Runtime 提供 macOS 14 及以上的 Apple 芯片安装包，Linux 对应 glibc 2.28 及以上的 x86_64 或 aarch64。请先安装 [uv](https://docs.astral.sh/uv/) 和 Git。首次安装需要联网，私有仓库需要读取权限。使用交付包时，进入解压后的项目目录，从 `uv sync` 开始。
+本次复测使用 Apple M4。锁定的 ONNX Runtime 提供 macOS 14 及以上的 Apple 芯片安装包，Linux 对应 glibc 2.28 及以上的 x86_64 或 aarch64。请先安装 [uv](https://docs.astral.sh/uv/) 和 Git。首次安装需要联网，私有仓库需要读取权限。没有仓库权限也可以用配套交付包复现。使用交付包时，进入解压后的项目目录，从 `uv sync` 开始。
 
 ```bash
 git clone --branch main https://github.com/WANG-Pei777/g1-yoga-ball.git
@@ -50,9 +50,13 @@ uv run --locked python -m sim2sim.compare \
 
 ## 离真机还有多远
 
-还没上过真机。最值得警惕的是延迟。训练时，关节目标随机延迟 0–20 毫秒。用同一批初始状态做[补测](results/diagnostics/sensor_delay.json)，只让传感器读数晚 20 毫秒，或只让关节目标晚 20 毫秒，两组各 20 次都站满了一分钟。两处同时各晚 20 毫秒，**20 次全部失稳，平均只站了 10.27 秒**。这组仿真没有施加推力，也没有延迟关节控制器自身的反馈。实际硬件能承受多大延迟还不知道。
+还没上过真机。最值得警惕的是延迟。训练时，关节目标随机延迟 0–20 毫秒。用同一批初始状态做[补测](results/diagnostics/sensor_delay.json)，只让传感器读数晚 20 毫秒，或只让关节目标晚 20 毫秒，两组各 20 次都站满了一分钟。两处各晚 20 毫秒，合计多等 40 毫秒，**20 次全部失稳，平均只站了 10.27 秒**。这组仿真没有施加推力，也没有延迟关节控制器自身的反馈。实际硬件能承受多大延迟还不知道。
 
-在 [Linux 补测](results/linux/README.md)里，只让关节目标晚 20 毫秒，不推时仍有 100/100 次站满一分钟。但用 150 N 水平推 0.2 秒，站到第 15 秒的次数从 36/100 降到 18/100。
+策略控制 29 个关节，无法直接用于 23 自由度的基础版 G1。模型的膝关节上限是 139 N·m。[100 N 推力组](results/torque_stand_v3b.json)中，右膝峰值为 116.6 N·m，约为[宇树公布的 G1 EDU 膝关节最大力矩](https://www.unitree.com/g1/)（120 N·m）的 97%。具体机器的关节配置和实际出力仍需核实。
+
+在 [Linux 补测](results/linux/README.md)里，只让关节目标晚 20 毫秒，不推时仍有 100/100 次站满一分钟。水平推 0.2 秒后，100 N 组站到第 15 秒的次数从 100/100 降到 94/100，150 N 组从 36/100 降到 18/100。
+
+在[另一组仿真](results/README.md#硬件敏感性补测)中，我们把较大的关节摩擦、较低的力矩上限、2° 姿态偏差和 20 毫秒关节目标延迟叠加起来。用 100 N 推 0.2 秒，Linux 上从 100/100 降到 67/100，Mac 上是 65/100。这些设定没有用真机标定。
 
 球的接触也很敏感。只调软球和地面的接触，平均最远偏移是 4.11 米。保持这个设置，再调软脚和球的接触，平均最远偏移增至 17.59 米。两组各 100 次都站满了。仿真里的球直径 90 厘米，受力不会变形。
 
@@ -79,7 +83,9 @@ uv run --locked python scripts/verify_eval.py --task stand --policy checkpoints/
 uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json
 ```
 
-主评测包含标准与对照各 200，14 项稳健性各 100，6 项诊断各 50，7 档推力各 100。条件间重复使用种子，2,800 次不能合并成一个通用成功率。评测耗时随负载变化。默认进程数来自系统的 CPU 计数。在共享服务器或容器上，建议先用 `--workers 4`，再按分配的 CPU 和可用内存调整。新结果都写到 `runs/`，这个目录不进版本库，不会覆盖 `results/` 里的存档。
+主评测包含标准与对照各 200，14 项稳健性各 100，6 项诊断各 50，7 档推力各 100。条件间重复使用种子，2,800 次不能合并成一个通用成功率。新结果都写到 `runs/`，这个目录不进版本库，不会覆盖 `results/` 里的存档。
+
+不指定 `--workers` 时，程序按系统报告的 CPU 数量启动进程，可能超出容器的内存配额。建议先用 4 个进程。Linux 上跑完 2,800 回合的那次用了 10 个进程，申请 24 GiB 内存，耗时约 36 分钟。[CPU 作业模板](scripts/evaluate_cpu.sbatch)沿用这组配置，请按机器资源调整。
 
 `compare` 先核对策略文件的 SHA-256、MuJoCo 版本和测试条件，任何一项不同就报错。然后按测试组、条件和种子逐回合配对，并说明两份结果是否来自同一版验证程序。
 退出码 0 表示配对回合的成败和失败原因都一致，1 表示至少一项不同，2 表示文件、覆盖范围、测试条件等不满足比较要求。系统和依赖版本相同时，可以追加 `--exact`，再核对仿真源码、环境和每个回合的记录字段。严格核对不通过也返回 1。换平台后个别回合可能变化，成败一致时轨迹也可能不同。`mae` 是逐回合差值绝对值的平均。
@@ -146,7 +152,7 @@ ff=$(uv run --locked python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg
 
 ### 报告用了哪些文件
 
-报告读取 [`report/report_config.json`](report/report_config.json) 列出的结果文件、三段视频和同名 JPEG 封面。封面分别取自站立第五次受推、失稳后仰和行走后退指令的画面，仅在播放前显示，不改变录像帧数和时长。
+报告读取 [`report/report_config.json`](report/report_config.json) 列出的结果文件、三段视频和同名 JPEG 封面。它还按 [Linux 校验清单](results/linux/SHA256SUMS) 核对固定的 8 个 JSON 文件和延迟扫描脚本。封面分别取自站立第五次受推、失稳后仰和行走后退指令的画面，仅在播放前显示，不改变录像帧数和时长。
 
 如需核对封面，可运行 `uv run --locked python scripts/extract_posters.py --out runs/posters`，从发布的 MP4 重新抽帧到新目录。脚本拒绝覆盖已有文件。报告默认使用 `media/` 下的封面。数据说明见 [`results/README.md`](results/README.md)。可用下列命令重建报告。
 
@@ -154,7 +160,7 @@ ff=$(uv run --locked python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg
 uv run --locked python -m report.build_report --out runs/report.html
 ```
 
-不加 `--out` 会覆盖 `report/report.html`。重建时可修改评测 JSON 的路径，路径相对仓库根目录。主评测、补测和行走必须使用相同的仿真核心。行走 A 对应 `walk_v2.onnx`，行走 B 对应 `walk_v3b.onnx`。生成器核对策略文件名和模型的 SHA-256，拒绝重复引用同一份行走结果。历史组仅供前后对比。
+不加 `--out` 会覆盖 `report/report.html`。在 Linux 和 Mac 上都能从存档重建报告。正文以随附的 macOS 记录为基准，请保留原有配置。自己跑出的结果用 `sim2sim.compare` 核对，直接替换 JSON 可能导致报告校验失败。主评测、补测和行走必须使用相同的仿真核心。行走 A 对应 `walk_v2.onnx`，行走 B 对应 `walk_v3b.onnx`。生成器核对策略文件名和模型的 SHA-256，拒绝重复引用同一份行走结果。历史组仅供前后对比。
 
 </details>
 
@@ -282,14 +288,14 @@ bash scripts/setup_train.sh
 .venv-train/bin/python scripts/parity_check.py --policy checkpoints/stand_v3b.onnx --steps 500 --device cpu --out runs/parity.json
 ```
 
-`scripts/*.sbatch` 是针对原 SLURM 集群的模板，需按站点配置调整。当前训练前检查和训练结束后校验流程仅在独立目录中改进，未在集群实跑。训练期间 ONNX 每次保存都会被覆盖。`after_train.sh` 只支持未恢复训练的新作业，核对作业成功、最终迭代、导出时间和来源，再安排后续验证。它会提交新作业，复现本报告不用运行。
+`scripts/*.sbatch` 是针对原 SLURM 集群的模板，需按站点配置调整。在集群上跑过 GPU 预检和逐步对照。新版脚本从启动训练到自动评测、录像的整套流程还没有在集群上完整跑过。训练期间 ONNX 每次保存都会被覆盖。`after_train.sh` 只支持未恢复训练的新作业，核对作业成功、最终迭代、导出时间和来源，再安排后续验证。它会提交新作业，复现本报告不用运行。
 
 </details>
 
 <details>
 <summary>文件校验、历史数据与目录结构</summary>
 
-uv 会自动安装 Python 3.12。仓库中的复测结果来自 macOS（Apple M4）。
+uv 会自动安装 Python 3.12。主评测在 macOS（Apple M4）上完成，Linux 复测单独放在 [results/linux/](results/linux/README.md)。
 
 从 GitHub 克隆或下载源码包后，用 `bash scripts/fetch_menagerie.sh` 获取第二份 G1 模型。
 
@@ -334,6 +340,6 @@ assets/scene_train/ 从训练环境导出的 MJCF 场景（验证端加载它）
 
 球上平衡的任务设定来自 [DrEureka](https://arxiv.org/abs/2406.01967)，没有用它的代码。项目基于 mjlab 的 G1 平地行走任务，改写了[训练任务](src/g1_yoga_ball/)和奖励，另写了 [MuJoCo 验证程序](sim2sim/)。PPO 使用 rsl_rl 的实现。
 
-G1 模型和基础奖励来自 mjlab（[Apache-2.0](licenses/mjlab-Apache-2.0.txt)），网格原始来源为 Unitree。另一份 G1 来自 MuJoCo Menagerie，见 [Unitree 许可](licenses/Unitree-G1.txt) 和[文件清单](scripts/menagerie_g1.sha256)。
+训练环境和基础奖励基于 mjlab（[Apache-2.0](licenses/mjlab-Apache-2.0.txt)）。训练场景与 MuJoCo Menagerie 版 G1 使用相同的 35 个 Unitree 网格文件，见 [Unitree 许可](licenses/Unitree-G1.txt) 和[文件清单](scripts/menagerie_g1.sha256)。
 
 开发和复核用到了 Claude Code 和 OpenAI Codex，具体分工见报告末节。

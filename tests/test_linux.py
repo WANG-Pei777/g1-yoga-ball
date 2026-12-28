@@ -39,7 +39,8 @@ def test_linux_replays_and_delay_counts(reference):
   policy = delay_sweep.V3B
   assert [wins[policy, 0, d, 0] for d in (20, 32, 36, 38, 40)] == [100, 100, 65, 4, 0]
   assert [wins[policy, f, a, 0] for f in (100, 150) for a in (0, 20)] == [100, 94, 36, 18]
-  assert wins[policy, 0, 20, 20] == 0
+  for total, expected in ((32, [100] * 3), (36, [65, 74, 73]), (40, [0, 0, 0])):
+    assert [wins[policy, 0, a, total - a] for a in (total, 0, total // 2)] == expected
   assert wins[delay_sweep.V4, 0, 20, 20] == 13
 
 
@@ -88,7 +89,8 @@ def test_sensor_age_in_physics_steps(monkeypatch):
     delay.after_physics_step(None, step, step * 0.002)
     if step % 10 == 0:
       x = delay.read(step, None, None, step - 10, step)
-      assert all(getattr(x, term) == max(0, step - 18) for term in delay_sweep.SENSOR_TERMS)
+      delayed = (x.base_ang_vel, x.projected_gravity, x.joint_pos, x.joint_vel)
+      assert delayed == (max(0, step - 18),) * 4
       assert x.command == step and x.actions == step - 10
 
 
@@ -99,3 +101,33 @@ def test_sweep_archive_matches_recomputed_summary(i):
   rows = shard["episodes"]
   assert [tuple(row[k] for k in (*delay_sweep.KEY, "seed")) for row in rows] == jobs[i::3]
   assert json.loads(json.dumps(delay_sweep.summarize(rows))) == shard["summary"]
+
+
+def test_sweep_applies_delays_and_force(monkeypatch):
+  import math
+
+  def inspect(model, handles, policy, condition, episode, hook):
+    assert condition.action_delay_s == pytest.approx(0.020)
+    assert episode.seed == 13 and episode.duration == 15
+    push, = episode.pushes
+    assert (push.start_time, push.duration) == (5, 0.2)
+    assert math.hypot(*push.force_xy) == pytest.approx(150)
+    assert hook.__self__ is rollout.read_signals.__self__
+    assert hook.__self__._buffer.maxlen == 1 + 18 // 2
+    raise RuntimeError("checked inputs")
+
+  monkeypatch.setattr(delay_sweep, "run_episode", inspect)
+  with pytest.raises(RuntimeError, match="checked inputs"):
+    delay_sweep.run_trial((delay_sweep.V3B, 150, 20, 18, 13))
+
+
+@pytest.mark.parametrize("index,count", [(-1, 3), (3, 3), (0, 0)])
+def test_sweep_rejects_invalid_shard(monkeypatch, tmp_path, index, count, capsys):
+  import sys
+
+  out = tmp_path / "unused.json"
+  monkeypatch.setattr(sys, "argv", ["sweep", "--out", str(out), "--shard", str(index), str(count)])
+  with pytest.raises(SystemExit) as exc:
+    delay_sweep.main()
+  assert exc.value.code == 2 and "0 <= I < N" in capsys.readouterr().err
+  assert not out.exists()

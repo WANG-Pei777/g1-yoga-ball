@@ -8,7 +8,6 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=16G
 #SBATCH --gres=gpu:1
-#SBATCH --exclude=liver
 # Native-MuJoCo sim2sim: batch evaluation + uncut demo video (GPU only used for EGL rendering).
 # Usage: sbatch scripts/sim2sim.sbatch <policy.onnx> <tag> [evaluate args...]
 set -euo pipefail

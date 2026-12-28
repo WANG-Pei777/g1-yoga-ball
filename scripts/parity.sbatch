@@ -8,7 +8,6 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=10G
 #SBATCH --gres=gpu:1
-#SBATCH --exclude=liver
 # Step-by-step comparison of the training simulator and native MuJoCo, plus training curves.
 # Usage: sbatch scripts/parity.sbatch <policy.onnx> <tag> <run_dir>
 set -euo pipefail

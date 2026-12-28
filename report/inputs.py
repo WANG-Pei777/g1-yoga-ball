@@ -33,6 +33,7 @@ class ReportInputs:
   soft_contact: Evaluation  # Supplementary test, reported apart from the main evaluation.
   endurance: dict
   torque: dict
+  hardware: dict
   sensor_delay: dict
   hold: dict
   before_after: dict  # sim2sim.compare: old and new simulation code on the same machine.
@@ -141,6 +142,39 @@ def _load_sensor_delay(root: Path, path: Path, current: dict) -> dict:
   return data
 
 
+def _hardware(root: Path, config: dict, reference: dict) -> dict:
+  """Keep the Linux sensitivity scan separate from the two Mac checks."""
+  script = hashlib.sha256((root / "scripts/check_hardware_gaps.py").read_bytes()).hexdigest()
+  linux, mac = (_load_json(root / config[k]) for k in ("hardware", "hardware_mac"))
+  outcomes = []
+  for run, platform, cases in (
+    (linux, "Linux-", set(linux["cases"])),
+    (mac, "macOS-", {"push100_combined", "stand_no_policy"}),
+  ):
+    if (not run["platform"].startswith(platform) or run["script_sha256"] != script
+        or run["policy_sha256"] != reference["policy_sha256"]
+        or run["code"]["source_sha256"] != reference["code"]["source_sha256"]):
+      raise ValueError(f"{platform} hardware checks differ from the published script or simulation")
+    outcomes_by_case = {case: {} for case in cases}
+    for e in run["episodes"]:
+      group = outcomes_by_case[e["case"]]
+      if e["seed"] in group or e["survived"] != (e["failure_reason"] == ""):
+        raise ValueError("Duplicate seed or inconsistent hardware result")
+      group[e["seed"]] = e["survived"]
+    if any(set(group) != set(range(100)) for group in outcomes_by_case.values()):
+      raise ValueError("Incomplete hardware check")
+    outcomes.append(outcomes_by_case)
+  full, sampled = outcomes
+  key = "push100_combined"
+  no_policy = [e["survival_time"] for e in linux["episodes"] if e["case"] == "stand_no_policy"]
+  return {
+    "wins": {case: sum(group.values()) for case, group in full.items()},
+    "no_policy_time": fmean(no_policy),
+    "mac_combined": sum(sampled[key].values()),
+    "changed": sum(full[key][i] != result for i, result in sampled[key].items()),
+  }
+
+
 def load_inputs(config_path: Path) -> ReportInputs:
   config = _load_json(config_path)
   root = config_path.parent.parent
@@ -157,8 +191,16 @@ def load_inputs(config_path: Path) -> ReportInputs:
       for v in config[group]
     )
 
+  def baseline(path: Path) -> dict:
+    data = _load_json(path)
+    if not data.get("platform", "").startswith("macOS-"):
+      raise ValueError(f"{path}：报告正文以 macOS 存档为基准。请用 sim2sim.compare 核对 Linux 复测结果。")
+    return data
+
   delivered = root / config["versions"][-1]["evaluation"]
-  current = _load_json(delivered)
+  current = baseline(delivered)
+  quick = baseline(root / config["quick"])
+  selected = baseline(root / config["paired_stand"])
   paired = load_pair(root, delivered, root / config["paired_stand"])
   failure, = (
     ep for ep in current["episodes"]
@@ -166,7 +208,6 @@ def load_inputs(config_path: Path) -> ReportInputs:
   )
   if failure["survived"] or failure["failure_reason"] != "fell_off_ball":
     raise ValueError("The recorded failure no longer matches the published push trial")
-  quick = _load_json(root / config["quick"])
   quick_pairs = compare(current, quick, subset=True)
   check_exact(current, quick)
   walk_video = config.get("walk_video")
@@ -181,6 +222,7 @@ def load_inputs(config_path: Path) -> ReportInputs:
     soft_contact=load_evaluation(root / config["soft_contact"]),
     endurance=_load_json(root / config["endurance"]),
     torque=_load_json(root / config["torque"]),
+    hardware=_hardware(root, config, current),
     sensor_delay=_load_sensor_delay(root, root / config["sensor_delay"], current),
     hold=_load_json(root / config["hold"]),
     before_after=compare(
@@ -201,7 +243,7 @@ def load_inputs(config_path: Path) -> ReportInputs:
     failure_episode=failure,
     push_steps=push_step_counts(current),
     push_dt=current["conditions"]["nominal"]["timestep"],
-    linux=load_linux(root, current, _load_json(root / config["paired_stand"])),
+    linux=load_linux(root, current, selected),
     paired=paired,
     video_description=config["video_description"],
     walk_video_data_uri=_video_data_uri(root / walk_video) if walk_video else None,

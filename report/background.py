@@ -151,10 +151,18 @@ def problems(inputs: ReportInputs) -> str:
 
 def limitations(inputs: ReportInputs) -> str:
   worst = inputs.torque["summary"]["push"]
+  scan = inputs.hardware
+  wins = scan["wins"]
   return f"""
 <section>
   <h2 id="limits">局限，以及上真机前要做的事</h2>
   <p class="callout warn"><strong>当前交付只验证了仿真中的平衡能力。</strong>真机测试为零。机器人从球顶附近起步，不会上球、下球，也没有跌落保护。现有策略不能直接用于真机上球。</p>
+  <h3>几种误差一起出现时会怎样</h3>
+  <p>我们在 Linux 上做了补测，每组 100 次。我们同时增大关节摩擦、降低部分关节的力矩上限，让姿态读数偏 2°，再让关节目标晚 20 毫秒。不推时有 {wins["stand_combined"]} 次站满一分钟。用 100 牛推 0.2 秒，站到第 15 秒的次数从原来的 {wins["push100"]} 次降到 {wins["push100_combined"]} 次。相同的组合推力测试在 Mac 上有 {scan["mac_combined"]} 次站住，逐对比较有 {scan["changed"]} 次成败不同。</p>
+  <p>这些参数是用来找弱点的假设。没有用真机校准，不能把结果当作真机成功率。</p>
+  <details><summary>单独改变一个条件的结果和参数来源</summary>
+  <p>同样用 100 牛推，只降低力矩上限时站住 {wins["push100_limits"]} 次，只加摩擦 {wins["push100_friction"]} 次，只加 2° 偏差 {wins["push100_tilt_2deg"]} 次，只延迟关节目标 {wins["push100_delay_20ms"]} 次。无推力时，只把姿态读数偏差设为 3°、4°、5°，依次有 {wins["stand_tilt_3deg"]}、{wins["stand_tilt_4deg"]}、{wins["stand_tilt_5deg"]} 次站满一分钟。</p>
+  <p>摩擦系数参考宇树公开的电机仿真参数，踝和腰部部分关节取双倍。把膝与髋侧摆的力矩上限设为 90 N·m，踝与腰部俯仰、侧倾设为 35 N·m。姿态误差只作用于策略看到的重力方向。详细设定及复现命令见交付包的 results/README.md。</p></details>
   <h3>仿真里还缺什么</h3>
   <ul>
     <li><strong>球不会变形。</strong>真实瑜伽球会被踩扁、会回弹，滚动阻力随气压变化。仿真里的球是刚性的，直径也只测了 90 厘米一种。</li>
@@ -178,7 +186,13 @@ def _cross_platform(inputs: ReportInputs) -> str:
   current = inputs.linux["full"]
   changes = current["changed_outcomes"]
   flipped = sum(bool(e["before"]) != bool(e["after"]) for e in changes)
+  v4 = inputs.linux["v4"]
+  flips = [e["key"] for e in v4["changed_outcomes"] if bool(e["before"]) != bool(e["after"])]
+  cases = "、".join(sorted({f"{label[:-1]} 牛单推" if suite == "push" else escape(label)
+                           for suite, label, _ in flips}))
+  where = f"，涉及{cases}" if cases else ""
   standard = next(g for g in current["groups"] if (g["suite"], g["label"]) == ("stand", "nominal"))
+  drift = {g["label"]: g["max_ball_excursion"] for g in current["groups"] if g["suite"] == "robustness"}
   replay = inputs.cross_platform
   same = replay["compared"] - len(replay["changed_outcomes"])
   groups = {(g["suite"], g["label"]): g["max_ball_excursion"] for g in replay["groups"]}
@@ -186,10 +200,9 @@ def _cross_platform(inputs: ReportInputs) -> str:
   final = inputs.final.evaluation
   return f"""
   <h3>换一台电脑，结果一样吗</h3>
-  <p>首页数据来自 Mac（{escape(final.software["machine"])}）。在 Linux 上用相同的 v3b 策略、模型和验证程序重跑，
-  {current["compared"] - flipped:,}/{current["compared"]:,} 个回合的成败一致。有 {len(changes) - flipped} 个回合在两边都失败，但程序记录的失败原因不同。</p>
-  <p>两边即使都站住，球也不一定走同一路线。标准组中，球心最远偏移在 Mac 上平均为 {standard["max_ball_excursion"]["reference"]:.2f} 米，在 Linux 上为 {standard["max_ball_excursion"]["replay"]:.2f} 米。按相同起始条件逐对比较，偏移的绝对差平均为 {standard["max_ball_excursion"]["mae"]:.2f} 米。</p>
-  <p>另用 v4 复跑 {inputs.linux["v4"]["compared"]} 个回合。有 {len(inputs.linux["v4"]["changed_outcomes"])} 个回合改变了成败，发生在 150 牛单推组。</p>
+  <p>首页数据来自 Mac（{escape(final.software["machine"])}）。在 Linux 上用相同的 v3b 策略、模型和验证程序重跑，{current["compared"] - flipped:,}/{current["compared"]:,} 个回合的成败一致。有 {len(changes) - flipped} 个回合在两边都失败，但程序记录的失败原因不同。</p>
+  <p>两边即使都站住，球也不一定走同一路线。标准组中，球心最远偏移在 Mac 上平均为 {standard["max_ball_excursion"]["reference"]:.2f} 米，在 Linux 上为 {standard["max_ball_excursion"]["replay"]:.2f} 米。按相同起始条件逐对比较，偏移的绝对差平均为 {standard["max_ball_excursion"]["mae"]:.2f} 米。加上传感器噪声后，平均相差 {drift["sensor_noise"]["mae"]:.2f} 米，单次最多相差 {drift["sensor_noise"]["max_abs"]:.2f} 米。多项条件叠加时平均相差 {drift["combined_hard"]["mae"]:.2f} 米。</p>
+  <p>另用 v4 复跑 {v4["compared"]} 个回合。有 {len(flips)} 个回合改变了成败{where}。</p>
   <details><summary>旧版程序的跨平台记录</summary>
   <p>修正观测前，两台电脑的 {replay["compared"]} 个回合里有 {same} 个的成败和失败原因一致。
   最远偏移在标准条件下平均相差 {groups["stand", "nominal"]["mae"]:.2f} 米，多项叠加时平均相差 {groups["robustness", "combined_hard"]["mae"]:.2f} 米，单个回合最多相差 {largest:.2f} 米。</p></details>"""
@@ -221,8 +234,8 @@ def credits(inputs: ReportInputs) -> str:
   <h3>AI 工具</h3>
   <p>作者确定了任务目标和验收要求，要求评测时保留原始权重、保持判定标准、记录失败回合。</p>
   <ul>
-    <li><strong>Claude Code</strong> 协助阅读 mjlab 源码、编写训练任务和初版验证程序、提交和跟踪训练及评测作业、修正训练脚底碰撞、核对 v4 训练来源、起草报告，并编写延迟扫描程序，在 Linux 上复核交付数据。</li>
-    <li><strong>OpenAI Codex</strong> 协助审查观测和评测口径、整合训练与部署代码、检查脚底受力、在 macOS 上复测和录像、逐回合比较两版策略、更新报告及验证复现步骤，复核 Linux 依赖和 GPU 对拍，补测传感器读数与关节目标分别延迟的影响。</li>
+    <li><strong>Claude Code</strong> 协助阅读 mjlab 源码、编写训练任务和初版验证程序、提交和跟踪训练及评测作业、修正训练脚底碰撞、核对 v4 训练来源、起草报告，并编写延迟扫描与硬件敏感性测试，在 Linux 上复核交付数据。</li>
+    <li><strong>OpenAI Codex</strong> 协助审查观测和评测口径、整合训练与部署代码、检查脚底受力、在 macOS 上复测和录像、逐回合比较两版策略、更新报告及验证复现步骤，复核 Linux 依赖和 GPU 对拍，补测传感器读数与关节目标分别延迟的影响，复核组合测试和无策略对照。</li>
   </ul>
   <p>项目还修正了传感器读取时序和指令历史，补做了耐久与力矩测试。现有记录能核对代码和结果，无法逐项确认这些早期改动由哪个 AI 工具协助完成。</p>
   <h3 id="repeat">如何复现</h3>

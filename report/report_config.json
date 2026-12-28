@@ -1,6 +1,8 @@
 {
   "author": "王佩",
-  "date": "2026 年 12 月 28 日",
+  "date": "2026 年 12 月 29 日",
+  "hardware": "results/hardware_gaps.json",
+  "hardware_mac": "results/diagnostics/hardware_gaps_mac.json",
   "repo_url": "https://github.com/WANG-Pei777/g1-yoga-ball",
   "video": "media/stand_v3b_demo_small.mp4",
   "failure_video": "media/stand_v3b_failure.mp4",

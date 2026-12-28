@@ -4,7 +4,7 @@ Sensor signals are sampled at every physics step and reach the policy `sensor_ms
 targets reach the PD loop `action_ms` late. The PD loop itself, the previous action and the
 command stay current. Run from the repository root:
 
-  python delay_sweep.py --out runs/delay_sweep.json --workers 48
+  uv run --locked python -m scripts.delay_sweep --out runs/delay_sweep.json --workers 4
 """
 
 import argparse
@@ -19,8 +19,7 @@ from statistics import fmean
 
 import numpy as np
 
-import sim2sim.rollout as rollout
-from sim2sim import conditions
+from sim2sim import conditions, rollout
 from sim2sim.evaluate import STAND_DURATION, _policy, _scene, push_episode
 from sim2sim.provenance import provenance
 from sim2sim.rollout import EpisodeConfig, run_episode
@@ -123,6 +122,8 @@ def main() -> None:
   grid = BASE_CASES if args.base_cases else GRID
   jobs = [(*case, seed) for case in grid for seed in range(args.seeds)]
   index, count = args.shard
+  if not 0 <= index < count:
+    parser.error("--shard requires 0 <= I < N")
   jobs = jobs[index::count]
   with mp.get_context("spawn").Pool(args.workers) as pool:
     rows = pool.map(run_trial, jobs, chunksize=4)

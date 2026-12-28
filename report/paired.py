@@ -9,7 +9,7 @@ import json
 import math
 from collections import defaultdict
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
 
 # (suite, label) -> number of seeds. Push labels refer to forces on the nominal scene.
 _CASES = {
@@ -156,7 +156,11 @@ def _index(data: dict, count: int) -> dict:
 def _stats(seeds: dict) -> dict:
   # Both means include falls, using each episode's actual observed duration.
   eps = seeds.values()
+  forward = [e["mean_heading_velocity_xy"][0] for e in eps]
   return {
+    "forward_count": sum(v > 0 for v in forward),
+    "mean_forward": mean(forward),
+    "median_forward": median(forward),
     "survived": sum(e["survived"] for e in eps),
     "within": sum(e["survived"] and e["max_ball_excursion"] <= 1.0 for e in eps),
     "mean_excursion": mean(e["max_ball_excursion"] for e in eps),

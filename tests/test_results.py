@@ -29,6 +29,8 @@ CURRENT = {
   "soft_contact_stand_v3b": "stand_v3b",
   "endurance_stand_v3b": "stand_v3b",
   "torque_stand_v3b": "stand_v3b",
+  "hardware_gaps": "stand_v3b",
+  "diagnostics/hardware_gaps_mac": "stand_v3b",
   "parity_stand_v3b": "stand_v3b",
   "diagnostics/feet": "stand_v3b",
   "directions_walk_v2": "walk_v2",
@@ -185,3 +187,15 @@ def test_report_shows_limits_without_opening_details():
     assert fact in visible
   assert "700 次单推中有 32 次没有推满 0.2 秒" in visible
   assert "17 次施力 178 毫秒" in visible and "15 次施力 198 毫秒" in visible
+
+
+def test_published_report_preserves_policy_order_and_hardware_caveats():
+  html = (ROOT / "report/report.html").read_text()
+  comparison = html.split('id="comparison"', 1)[1].split("</section>", 1)[0]
+  rows = [" ".join(re.sub(r"<[^>]+>", " ", r).split()) for r in re.findall("<tr>(.*?)</tr>", comparison)]
+  assert "测试项目 v3b · 交付 v4 · 对照" in rows
+  assert "四角着地 · 全程在 1 米内 89/100 96/100" in rows
+  assert "150 牛单推 · 站满 15 秒 36/100 30/100" in rows
+  assert "从 100 次降到 94 次" in html
+  assert "116.6 N·m" in html and "13 次至少一侧膝关节" in html
+  assert "平均相差 1.20 米，单次最多相差 4.94 米" in html

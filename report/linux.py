@@ -77,7 +77,7 @@ def load_linux(root: Path, main: dict, v4: dict) -> dict:
         for p in (root / "src/g1_yoga_ball").glob("*.py")
       }
     ):
-      raise ValueError("Unexpected CUDA parity configuration")
+      raise ValueError(f"GPU check {index + 1}: configuration or source differs from the archived parity_check.py and src/g1_yoga_ball/*.py")
 
   counts = _sweep([read(f"delay_sweep_{i}.json") for i in range(3)], refs)
   full = read("stand_v3b.json")

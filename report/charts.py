@@ -79,8 +79,8 @@ def excursion_plot(data: dict) -> str:
   nominal = [e for e in data["episodes"] if e["case"] == "nominal"]
   groups = [
     ("零指令", [e for e in nominal if not e["assisted"]]),
-    ("仅固定偏置", data["nominal_bias_only"]),
-    ("偏置＋定位反馈", [e for e in nominal if e["assisted"]]),
+    ("仅固定指令", data["nominal_bias_only"]),
+    ("固定指令＋定位", [e for e in nominal if e["assisted"]]),
   ]
   bound = max(2, ceil(max(e["max_ball_excursion"] for _, group in groups for e in group)))
   unit = 480 / bound

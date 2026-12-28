@@ -48,3 +48,31 @@ Linux 的跨平台核对、GPU 单步核对和 5,400 次延迟扫描另见 [Linu
 - `archive_524da5e/` 保存修正观测前的历史结果。三版站立对比只使用其中的 Linux 记录。`stand_v3b_macos.json` 与同目录 Linux 结果的比较见 `replay_macos.json`。当时未记录完整源码指纹。
 - `archive_a6278df/` 是同步观测后、更新场景前在 macOS 的存档。旧对拍的依赖处理不同，当前报告采用专用环境重新对拍。
 - 历史数字不与新结果合并。新场景未完整复跑前两份站立策略，也未重跑两份行走策略的全套零指令测试。v4 不在本次站立成绩中。
+
+## 硬件敏感性补测
+
+[Linux 记录](hardware_gaps.json)来自 `22ce271` 的验证程序，另加[测试脚本](../scripts/check_hardware_gaps.py)。19 种条件各 100 次，重复使用种子 0–99。无干扰和 100 N 单推对照与 Linux 主评测重叠，不能累加。关闭策略时网络输出固定为零，关节仍由控制器维持默认站姿。静站上限 60 秒，单推和暂停测试上限 15 秒。单推从第 5 秒开始，持续 0.2 秒。暂停时从第 5 秒起保持最后一个动作，控制器和观测历史仍更新。
+
+在项目根目录执行以下命令。需要已安装的轻量评测环境，无需 GPU。输出文件不能已存在。
+
+```bash
+uv run --locked python -m scripts.check_hardware_gaps --workers 4 --out runs/hardware_gaps.json
+```
+
+四项叠加测试使用下列假设，未按某一台真机标定。
+
+* 参考[宇树的仿真电机参数](https://github.com/unitreerobotics/unitree_rl_lab/blob/4960b84732b0c2ec593dccbfe963fda1bcd7b1e3/source/unitree_rl_lab/unitree_rl_lab/assets/robots/unitree_actuators.py)，用 MuJoCo 的干摩擦和黏性阻尼近似。将踝关节和腰部俯仰、侧倾的参数乘二是本次假设。未复现原程序的摩擦过渡函数和力矩转速曲线。
+* 膝和髋侧摆上限降至 90 N·m，踝和腰部俯仰、侧倾降至 35 N·m。参考[产品页](https://www.unitree.com/g1/)的膝关节最大力矩和[公开模型](https://github.com/unitreerobotics/unitree_ros/blob/7c40519e02d7dd16c06b25fe3fa3b67fdeb7cd74/robots/g1_description/g1_29dof_rev_1_0.urdf)的踝关节限值。向髋和腰的扩展是实验设定。
+* 每回合在机身水平面内随机选一根轴，将策略看到的重力方向绕该轴旋转 2°。角速度、真实姿态和判负依据不变。
+* 关节目标晚 20 毫秒，传感器和关节控制器的反馈不延迟。
+
+[Mac 抽查](diagnostics/hardware_gaps_mac.json)只跑了 `stand_no_policy` 和 `push100_combined` 两组，同样各 100 次。工作目录当时有未提交改动，保留了 `-dirty`。测试核对两端策略、脚本、仿真源码、模型与锁文件的指纹。Linux 和 Mac 的无策略组都没有站满的回合。组合推力组分别站住 67 和 65 次，种子 0、17、40、74 的成败不同。可直接用上面的命令重跑全部条件，或只复查这两组。
+
+```bash
+uv run --locked python - <<'PY'
+from scripts.check_hardware_gaps import run_trial
+for name in ("stand_no_policy", "push100_combined"):
+    rows = [run_trial(name, seed) for seed in range(100)]
+    print(name, sum(row["survived"] for row in rows))
+PY
+```

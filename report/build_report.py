@@ -40,9 +40,12 @@ def main() -> None:
   parser.add_argument("--config", type=Path, default=Path("report/report_config.json"))
   parser.add_argument("--out", type=Path, default=Path("report/report.html"))
   args = parser.parse_args()
-  html = build(load_inputs(args.config))
-  args.out.parent.mkdir(parents=True, exist_ok=True)
-  args.out.write_text(html)
+  try:
+    html = build(load_inputs(args.config))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(html)
+  except (OSError, ValueError, KeyError, TypeError) as exc:
+    parser.exit(1, f"报告生成失败：{exc}\n")
   print(f"wrote {args.out} ({len(html) / 1e6:.1f} MB)")
 
 

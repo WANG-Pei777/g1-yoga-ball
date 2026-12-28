@@ -134,6 +134,7 @@ td .sub { min-width: 10rem; }
 tr:hover { background-color: var(--bg); }
 @media screen and (max-width: 50rem) {
   nav::after { content: "宽表和图表可以左右滑动。"; flex-basis: 100%; color: var(--ink-soft); font-size: .85rem; }
+  table:not(.walk, .push) { border-collapse: separate; border-spacing: 0; }
   table:not(.walk, .push) :is(th, td):first-child {
     position: sticky; left: 0; background: var(--surface); box-shadow: 1px 0 var(--rule);
   }
@@ -157,7 +158,22 @@ tr:hover { background-color: var(--bg); }
   :is(.walk, .push) th { font-size: .77rem; white-space: normal; text-wrap: balance; line-height: 1.4; }
   .push .pill { padding: 0 .26rem; }
 }
+@media screen and (max-width: 50rem) {
+  .torque table:not(.walk, .push) :is(th, td):first-child { min-width: 5rem; white-space: nowrap; }
+  figure:has(> .chart) > figcaption { position: sticky; left: 0; }
+  .table-wrap, figure:has(> .chart) {
+    background:
+      linear-gradient(to left, var(--surface) 40%, transparent) right / 3rem 100% no-repeat local,
+      linear-gradient(to left, color-mix(in srgb, var(--ink-soft) 55%, transparent), transparent) right / 1rem 100% no-repeat,
+      var(--surface);
+  }
+  /* Round row heights to whole pixels so adjacent sticky cells cannot cover the divider. */
+  table:not(.walk, .push) :is(td, th) { padding-block: 7px; line-height: 24px; }
+  table:not(.walk, .push) :is(th, .sub) { line-height: 20px; }
+}
 @media print {
+  pre { white-space: pre-wrap; overflow: visible; }
+  video { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   main { display: block; padding: 0; } section { margin-top: 1.6rem; }
   figure, tr, h2, h3 { break-inside: avoid; } h2, h3 { break-after: avoid; }
   .table-wrap { overflow: visible; } th, td { font-size: 9pt; padding: .2rem; }
