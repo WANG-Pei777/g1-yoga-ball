@@ -25,6 +25,11 @@ def test_linux_replays_and_delay_counts(reference):
   data = load_linux(ROOT, *reference)
   assert data["quick"]["compared"] == 122
   assert not data["quick"]["changed_outcomes"]
+  assert data["full"]["compared"] == 2800
+  assert all(g["survived"]["mae"] == 0 for g in data["full"]["groups"])
+  assert data["full"]["changed_outcomes"] == [
+    {"key": ("push", "150N", 60), "before": "fell_off_ball", "after": "tipped_over"}
+  ]
   assert data["v4"]["compared"] == 500
   assert data["v4"]["changed_outcomes"] == [
     {"key": ("push", "150N", 34), "before": "fell_off_ball", "after": ""}

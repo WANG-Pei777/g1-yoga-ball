@@ -24,6 +24,7 @@ CURRENT = ["stand_v3b", "soft_contact_stand_v3b", "directions_walk_v2", "directi
   "name",
   [
     *CURRENT,
+    "linux/stand_v3b", "linux/stand_v4_selected", "linux/quick",
     *(f"{ARCHIVE}/{name}" for name in OLD),
     f"{SYNCED}/stand_v3b",
     f"{SYNCED}/soft_contact_stand_v3b",

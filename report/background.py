@@ -175,15 +175,24 @@ def limitations(inputs: ReportInputs) -> str:
 
 
 def _cross_platform(inputs: ReportInputs) -> str:
+  current = inputs.linux["full"]
+  changes = current["changed_outcomes"]
+  flipped = sum(bool(e["before"]) != bool(e["after"]) for e in changes)
+  standard = next(g for g in current["groups"] if (g["suite"], g["label"]) == ("stand", "nominal"))
   replay = inputs.cross_platform
   same = replay["compared"] - len(replay["changed_outcomes"])
   groups = {(g["suite"], g["label"]): g["max_ball_excursion"] for g in replay["groups"]}
   largest = max(g["max_abs"] for g in groups.values())
   final = inputs.final.evaluation
   return f"""
-  <p>修正前的程序在 Linux 和 macOS 上各跑过一遍，{replay["compared"]} 个回合里有 {same} 个的成败一致。
-  成败一致不等于轨迹一致：两台电脑上同一回合的最远偏移，标准条件平均相差 {groups["stand", "nominal"]["mae"]:.2f} 米，多项叠加平均相差 {groups["robustness", "combined_hard"]["mae"]:.2f} 米，单个回合最多相差 {largest:.2f} 米。
-  本报告的新场景复测在 macOS（{escape(final.software["machine"])}）上完成，用相同版本在 Linux 复跑交付策略的 {inputs.linux["quick"]["compared"]} 个抽查回合，成败或失败原因有 {len(inputs.linux["quick"]["changed_outcomes"])} 个不同。v4 的 {inputs.linux["v4"]["compared"]} 个回合里有 {len(inputs.linux["v4"]["changed_outcomes"])} 个不同。</p>"""
+  <h3>换一台电脑，结果一样吗</h3>
+  <p>首页数据来自 Mac（{escape(final.software["machine"])}）。在 Linux 上用相同的 v3b 策略、模型和验证程序重跑，
+  {current["compared"] - flipped:,}/{current["compared"]:,} 个回合的成败一致。有 {len(changes) - flipped} 个回合在两边都失败，但程序记录的失败原因不同。</p>
+  <p>两边即使都站住，球也不一定走同一路线。标准组中，球心最远偏移在 Mac 上平均为 {standard["max_ball_excursion"]["reference"]:.2f} 米，在 Linux 上为 {standard["max_ball_excursion"]["replay"]:.2f} 米。按相同起始条件逐对比较，偏移的绝对差平均为 {standard["max_ball_excursion"]["mae"]:.2f} 米。</p>
+  <p>另用 v4 复跑 {inputs.linux["v4"]["compared"]} 个回合。有 {len(inputs.linux["v4"]["changed_outcomes"])} 个回合改变了成败，发生在 150 牛单推组。</p>
+  <details><summary>旧版程序的跨平台记录</summary>
+  <p>修正观测前，两台电脑的 {replay["compared"]} 个回合里有 {same} 个的成败和失败原因一致。
+  最远偏移在标准条件下平均相差 {groups["stand", "nominal"]["mae"]:.2f} 米，多项叠加时平均相差 {groups["robustness", "combined_hard"]["mae"]:.2f} 米，单个回合最多相差 {largest:.2f} 米。</p></details>"""
 
 
 def credits(inputs: ReportInputs) -> str:

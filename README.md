@@ -32,7 +32,9 @@ uv run --locked python -m sim2sim.compare \
   results/stand_v3b.json runs/quick.json --subset
 ```
 
-同一环境下应看到 `Compared 122, missing 2678, changed outcomes 0`。这里的 `2678` 是快测没跑的回合数。轻量环境会跳过依赖 mjlab 的训练测试。换平台后，个别回合的结果可能不同。[查看 Linux 复跑记录](results/linux/README.md)。
+同一环境下应看到 `Compared 122, missing 2678, changed outcomes 0`。这里的 `2678` 是快测没跑的回合数。轻量环境会跳过依赖 mjlab 的训练测试。
+
+我们在 Linux x86_64 上又跑了 v3b 的 2,800 个回合，和 Mac 逐一对照，成败全部一致。150 N 组的第 60 号种子两边都在第 6 秒失败，程序记录的失败原因不同，所以完整比较会返回 1。标准组平均最远偏移在 Mac 上是 4.65 米，在 Linux 上是 4.66 米。[跨平台记录和复核命令](results/linux/README.md)
 
 ## 受推表现
 

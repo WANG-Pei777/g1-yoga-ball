@@ -7,11 +7,17 @@
 ```bash
 shasum -a 256 -c results/linux/SHA256SUMS
 uv run --locked python -m sim2sim.compare results/stand_v3b.json results/linux/quick.json --subset
+uv run --locked python scripts/verify_eval.py --task stand --policy checkpoints/stand_v3b.onnx --results results/linux/stand_v3b.json --require-current
+uv run --locked python -m sim2sim.compare results/stand_v3b.json results/linux/stand_v3b.json
 uv run --locked python -m sim2sim.compare results/v4/stand_v4_selected.json results/linux/stand_v4_selected.json
 ```
 
 * v3b 快测用首页的 122 个回合，成败和失败原因全部一致。
+* v3b 全量 2,800 个回合成败全部一致。这里和上一行有重叠，不相加。比较程序报告一处差异，150 N 单推的种子 60 在两边都于第 6 秒失败。Mac 记录为骨盆过低，Linux 记录为倾斜超限。Mac 上的倾角也超过了 60°，程序先查高度，每次只记录一项原因。
+* 标准组两台电脑都站满 200/200，也都没有一次全程留在 1 米内。平均最远偏移是 Mac 4.65 米、Linux 4.66 米。逐对取绝对差再平均得到 0.15 米。14 项稳健性各 100/100，100 N 和 150 N 单推分别为 100/100 和 36/100。实际施力时长的分组计数也一致。
 * v4 的 500 个回合有 1 次不同。150 N 单推，第 34 号种子在 Mac 上触发骨盆过低，在 Linux 上站到 15 秒。该组成功次数为 Mac 30 次，Linux 31 次。角点脚底组都站满 100 次，始终留在 1 米内的次数分别为 96 和 93。可见即使成败一致，移动距离也可能变。
+
+第一次 Linux 全量评测分配了 24 个进程和 16 GiB 内存，出现内存不足并超时，只记录到进度 1,000/2,800。存档来自重新开始、完整跑完并通过核验的一次，使用 10 个进程和 24 GiB 内存。两次没有拼接。
 
 ## 固定延迟与受推
 

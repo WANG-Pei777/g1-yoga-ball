@@ -48,7 +48,7 @@ def _sweep(parts: list[dict], refs: dict) -> dict:
 def load_linux(root: Path, main: dict, v4: dict) -> dict:
   base = root / "results/linux"
   names = [
-    "quick.json", "stand_v4_selected.json", "parity_gpu.json", "parity_gpu_repeat.json",
+    "stand_v3b.json", "quick.json", "stand_v4_selected.json", "parity_gpu.json", "parity_gpu_repeat.json",
     *(f"delay_sweep_{i}.json" for i in range(3)),
   ]
   files = [root / "scripts/delay_sweep.py", *(base / n for n in names)]
@@ -80,6 +80,10 @@ def load_linux(root: Path, main: dict, v4: dict) -> dict:
       raise ValueError("Unexpected CUDA parity configuration")
 
   counts = _sweep([read(f"delay_sweep_{i}.json") for i in range(3)], refs)
+  full = read("stand_v3b.json")
+  _check_origin(full, main)
+  if full["code"]["menagerie_xml_sha256"] != main["code"]["menagerie_xml_sha256"]:
+    raise ValueError("Linux evaluation used a different secondary model")
   quick = read("quick.json")
   selected = read("stand_v4_selected.json")
   _check_origin(quick, main)
@@ -91,5 +95,6 @@ def load_linux(root: Path, main: dict, v4: dict) -> dict:
     "gpu": gpu,
     "delay": counts,
     "quick": compare(main, quick, subset=True),
+    "full": compare(main, full),
     "v4": compare(v4, selected),
   }
