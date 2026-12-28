@@ -148,7 +148,8 @@ def _delay_comparison(inputs: ReportInputs) -> str:
 
 
 def _push_duration_note(inputs: ReportInputs) -> str:
-  full = round(inputs.final.evaluation.push_duration_s / inputs.push_dt)
+  duration = inputs.final.evaluation.push_duration_s
+  full = round(duration / inputs.push_dt)
   early = [(steps, n) for steps, n in inputs.push_steps.items() if steps < full]
   if not early:
     return ""
@@ -157,7 +158,7 @@ def _push_duration_note(inputs: ReportInputs) -> str:
   )
   return (
     f"<p>按每个回合的结束时间和物理步长复算，{sum(inputs.push_steps.values())} 次单推中有"
-    f" {sum(n for _, n in early)} 次提前结束。其中 {durations}。这些回合都计为失败。</p>"
+    f" {sum(n for _, n in early)} 次没有推满 {duration} 秒。其中 {durations}。这些回合都计为失败。</p>"
   )
 
 

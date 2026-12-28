@@ -183,4 +183,5 @@ def test_report_shows_limits_without_opening_details():
   assert 'href="#delay"' in visible and 'id="delay"' in visible
   for fact in ("0/20", "10.27 秒", "4.11 米", "17.59 米", "真机测试", "6 项模型参数诊断 300 次"):
     assert fact in visible
+  assert "700 次单推中有 32 次没有推满 0.2 秒" in visible
   assert "17 次施力 178 毫秒" in visible and "15 次施力 198 毫秒" in visible

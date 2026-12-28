@@ -4,6 +4,7 @@ import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
+from statistics import fmean
 
 WILSON_Z = 1.96  # 95 % confidence.
 
@@ -124,13 +125,35 @@ def load_evaluation(path: Path) -> Evaluation:
   if not path.exists():
     raise FileNotFoundError(f"Evaluation file not found: {path}")
   raw = json.loads(path.read_text())
-  successes: dict[tuple[str, str], int] = {}
+  groups: dict[tuple[str, str], list[dict]] = {}
   reasons: dict[str, int] = {}
   for ep in raw["episodes"]:
     key = (ep["suite"], ep["label"])
-    successes[key] = successes.get(key, 0) + int(ep["survived"])
+    groups.setdefault(key, []).append(ep)
     if ep["failure_reason"]:
       reasons[ep["failure_reason"]] = reasons.get(ep["failure_reason"], 0) + 1
+  summaries = {(s["suite"], s["label"]): s for s in raw["summary"]}
+  if len(summaries) != len(raw["summary"]) or summaries.keys() != groups.keys():
+    raise ValueError(f"Missing or duplicate summary in {path}")
+
+  successes = {}
+  for key, episodes in groups.items():
+    summary = summaries[key]
+    n = len(episodes)
+    if (
+      n != summary["episodes"] or {e["seed"] for e in episodes} != set(range(n))
+      or any(e["duration_cap"] != summary["duration_cap"] for e in episodes)
+    ):
+      raise ValueError(f"Trial counts, seeds or duration mismatch for {key} in {path}")
+    successes[key] = sum(e["survived"] for e in episodes)
+    if not math.isclose(successes[key] / n, summary["success_rate"], abs_tol=1e-12):
+      raise ValueError(f"Success rate mismatch for {key} in {path}")
+    if key[0] == "walk":
+      for axis in range(2):
+        mean = fmean(e["mean_heading_velocity_xy"][axis] for e in episodes)
+        if not math.isclose(mean, summary["mean_heading_velocity_xy"][axis], abs_tol=1e-12):
+          raise ValueError(f"Walking velocity mismatch for {key} in {path}")
+
   rows = tuple(
     Row(
       suite=s["suite"],

@@ -74,3 +74,21 @@ def test_auxiliary_results_require_matching_policy_names_and_hashes():
   hold = {**report.hold, "policy_file": "walk_v2.onnx"}
   with pytest.raises(ValueError, match="Position feedback"):
     inputs._check_consistency(replace(report, hold=hold))
+
+
+@pytest.mark.parametrize("error", ["missing", "duplicate", "summary", "velocity"])
+def test_walk_verifies_raw_trials_against_summary(tmp_path, walk, error):
+  record = json.loads((ROOT / walk[0]["evaluation"]).read_text())
+  if error == "missing":
+    record["episodes"].pop(0)
+  elif error == "duplicate":
+    record["episodes"][1] = record["episodes"][0]
+  elif error == "summary":
+    record["summary"][0]["success_rate"] = 0.99
+  else:
+    record["summary"][0]["mean_heading_velocity_xy"][0] += 0.2
+  path = tmp_path / "edited.json"
+  path.write_text(json.dumps(record))
+  walk[0]["evaluation"] = str(path)
+  with pytest.raises(ValueError, match="mismatch"):
+    inputs._load_walk(ROOT, walk)
