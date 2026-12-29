@@ -78,16 +78,16 @@ def excursion_plot(data: dict) -> str:
 
   nominal = [e for e in data["episodes"] if e["case"] == "nominal"]
   groups = [
-    ("零指令", [e for e in nominal if not e["assisted"]]),
-    ("仅固定指令", data["nominal_bias_only"]),
-    ("固定指令＋定位", [e for e in nominal if e["assisted"]]),
+    ("Zero command", [e for e in nominal if not e["assisted"]]),
+    ("Fixed command", data["nominal_bias_only"]),
+    ("Fixed + position", [e for e in nominal if e["assisted"]]),
   ]
   bound = max(2, ceil(max(e["max_ball_excursion"] for _, group in groups for e in group)))
   unit = 480 / bound
   parts = [
-    '<svg class="chart" viewBox="0 0 720 202" role="img" aria-label="标准条件下球心最远偏移的分布">',
-    '<text x="132" y="18" class="axis-label">球心最远偏移（米）</text>',
-    '<text x="707" y="18" text-anchor="end" class="axis-label">均值</text>',
+    '<svg class="chart" viewBox="0 0 720 202" role="img" aria-label="Distribution of maximum ball centre excursion under standard conditions">',
+    '<text x="132" y="18" class="axis-label">Maximum excursion of the ball centre (m)</text>',
+    '<text x="707" y="18" text-anchor="end" class="axis-label">Mean</text>',
     f'<rect x="132" y="30" width="{unit}" height="144" fill="var(--good)" opacity=".08"/>',
   ]
   for tick in range(bound + 1):
@@ -104,10 +104,10 @@ def excursion_plot(data: dict) -> str:
       cy = y + (i % 5 - 2) * 5
       parts.append(
         f'<circle cx="{x:.2f}" cy="{cy}" r="3.8" fill="{color}" opacity=".74">'
-        f'<title>种子 {ep["seed"]}，{distance:.2f} 米</title></circle>'
+        f'<title>Seed {ep["seed"]}, {distance:.2f} m</title></circle>'
       )
     avg = sum(e["max_ball_excursion"] for e in eps) / len(eps)
-    parts.append(f'<text x="707" y="{y+5}" text-anchor="end" class="direct-label">{avg:.2f} 米</text>')
+    parts.append(f'<text x="707" y="{y+5}" text-anchor="end" class="direct-label">{avg:.2f} m</text>')
   return "".join(parts) + "</svg>"
 
 
@@ -131,7 +131,7 @@ def track_plot(episodes: list[dict], interval_s: float, size: int = 460) -> str:
     return _scale(v, -bound, bound, hi - 24, lo - 24)
 
   parts = [
-    f'<svg class="chart square" viewBox="0 0 {size} {size}" role="img" aria-label="球心轨迹俯视图">'
+    f'<svg class="chart square" viewBox="0 0 {size} {size}" role="img" aria-label="Top view of the ball centre paths">'
   ]
   for tick in range(-bound, bound + 1, step):
     parts.append(f'<path d="M{sx(tick):.1f} {sy(-bound):.1f}V{sy(bound):.1f}M{sx(-bound):.1f} {sy(tick):.1f}H{sx(bound):.1f}" class="grid"/>')
@@ -140,11 +140,11 @@ def track_plot(episodes: list[dict], interval_s: float, size: int = 460) -> str:
   for episode, track in zip(episodes, tracks, strict=True):
     path = "".join(f"{'M' if i == 0 else 'L'}{sx(x):.1f},{sy(y):.1f}" for i, (x, y) in enumerate(track))
     parts.append(
-      f'<path d="{path}" class="track"><title>种子 {episode["seed"]}，每 {interval_s:.0f} 秒取一点</title></path>'
+      f'<path d="{path}" class="track"><title>Seed {episode["seed"]}, one point every {interval_s:.0f} s</title></path>'
     )
   for track in tracks:
     parts.append(f'<circle cx="{sx(track[-1][0]):.1f}" cy="{sy(track[-1][1]):.1f}" r="3" class="track-end"/>')
   radius = sx(1.0) - sx(0.0)
   parts.append(f'<circle cx="{sx(0):.1f}" cy="{sy(0):.1f}" r="{radius:.1f}" class="limit"/>')
-  parts.append(f'<text x="{(lo + hi) / 2:.1f}" y="{size - 4}" text-anchor="middle" class="axis-label">相对起点的位置（米）</text>')
+  parts.append(f'<text x="{(lo + hi) / 2:.1f}" y="{size - 4}" text-anchor="middle" class="axis-label">Position relative to the start (m)</text>')
   return "".join(parts) + "</svg>"

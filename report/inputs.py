@@ -88,9 +88,9 @@ def _poster_data_uri(video: Path) -> str:
 
 def _load_walk(root: Path, entries: list[dict]) -> tuple[tuple[str, Evaluation], ...]:
   """The text and video identify A and B by name, independent of the result paths."""
-  policies = (("行走 A", "walk_v2.onnx"), ("行走 B", "walk_v3b.onnx"))
+  policies = (("Walk A", "walk_v2.onnx"), ("Walk B", "walk_v3b.onnx"))
   if [e.get("name") for e in entries] != [name for name, _ in policies]:
-    raise ValueError("Expected walking policies 行走 A then 行走 B")
+    raise ValueError("Expected walking policies Walk A then Walk B")
   a, b = (root / e["evaluation"] for e in entries)
   if a.samefile(b):
     raise ValueError("Walking policies A and B use the same evaluation file")
@@ -196,7 +196,7 @@ def load_inputs(config_path: Path) -> ReportInputs:
   def baseline(path: Path) -> dict:
     data = _load_json(path)
     if not data.get("platform", "").startswith("macOS-"):
-      raise ValueError(f"{path}：报告正文以 macOS 存档为基准。请用 sim2sim.compare 核对 Linux 复测结果。")
+      raise ValueError(f"{path}: the report text is based on the macOS archive. Use sim2sim.compare to check Linux reruns.")
     return data
 
   delivered = root / config["versions"][-1]["evaluation"]

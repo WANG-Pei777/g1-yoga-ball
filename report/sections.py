@@ -1,5 +1,6 @@
 """Data-driven HTML fragments of the report: tiles, tables and charts."""
 
+from collections.abc import Sequence
 from html import escape
 
 from report import charts
@@ -22,10 +23,10 @@ def pct(value: float) -> str:
 
 def status_pill(rate: float) -> str:
   if rate >= PASS_THRESHOLD:
-    return '<span class="pill good">通过</span>'
+    return '<span class="pill good">Pass</span>'
   if rate >= WEAK_THRESHOLD:
-    return '<span class="pill warn">偏弱</span>'
-  return '<span class="pill bad">未通过</span>'
+    return '<span class="pill warn">Weak</span>'
+  return '<span class="pill bad">Fail</span>'
 
 
 def strongest_passed_push(evaluation: Evaluation) -> Row | None:
@@ -49,21 +50,21 @@ def summary_tiles(evaluation: Evaluation) -> str:
   def pushed(label: str) -> str:
     row = evaluation.row("push", label)
     return tile(
-      f"水平推 {push_force(label):.0f} 牛",
+      f"Horizontal push, {push_force(label):.0f} N",
       f"{row.successes}/{row.episodes}",
-      f"推 {evaluation.push_duration_s} 秒，站到第 15 秒",
+      f"Pushed for {evaluation.push_duration_s} s, still up at 15 s",
     )
 
   tiles = (
     tile(
-      "站满一分钟",
+      "Stood for the full minute",
       f"{nominal.successes}/{nominal.episodes}",
-      f"平均站立 {nominal.mean_survival_time:.1f} 秒，限时 60 秒",
+      f"Mean standing time {nominal.mean_survival_time:.1f} s, limit 60 s",
     ),
     tile(
-      "球心全程在起点 1 米内",
+      "Ball stayed within 1 m of the start",
       f"{evaluation.within_one_metre}/{nominal.episodes}",
-      f"平均最远偏移 {nominal.mean_max_ball_excursion:.2f} 米",
+      f"Mean maximum excursion {nominal.mean_max_ball_excursion:.2f} m",
     ),
     pushed("100N"),
     pushed("150N"),
@@ -84,15 +85,15 @@ def condition_table(rows: tuple[Row, ...]) -> str:
       f"<td>{_condition_cell(r.label)}</td>"
       f'<td class="num">{charts.meter(r.success_rate)}{pct(r.success_rate)}</td>'
       f'<td class="num">{r.successes}/{r.episodes}</td>'
-      f'<td class="num">{r.mean_survival_time:.1f} 秒</td>'
+      f'<td class="num">{r.mean_survival_time:.1f} s</td>'
       f'<td class="num">{r.mean_ball_speed:.2f} m/s</td>'
       f"<td>{status_pill(r.success_rate)}</td>"
       "</tr>"
     )
   return (
     '<div class="table-wrap"><table><thead><tr>'
-    '<th>测试条件</th><th class="num">站满 60 秒的比例</th><th class="num">成功/总数</th>'
-    '<th class="num">平均站立时长</th><th class="num">球的平均移动速度</th><th>结论</th>'
+    '<th>Test condition</th><th class="num">Lasted 60 s</th><th class="num">Passed/total</th>'
+    '<th class="num">Mean standing time</th><th class="num">Mean ball speed</th><th>Result</th>'
     f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
   )
 
@@ -112,8 +113,8 @@ def push_table(evaluation: Evaluation) -> str:
     )
   return (
     '<div class="table-wrap"><table class="push"><thead><tr>'
-    '<th class="num">推力</th><th class="num">设定冲量</th>'
-    '<th class="num">站到第 15 秒</th><th class="num">成功/总数</th><th>结论</th>'
+    '<th class="num">Push</th><th class="num">Set impulse</th>'
+    '<th class="num">Still up at 15 s</th><th class="num">Passed/total</th><th>Result</th>'
     f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
   )
 
@@ -127,7 +128,7 @@ def push_chart(versions: list[tuple[str, Evaluation]]) -> str:
       (
         push_impulse(r.label, evaluation.push_duration_s),
         r.success_rate * 100,
-        f"{name} 设定 {push_force(r.label):.0f} N × {evaluation.push_duration_s} s，成功 {r.successes}/{r.episodes}",
+        f"{name}, set to {push_force(r.label):.0f} N × {evaluation.push_duration_s} s, passed {r.successes}/{r.episodes}",
       )
       for r in rows
     ]
@@ -138,7 +139,7 @@ def push_chart(versions: list[tuple[str, Evaluation]]) -> str:
   y_ticks = [(float(v), f"{v}%") for v in (0, 25, 50, 75, 100)]
   return charts.line_chart(
     series, x_ticks, y_ticks, (0.0, max_impulse), (0.0, 100.0),
-    "设定冲量（N·s）", "推后仍在球上的比例", "不同设定冲量下保持平衡的比例", markers=True,
+    "Set impulse (N·s)", "Still on the ball after the push", "Share of trials that kept balance at each set impulse", markers=True,
     width=600, height=280,
   )
 
@@ -150,10 +151,10 @@ def training_chart(curves: list[tuple[str, dict]], control_dt: float = 0.02) -> 
     series.append({"name": name, "slot": slot, "points": points, "label_dy": -8 if slot == 1 else 10})
   max_iter = max(p[0] for s in series for p in s["points"])
   x_ticks = [(float(v), f"{v}") for v in range(0, int(max_iter) + 1, 1000)]
-  y_ticks = [(float(v), f"{v} 秒") for v in (0, 5, 10, 15, 20)]
+  y_ticks = [(float(v), f"{v} s") for v in (0, 5, 10, 15, 20)]
   return charts.line_chart(
     series, x_ticks, y_ticks, (0.0, float(max_iter)), (0.0, 20.0),
-    "训练轮数（每轮 = 4096 个机器人各走 24 步）", "平均站立时长（上限 20 秒）", "训练曲线",
+    "Training iterations (each = 4096 robots × 24 steps)", "Mean standing time (capped at 20 s)", "Training curves",
   )
 
 
@@ -173,10 +174,10 @@ def walk_table(policies: list[tuple[str, Evaluation]]) -> str:
     body.append(f"<tr>{''.join(cells)}</tr>")
   columns = '<colgroup span="2"></colgroup>' * (1 + len(policies))
   groups = "".join(f'<th scope="colgroup" colspan="2">{escape(name)}</th>' for name, _ in policies)
-  metrics = '<th class="num">速度分量<br>m/s</th><th class="num">不掉球<br>次数</th>' * len(policies)
+  metrics = '<th class="num">Speed along command<br>m/s</th><th class="num">Stayed<br>on ball</th>' * len(policies)
   return (
     f'<div class="table-wrap"><table class="walk">{columns}<thead><tr>'
-    '<th rowspan="2">指令方向</th><th rowspan="2" class="num">指令速度<br>m/s</th>'
+    '<th rowspan="2">Command direction</th><th rowspan="2" class="num">Commanded speed<br>m/s</th>'
     f'{groups}</tr><tr>{metrics}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
   )
 
@@ -188,7 +189,7 @@ def version_table(versions: list[tuple[str, str, Evaluation]]) -> str:
     try:
       r = evaluation.row(suite, label)
     except KeyError:
-      return '<td class="num">未测</td>'
+      return '<td class="num">Not tested</td>'
     return f'<td class="num">{pct(r.success_rate)}</td>'
 
   body = []
@@ -204,14 +205,14 @@ def version_table(versions: list[tuple[str, str, Evaluation]]) -> str:
       + cell(evaluation, "push", "100N")
       + cell(evaluation, "push", "150N")
       + f'<td class="num">{nominal.mean_ball_speed:.2f} m/s</td>'
-      + f'<td class="num">{nominal.mean_max_ball_excursion:.1f} 米</td>'
+      + f'<td class="num">{nominal.mean_max_ball_excursion:.1f} m</td>'
       + "</tr>"
     )
   return (
     '<div class="table-wrap"><table><thead><tr>'
-    '<th>策略版本</th><th class="num">标准条件</th><th class="num">延迟 20 ms</th>'
-    '<th class="num">角点脚</th><th class="num">换模型文件</th><th class="num">推 20 N·s</th><th class="num">推 30 N·s</th>'
-    '<th class="num">平均球速</th><th class="num">平均最远偏移</th>'
+    '<th>Policy version</th><th class="num">Standard</th><th class="num">20 ms<br>delay</th>'
+    '<th class="num">Corner<br>contacts</th><th class="num">Other<br>model file</th><th class="num">20 N·s<br>push</th><th class="num">30 N·s<br>push</th>'
+    '<th class="num">Mean<br>ball speed</th><th class="num">Mean maximum<br>excursion</th>'
     f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
   )
 
@@ -232,19 +233,15 @@ def table(head: tuple[str, ...], rows: list[tuple[str, ...]], text_columns: int 
   )
 
 
-JOINT_TEXT = {
-  "hip_pitch": "髋俯仰", "hip_roll": "髋侧摆", "hip_yaw": "髋旋转", "knee": "膝",
-  "ankle_pitch": "踝俯仰", "ankle_roll": "踝侧摆", "waist_yaw": "腰旋转", "waist_roll": "腰侧摆",
-  "waist_pitch": "腰俯仰", "shoulder_pitch": "肩俯仰", "shoulder_roll": "肩侧摆",
-  "shoulder_yaw": "肩旋转", "elbow": "肘", "wrist_roll": "腕旋转", "wrist_pitch": "腕俯仰",
-  "wrist_yaw": "腕侧摆",
-}
+def join_and(items: Sequence[str]) -> str:
+  """["a", "b", "c"] -> a, b and c"""
+  *head, last = items
+  return f"{', '.join(head)} and {last}" if head else last
 
 
 def joint_text(name: str) -> str:
-  key = name.split("/")[-1].removesuffix("_joint")
-  side = {"left": "左", "right": "右"}.get(key.split("_")[0], "")
-  return side + JOINT_TEXT[key.split("_", 1)[1] if side else key]
+  """left_hip_pitch_joint -> left hip pitch"""
+  return name.split("/")[-1].removesuffix("_joint").replace("_", " ")
 
 
 def torque_table(torque: dict, count: int = 6) -> str:
@@ -253,17 +250,17 @@ def torque_table(torque: dict, count: int = 6) -> str:
   push = sorted(torque["summary"]["push"]["joints"], key=lambda j: -j["utilization"])[:count]
   rows = [
     (
-      joint_text(j["joint"]),
+      joint_text(j["joint"]).capitalize(),
       f"{j['limit']:.0f}",
       f"{stand[j['joint']]['rms']:.1f}",
-      f"{stand[j['joint']]['peak']:.1f}（{pct(stand[j['joint']]['utilization'])}）",
-      f"{j['peak']:.1f}（{pct(j['utilization'])}）",
+      f"{stand[j['joint']]['peak']:.1f} ({pct(stand[j['joint']]['utilization'])})",
+      f"{j['peak']:.1f} ({pct(j['utilization'])})",
       f"{j['peak_speed']:.1f}",
     )
     for j in push
   ]
   return table(
-    ("关节", "模型上限<br>N·m", "静站均方根<br>N·m", "静站峰值<br>N·m", "受推组峰值<br>N·m", "受推组最高转速<br>rad/s"),
+    ("Joint", "Model limit<br>N·m", "Standing RMS<br>N·m", "Standing peak<br>N·m", "Push group peak<br>N·m", "Push group top speed<br>rad/s"),
     rows,
   )
 
@@ -293,9 +290,9 @@ def before_after_table(comparison: dict) -> str:
     def pair(field: str, digits: int, g: dict = g) -> str:
       return f"{g[field]['reference']:.{digits}f} → {g[field]['replay']:.{digits}f}"
 
-    title = f"推 {push_force(key[1]):.0f} N" if key[0] == "push" else CONDITION_TEXT[key[1]][0]
+    title = f"{push_force(key[1]):.0f} N push" if key[0] == "push" else CONDITION_TEXT[key[1]][0]
     rows.append((
       escape(title), count("reference"), count("replay"),
       pair("mean_ball_speed", 3), pair("max_ball_excursion", 2),
     ))
-  return table(("测试", "修正前", "修正后", "平均球速 m/s", "平均最远偏移 米"), rows)
+  return table(("Test", "Before", "After", "Mean ball speed, m/s", "Mean maximum excursion, m"), rows)

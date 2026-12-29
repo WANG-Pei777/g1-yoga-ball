@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>G1 瑜伽球平衡 sim2sim 报告</title>
+<title>Unitree G1 yoga ball balance: sim2sim report</title>
 <style>
 /* Layout idea: one reading column (max 46rem) with wider figures; summary first, evidence after. */
 :root {
@@ -18,7 +18,7 @@
   --good: #0a7d32;
   --warn: #a35f00;
   --bad: #c22f30;
-  --font-body: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-num: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -96,7 +96,7 @@ td .sub { display: block; color: var(--ink-soft); font-size: 0.82rem; line-heigh
 
 .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; counter-reset: step; }
 .flow > div { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 0.9rem 1rem; counter-increment: step; }
-.flow > div::before { content: "第 " counter(step) " 步"; display: block; color: var(--accent); font-size: 0.8rem; font-weight: 600; }
+.flow > div::before { content: "Step " counter(step); display: block; color: var(--accent); font-size: 0.8rem; font-weight: 600; }
 .flow strong { display: block; margin-bottom: 0.2rem; }
 .flow span { color: var(--ink-soft); font-size: 0.88rem; line-height: 1.6; display: block; }
 .callout { border-left: 3px solid var(--accent); background: var(--surface); padding: 0.8rem 1rem; border-radius: 0 8px 8px 0; max-width: 46rem; }
@@ -133,7 +133,7 @@ td .sub { min-width: 10rem; }
 .walk colgroup + colgroup { border-left: 1px solid var(--rule); }
 tr:hover { background-color: var(--bg); }
 @media screen and (max-width: 50rem) {
-  nav::after { content: "宽表和图表可以左右滑动。"; flex-basis: 100%; color: var(--ink-soft); font-size: .85rem; }
+  nav::after { content: "Scroll wide tables and charts sideways."; flex-basis: 100%; color: var(--ink-soft); font-size: .85rem; }
   table:not(.walk, .push) { border-collapse: separate; border-spacing: 0; }
   table:not(.walk, .push) :is(th, td):first-child {
     position: sticky; left: 0; background: var(--surface); box-shadow: 1px 0 var(--rule);

@@ -10,25 +10,25 @@ WILSON_Z = 1.96  # 95 % confidence.
 
 # Plain-language description of every validation condition.
 CONDITION_TEXT = {
-  "matched": ("对照组（5 ms）", "5 ms 步长、内置位置伺服、使用训练求解器设置"),
-  "nominal": ("标准组（2 ms）", "2 ms 步长、独立计算关节力矩、MuJoCo 默认求解精度"),
-  "raised_soles_15mm": ("脚底碰撞体上移 1.5 cm", "v3b 训练时按约 50% 的概率选到该设置"),
-  "corner_feet": ("换一种脚底接触模型", "脚底由 7 条细胶囊换成 4 个角点。v3b 没有用这组角点训练"),
-  "elliptic_cone": ("换一种摩擦模型", "椭圆摩擦锥（训练用金字塔近似）"),
-  "action_delay_10ms": ("关节目标延迟 10 ms", "只延迟目标角度，关节控制器仍读取当前状态"),
-  "action_delay_20ms": ("关节目标延迟 20 ms", "训练时动作延迟的上限。未延迟传给策略的读数"),
-  "sensor_noise": ("传感器噪声", "角速度、重力方向、关节角度和关节速度加入与训练同幅度的噪声"),
-  "ball_light_0.4x": ("球更轻：1.0 kg", "训练范围 1.2–5.0 kg 之外"),
-  "ball_heavy_2.5x": ("球更重：6.25 kg", "训练范围之外"),
-  "ball_low_rolling_resistance": ("球更容易滚", "滚动阻力降到训练下限的 40%"),
-  "ball_soft_contact": ("球与地面的接触更软", "实际接触的等效时间常数 20 ms → 35 ms；脚与球的接触不变。没有模拟球的变形"),
-  "slippery_feet_0.4": ("脚底更滑", "摩擦系数 0.4，低于训练下限 0.5"),
-  "weak_motors_kp0.8": ("电机偏软 20%", "PD 增益整体乘 0.8，超出训练的 ±10%"),
-  "combined_hard": ("多项叠加", "椭圆锥 + 10 ms 延迟 + 噪声 + 轻球 + 低滚阻（脚底摩擦仍为标准值 0.6）"),
-  "soft_sole_and_floor_contact": ("脚与球、球与地的接触都更软", "脚与球 20 ms → 50 ms，球与地 20 ms → 35 ms；球仍是不变形的刚性球"),
-  "menagerie_model": ("换一份机器人模型文件", "DeepMind Menagerie 版 G1：脚底碰撞体、关节惯量、关节摩擦都不同"),
+  "matched": ("Control group (5 ms)", "5 ms step, built-in position servo, training solver settings"),
+  "nominal": ("Standard group (2 ms)", "2 ms step, joint torques computed separately, MuJoCo default solver precision"),
+  "raised_soles_15mm": ("Sole collision shapes raised 1.5 cm", "Selected with about 50% probability when v3b was trained"),
+  "corner_feet": ("Different sole contact model", "Soles changed from 7 thin capsules to 4 corner points. v3b was not trained with these corner points"),
+  "elliptic_cone": ("Different friction model", "Elliptic friction cone (training used a pyramidal approximation)"),
+  "action_delay_10ms": ("Joint targets delayed 10 ms", "Only the target angles are delayed. The joint controller still reads the current state"),
+  "action_delay_20ms": ("Joint targets delayed 20 ms", "The upper limit of action delay in training. Readings passed to the policy are not delayed"),
+  "sensor_noise": ("Sensor noise", "Noise at the training level added to angular velocity, gravity direction, joint angles and joint velocities"),
+  "ball_light_0.4x": ("Lighter ball: 1.0 kg", "Outside the training range of 1.2–5.0 kg"),
+  "ball_heavy_2.5x": ("Heavier ball: 6.25 kg", "Outside the training range"),
+  "ball_low_rolling_resistance": ("Ball rolls more easily", "Rolling resistance reduced to 40% of the training minimum"),
+  "ball_soft_contact": ("Softer contact between ball and floor", "Equivalent time constant of the actual contact 20 ms → 35 ms. Foot-ball contact unchanged. Ball deformation is not simulated"),
+  "slippery_feet_0.4": ("More slippery soles", "Friction coefficient 0.4, below the training minimum of 0.5"),
+  "weak_motors_kp0.8": ("Motors 20% softer", "All PD gains multiplied by 0.8, beyond the ±10% used in training"),
+  "combined_hard": ("Several conditions combined", "Elliptic cone + 10 ms delay + noise + light ball + low rolling resistance (sole friction stays at the standard 0.6)"),
+  "soft_sole_and_floor_contact": ("Softer foot-ball and ball-floor contacts", "Foot-ball 20 ms → 50 ms, ball-floor 20 ms → 35 ms. The ball is still rigid and does not deform"),
+  "menagerie_model": ("Different robot model file", "The DeepMind Menagerie G1, with different sole collision shapes, joint inertia and joint friction"),
 }
-WALK_TEXT = {"forward": "向前", "backward": "向后", "left": "向左", "right": "向右"}
+WALK_TEXT = {"forward": "Forward", "backward": "Backward", "left": "Left", "right": "Right"}
 
 
 @dataclass(frozen=True)

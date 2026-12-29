@@ -46,7 +46,7 @@ def main() -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(html)
   except (OSError, ValueError, KeyError, TypeError) as exc:
-    parser.exit(1, f"报告生成失败：{exc}\n")
+    parser.exit(1, f"Could not generate the report: {exc}\n")
   print(f"wrote {args.out} ({len(html) / 1e6:.1f} MB)")
 
 

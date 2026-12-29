@@ -28,7 +28,7 @@ def test_report_rejects_reusing_b_for_a(monkeypatch):
 
 def test_policy_slots_have_a_fixed_order(walk):
   for entries in (walk[::-1], walk[:1], [walk[0], walk[0]], [*walk, walk[1]]):
-    with pytest.raises(ValueError, match="行走 A then 行走 B"):
+    with pytest.raises(ValueError, match="Walk A then Walk B"):
       inputs._load_walk(ROOT, entries)
 
 

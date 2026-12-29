@@ -1,35 +1,35 @@
 {
-  "author": "王佩",
-  "date": "2026 年 12 月 29 日",
+  "author": "Pei Wang",
+  "date": "29 December 2026",
   "hardware": "results/hardware_gaps.json",
   "hardware_mac": "results/diagnostics/hardware_gaps_mac.json",
   "repo_url": "https://github.com/WANG-Pei777/g1-yoga-ball",
   "video": "media/stand_v3b_demo_small.mp4",
   "failure_video": "media/stand_v3b_failure.mp4",
   "paired_stand": "results/v4/stand_v4_selected.json",
-  "video_description": "标准条件，种子 0。第 12、22、32、42、52 秒各推一次，方向依次为 0°、90°、180°、270°、45°，每次 100 N、0.2 秒。每次推完后，右上角的文字会多留约 1 秒，注明这次推力已结束。",
+  "video_description": "Standard conditions, seed 0. Pushes at 12, 22, 32, 42 and 52 s, in directions 0°, 90°, 180°, 270° and 45° in that order, each 100 N for 0.2 s. After each push, the text at the top right stays for about 1 s and says that the push has finished.",
   "hold": "results/position_hold.json",
   "parity": "results/parity_stand_v3b.json",
   "walk": [
     {
-      "name": "行走 A",
+      "name": "Walk A",
       "evaluation": "results/directions_walk_v2.json"
     },
     {
-      "name": "行走 B",
+      "name": "Walk B",
       "evaluation": "results/directions_walk_v3b.json"
     }
   ],
   "versions": [
     {
-      "name": "站立 v3b",
-      "change": "随机改变动作延迟（0–20 毫秒）、关节摩擦和脚底高度。原计划切换两种脚底，但角点未参与碰撞",
+      "name": "v3b",
+      "change": "Random action delay (0–20 ms), joint friction and sole height. Two sole types were planned, but the corner points did not collide",
       "evaluation": "results/stand_v3b.json",
       "curve": "results/curve_stand_v3b.json"
     }
   ],
   "walk_video": "media/walk_v2_demo_small.mp4",
-  "walk_video_description": "行走 A 连续运行 60 秒，未剪辑。前 8 秒指令为零，然后依次向前、向左、向后、向右各 0.2 m/s（各 10–12 秒），最后回到零。画面上方显示当前指令和球心位置。指令相对机器人自身的朝向给出，机器人转身后，画面里的移动方向也会跟着变。",
+  "walk_video_description": "Walk A runs for 60 s without cuts. The command is zero for the first 8 s, then 0.2 m/s forward, left, backward and right in turn (10–12 s each), then zero again. The current command and ball centre position are shown at the top. Commands are relative to the robot's own heading, so the direction of movement on screen changes when the robot turns.",
   "before_fix": "results/archive_524da5e/stand_v3b_macos.json",
   "hold_before_fix": "results/archive_524da5e/position_hold.json",
   "cross_platform": "results/archive_524da5e/replay_macos.json",
@@ -39,20 +39,20 @@
   "torque": "results/torque_stand_v3b.json",
   "history": [
     {
-      "name": "第一版",
-      "change": "站稳得分，球的质量、摩擦和脚底摩擦随机变化",
+      "name": "v1",
+      "change": "Reward for standing steadily, with random ball mass, friction and sole friction",
       "evaluation": "results/archive_524da5e/stand_v1.json",
       "curve": "results/curve_stand_v1.json"
     },
     {
-      "name": "第二版",
-      "change": "增加原地站立的奖励，加大训练时的推力，电机增益在原值上下 10% 内随机变化",
+      "name": "v2",
+      "change": "Added a reward for standing in place, stronger training pushes, and motor gains varied at random within ±10%",
       "evaluation": "results/archive_524da5e/stand_v2.json",
       "curve": "results/curve_stand_v2.json"
     },
     {
-      "name": "第三版 v3b",
-      "change": "随机改变动作延迟（0–20 毫秒）、关节摩擦和脚底高度。原计划切换两种脚底，但角点未参与碰撞",
+      "name": "v3b (version 3)",
+      "change": "Random action delay (0–20 ms), joint friction and sole height. Two sole types were planned, but the corner points did not collide",
       "evaluation": "results/archive_524da5e/stand_v3b.json",
       "curve": "results/curve_stand_v3b.json"
     }

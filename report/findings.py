@@ -9,11 +9,11 @@ from report.inputs import ReportInputs
 from report.sections import pct
 
 HOLD_CASES = {
-  "nominal": "标准条件",
-  "action_delay_20ms": "动作延迟 20 ms",
-  "menagerie_model": "换 G1 模型",
-  "combined_hard": "多项叠加",
-  "five_pushes": "连续五推",
+  "nominal": "Standard conditions",
+  "action_delay_20ms": "20 ms action delay",
+  "menagerie_model": "Other G1 model",
+  "combined_hard": "Several conditions combined",
+  "five_pushes": "Five pushes in a row",
 }
 # Shown outside the collapsed table: the tests closest to what changes on a real robot.
 REPRESENTATIVE = ("menagerie_model", "action_delay_20ms", "corner_feet", "combined_hard")
@@ -28,17 +28,17 @@ def _robustness_verdict(final: Evaluation) -> str:
   failed = [r for r in rows if r.success_rate < sections.PASS_THRESHOLD]
   if not failed:
     lowest = sections.weakest_condition(final)
-    return f"{len(rows)} 项全部达到项目的 95% 门槛，最低的一项是 {lowest.successes}/{lowest.episodes}。"
-  names = "、".join(f"「{CONDITION_TEXT[r.label][0]}」（{r.successes}/{r.episodes}）" for r in failed)
-  return f"{len(rows)} 项里有 {len(rows) - len(failed)} 项的成功率在 95% 以上，没有达到的是{names}。"
+    return f"All {len(rows)} met the project's 95% threshold. The lowest result was {lowest.successes}/{lowest.episodes}."
+  names = sections.join_and([f"“{CONDITION_TEXT[r.label][0]}” ({r.successes}/{r.episodes})" for r in failed])
+  return f"{len(rows) - len(failed)} of {len(rows)} had a success rate of at least 95%. These did not: {names}."
 
 
 def _push_sentence(final: Evaluation) -> str:
   push = sections.strongest_passed_push(final)
   if push is None:
-    return "单次推力测试的各个档位成功率都低于 95%"
+    return "No push level in the single-push test reached a 95% success rate"
   impulse = push_impulse(push.label, final.push_duration_s)
-  return f"躯干被推一下（冲量 {impulse:.0f} N·s）时，{push.episodes} 次里有 {push.successes} 次没有掉下来"
+  return f"After one push to the torso ({impulse:.0f} N·s impulse), {push.successes} of {push.episodes} trials stayed up"
 
 
 def _push_limit(final: Evaluation) -> str:
@@ -47,43 +47,43 @@ def _push_limit(final: Evaluation) -> str:
     return ""
   limit = min(weak, key=lambda r: push_impulse(r.label, final.push_duration_s))
   impulse = push_impulse(limit.label, final.push_duration_s)
-  return f"。加到 {impulse:.0f} N·s 时是 {limit.successes}/{limit.episodes}"
+  return f". At {impulse:.0f} N·s it was {limit.successes}/{limit.episodes}"
 
 
 def header(inputs: ReportInputs) -> str:
   final = inputs.final.evaluation
   nominal = final.row("stand", "nominal")
   near_start = (
-    "没有一次能让球心全程留在起点 1 米内"
+    "In no trial did the ball centre stay within 1 m of the start throughout"
     if final.within_one_metre == 0
-    else f"有 {final.within_one_metre} 次让球心全程留在起点 1 米内"
+    else f"In {final.within_one_metre} trials the ball centre stayed within 1 m of the start throughout"
   )
   url = escape(inputs.repo_url)
   delay = inputs.sensor_delay["summary"]["both_delay_20ms"]
   return f"""
 <header>
-  <p class="meta">MuJoCo 与 Isaac Lab 仿真验证　{escape(inputs.author)}　<time>{escape(inputs.date)}</time></p>
-  <h1>宇树 G1 瑜伽球平衡测试</h1>
-  <p class="lead">每次开始时，G1 已经站在直径 90 厘米的球上。球可以自由滚动，G1 靠迈小步保持平衡。
-  在原生 MuJoCo 的标准测试中，{nominal.successes}/{nominal.episodes} 次站满了一分钟。{near_start}。每次取球心离起点最远的距离，平均为 {nominal.mean_max_ball_excursion:.2f} 米。</p>
-  <p><strong>目前只做了仿真，还没做真机测试。</strong>机器人不会自己上下球，也没有跌落保护。</p>
+  <p class="meta">Simulation tests in MuJoCo and Isaac Lab · {escape(inputs.author)} · <time>{escape(inputs.date)}</time></p>
+  <h1>Unitree G1 yoga ball balance test</h1>
+  <p class="lead">At the start of each trial, the G1 is already standing on a ball 90 cm across. The ball can roll freely, and the G1 keeps its balance with small steps.
+  In the standard native MuJoCo test, {nominal.successes}/{nominal.episodes} trials lasted the full minute. {near_start}. The greatest distance between the ball centre and its starting point averaged {nominal.mean_max_ball_excursion:.2f} m per trial.</p>
+  <p><strong>So far this has only been tested in simulation, not on a real robot.</strong> The robot cannot get on or off the ball by itself, and there is no fall protection.</p>
   {sections.summary_tiles(final)}
-  <p>换到 <a href="#physx">Isaac Lab</a> 后，不推时 {inputs.physx["main"]["stand"]["survived"]}/100 次站满一分钟。用 150 牛的力推一次，站到第 15 秒的有 {inputs.physx["main"]["push_150N"]["survived"]} 次，原生 MuJoCo 有 {inputs.physx["native"]["push_150N"]["survived"]} 次。</p>
-  <p class="callout warn"><strong>延迟会影响平衡。</strong>不加推力，只让传感器读数和关节目标各晚 20 毫秒，{delay["survived"]}/{delay["episodes"]} 次站满一分钟，平均站立 {delay["mean_survival_time"]:.2f} 秒。<a href="#delay">查看四组对照</a>。</p>
-  <p class="callout">两套仿真用的都是 <strong>stand_v3b</strong>。训练时脚底四角的接触点没有生效。修正场景后，我们保留原来的网络权重，重新跑了测试。
-  重新训练的 <a href="#comparison">v4</a> 也能站满一分钟，但在标准条件下球滚得更远。<br>
-  <a href="{url}">GitHub 仓库</a>里有代码、模型、逐回合记录和复现步骤。</p>
-  <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#physx">Isaac Lab</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
+  <p>In <a href="#physx">Isaac Lab</a>, {inputs.physx["main"]["stand"]["survived"]}/100 trials without a push lasted the full minute. After one 150 N push, {inputs.physx["main"]["push_150N"]["survived"]} trials were still up at 15 s, compared with {inputs.physx["native"]["push_150N"]["survived"]} in native MuJoCo.</p>
+  <p class="callout warn"><strong>Delay affects balance.</strong> With no push, but with sensor readings and joint targets each 20 ms late, {delay["survived"]}/{delay["episodes"]} trials lasted the full minute. Mean standing time was {delay["mean_survival_time"]:.2f} s. <a href="#delay">See the four-way comparison</a>.</p>
+  <p class="callout">Both simulators ran the same policy, <strong>stand_v3b</strong>. The corner contacts on the soles were inactive while it was trained. After correcting the scene, we kept the original network weights and ran the tests again.
+  A retrained policy, <a href="#comparison">v4</a>, also stands for the full minute, but the ball rolls farther under standard conditions.<br>
+  The <a href="{url}">GitHub repository</a> has the code, models, trial records and steps for reproducing the results.</p>
+  <nav aria-label="Jump to a section"><a href="#demo">One-minute video</a><a href="#tests">Standing and pushes</a><a href="#failure">Failure replay</a><a href="#physx">Isaac Lab</a><a href="#drift">Drift</a><a href="#comparison">Version comparison</a><a href="#limits">Real robot limits</a><a href="#repeat">Reproduce</a></nav>
 </header>"""
 
 
 def demo(inputs: ReportInputs) -> str:
   return f"""
 <section>
-  <h2 id="demo">一分钟演示</h2>
-  <p>这段录像由 MuJoCo 直接录制，连续 60 秒，原速播放，未经剪辑。左上角是时间和球心坐标，红箭头标出推力方向。</p>
+  <h2 id="demo">One-minute demo</h2>
+  <p>This video was recorded directly in MuJoCo. It runs for 60 s without a break, at original speed and without cuts. Time and ball centre coordinates are at the top left, and red arrows show the push direction.</p>
   <figure>
-    <video aria-label="G1 球上站立一分钟与五次推力演示" controls muted playsinline preload="metadata"
+    <video aria-label="G1 standing on a ball for one minute with five pushes" controls muted playsinline preload="metadata"
       poster="{inputs.video_poster}" src="{inputs.video_data_uri}"></video>
     <figcaption>{escape(inputs.video_description)}</figcaption>
   </figure>
@@ -98,45 +98,45 @@ def capabilities(inputs: ReportInputs) -> str:
   long = inputs.endurance["summary"]
   delay = inputs.sensor_delay["summary"]["both_delay_20ms"]
   rows = [
-    ("站满一分钟", "能", f"{nominal.successes}/{nominal.episodes} 次站满 60 秒"),
-    ("站满十分钟", "能" if long["survived"] == long["episodes"] else "部分",
-     f"{long['survived']}/{long['episodes']} 次站满 {long['duration_cap'] / 60:.0f} 分钟"),
-    ("改变模型参数或脚底形状", "能" if passed == len(robustness) else "多数能",
-     f"{len(robustness)} 项改变条件的测试中，{passed} 项成功率不低于 95%"),
-    ("合计延迟 40 毫秒", "不能" if not delay["survived"] else "见对照",
-     f'读数和目标各晚 20 毫秒，超出训练范围，{delay["survived"]}/{delay["episodes"]} 次站满一分钟'),
-    ("受推后保持平衡", "有限",
+    ("Stand for one minute", "Yes", f"{nominal.successes}/{nominal.episodes} trials lasted 60 s"),
+    ("Stand for ten minutes", "Yes" if long["survived"] == long["episodes"] else "Partly",
+     f"{long['survived']}/{long['episodes']} trials lasted {long['duration_cap'] / 60:.0f} minutes"),
+    ("Cope with changed model parameters or sole shapes", "Yes" if passed == len(robustness) else "Mostly",
+     f"{passed} of {len(robustness)} changed-condition tests had a success rate of at least 95%"),
+    ("Cope with 40 ms of total delay", "No" if not delay["survived"] else "See comparison",
+     f'Readings and targets each 20 ms late, beyond the training range: {delay["survived"]}/{delay["episodes"]} trials lasted the full minute'),
+    ("Keep balance after a push", "Limited",
      _push_sentence(final) + _push_limit(final)),
-    ("留在原地", "不能", f"{final.within_one_metre}/{nominal.episodes} 次全程留在起点 1 米内"),
-    ("按指令走", "初步", "另外训练的行走策略能接收速度指令，实测速度和目标有偏差"),
-    ("自己上球、下球", "没有做", "每次测试都从站在球顶开始"),
-    ("真机", "没有测", "上真机前要做的工作见后文"),
+    ("Stay in place", "No", f"{final.within_one_metre}/{nominal.episodes} trials stayed within 1 m of the start throughout"),
+    ("Walk on command", "Early stage", "Separately trained walking policies accept velocity commands, but measured speeds differ from the target"),
+    ("Get on and off the ball", "Not attempted", "Every test starts with the robot standing on top of the ball"),
+    ("Real robot", "Not tested", "The work needed first is listed later in this report"),
   ]
   return f"""
 <section>
-  <h2>MuJoCo 测试结果</h2>
-  {sections.table(("能力", "现状", "依据"), rows, text_columns=3)}
-  <p>在 Linux 上，关闭神经网络，让关节一直保持默认站姿，{inputs.hardware["wins"]["stand_no_policy"]}/100 次站满一分钟，平均只站了 {inputs.hardware["no_policy_time"]:.2f} 秒。用交付策略从同一批起始状态出发，{inputs.hardware["wins"]["stand"]}/100 次站满。</p>
-  <p>这里把单项成功率达到 95% 记为通过。这个标准只用于本次仿真。</p>
+  <h2>MuJoCo results</h2>
+  {sections.table(("Ability", "Status", "Evidence"), rows, text_columns=3)}
+  <p>On Linux, with the neural network turned off and the joints holding the default standing pose, {inputs.hardware["wins"]["stand_no_policy"]}/100 trials lasted the full minute, and mean standing time was only {inputs.hardware["no_policy_time"]:.2f} s. From the same starting states, {inputs.hardware["wins"]["stand"]}/100 trials with the delivered policy lasted the full minute.</p>
+  <p>We count a test as passed when its success rate reaches 95%. This threshold applies only to these simulations.</p>
 </section>"""
 
 
 def _credibility(final: Evaluation) -> str:
   c = final.credibility
   other = (
-    "没有一次用脚以外的部位碰过球或地面"
+    "In none of them did any part of the body other than the feet touch the ball or the floor"
     if c.episodes_with_other_contact == 0
-    else f"有 {c.episodes_with_other_contact} 次曾用脚以外的部位碰到球或地面，仍按原标准计为成功"
+    else f"In {c.episodes_with_other_contact} of them, a part of the body other than the feet touched the ball or the floor. They still count as successes under the original criteria"
   )
   numerical = (
-    "MuJoCo 没有报告任何数值警告或自动重置"
+    "MuJoCo reported no numerical warnings or automatic resets"
     if c.numerical_events == 0
-    else f"MuJoCo 共报告 {c.numerical_events} 次数值异常"
+    else f"MuJoCo reported {c.numerical_events} numerical problems"
   )
   return f"""
-  <p>在主评测中，共有 {c.successes:,} 个回合达到各自的时间上限。我们逐个物理步检查了这些回合的接触记录。{other}。
-  双脚同时离开球面最长 {c.longest_airborne_s * 1000:.0f} 毫秒，包含开局时从球面上方落下的时间。按回合统计，至少一只脚与球面接触的时间占比最低为 {pct(c.min_foot_contact_fraction)}。接触记录不能说明脚承受了多大的力。
-  骨盆偏离球心正上方最多 {c.max_pelvis_offset * 100:.0f} 厘米，每 20 毫秒采样的最大身体倾角为 {c.max_tilt_deg:.0f}°。{numerical}。</p>"""
+  <p>In the main evaluation, {c.successes:,} trials reached their time limit. We checked their contact records at every physics step. {other}.
+  The longest time with both feet off the ball was {c.longest_airborne_s * 1000:.0f} ms, including the short drop onto the ball at the start. The lowest share of time in any trial with at least one foot on the ball was {pct(c.min_foot_contact_fraction)}. Contact records do not show how much force the feet carried.
+  The pelvis was never more than {c.max_pelvis_offset * 100:.0f} cm horizontally from the ball centre, and the largest body tilt, sampled every 20 ms, was {c.max_tilt_deg:.0f}°. {numerical}.</p>"""
 
 
 def _delay_comparison(inputs: ReportInputs) -> str:
@@ -149,27 +149,27 @@ def _delay_comparison(inputs: ReportInputs) -> str:
   def split_counts(total):
     counts = [wins(0, a, total - a) for a in (total, 0, total // 2)]
     if len(set(counts)) == 1 and counts[0]:
-      return f"三组各有 {counts[0]} 次站满一分钟"
+      return f"each of the three splits had {counts[0]} trials that lasted the full minute"
     if not any(counts):
-      return "三组都没有一次站满一分钟"
-    return "三组分别有 " + "、".join(map(str, counts)) + " 次站满一分钟"
+      return "none of the three splits had a trial that lasted the full minute"
+    return "the three splits had " + sections.join_and([str(n) for n in counts]) + " trials that lasted the full minute, in that order"
 
   rows = []
   for name, title in (
-    ("nominal", "无额外延迟"),
-    ("action_delay_20ms", "关节目标晚 20 毫秒"),
-    ("sensor_delay_20ms", "传感器读数晚 20 毫秒"),
-    ("both_delay_20ms", "两处各晚 20 毫秒"),
+    ("nominal", "No added delay"),
+    ("action_delay_20ms", "Joint targets 20 ms late"),
+    ("sensor_delay_20ms", "Sensor readings 20 ms late"),
+    ("both_delay_20ms", "Both 20 ms late"),
   ):
     r = data["summary"][name]
-    rows.append((title, f'{r["survived"]}/{r["episodes"]}', f'{r["mean_survival_time"]:.2f} 秒'))
+    rows.append((title, f'{r["survived"]}/{r["episodes"]}', f'{r["mean_survival_time"]:.2f} s'))
   return f"""
-  <h3 id="delay">传感器和关节指令的延迟</h3>
-  <p>策略每 20 毫秒更新一次。我们分别让传感器读数和关节目标晚一个周期，再把两种延迟叠加。四组使用同样的 {len(data["seeds"])} 个初始状态，无推力，每次最多 60 秒。</p>
-  {sections.table(("延迟加在哪里", "站满一分钟", "平均站立时长"), rows)}
-  <p>上表来自 Mac。训练时只让关节目标随机延迟 0–20 毫秒，没有给传感器读数另加延迟。最后一组合计 40 毫秒，是训练上限的两倍。测试时延迟固定，关节控制器仍每 2 毫秒读取当前角度和速度。</p>
-  <p><strong>延迟也会影响受推后的恢复。</strong>在 Linux 上另测了几组，每组 100 次。关节目标晚 20 毫秒时，无推力仍有 {wins(0, 20)} 次站满一分钟。用 100 牛的力推 0.2 秒，站到第 15 秒的次数从 {wins(100, 0)} 次降到 {wins(100, 20)} 次，低于本项目的 {sections.PASS_THRESHOLD:.0%} 通过线。用 150 牛推，站住的次数从 {wins(150, 0)} 次降到 {wins(150, 20)} 次。</p>
-  <p>不推时，我们把延迟全部加在关节目标上、全部加在传感器读数上，或两处各加一半。合计晚 32 毫秒时，{split_counts(32)}。晚 36 毫秒时，{split_counts(36)}。增至 40 毫秒后，{split_counts(40)}。36 毫秒附近容易失稳，换电脑后同一回合的成败也可能改变。真机还可能遇到信号抖动和丢包，不能用这些结果设定安全上限。</p>"""
+  <h3 id="delay">Delay in sensor readings and joint commands</h3>
+  <p>The policy updates every 20 ms. We delayed the sensor readings and the joint targets by one cycle separately, then combined the two. All four groups use the same {len(data["seeds"])} starting states, with no push and a limit of 60 s per trial.</p>
+  {sections.table(("Where the delay was added", "Lasted the full minute", "Mean standing time"), rows)}
+  <p>The table comes from a Mac. Training delayed only the joint targets, at random by 0–20 ms, and added no delay to the sensor readings. The last group has 40 ms in total, twice the training maximum. The delay is fixed during each test, and the joint controller still reads the current angle and velocity every 2 ms.</p>
+  <p><strong>Delay also affects recovery after a push.</strong> We ran more groups on Linux, 100 trials each. With joint targets 20 ms late and no push, {wins(0, 20)} trials still lasted the full minute. With a 100 N push for 0.2 s, the number still up at 15 s fell from {wins(100, 0)} to {wins(100, 20)}, below this project's {sections.PASS_THRESHOLD:.0%} pass line. With a 150 N push, it fell from {wins(150, 0)} to {wins(150, 20)}.</p>
+  <p>Without a push, we put all of the delay on the joint targets, all of it on the sensor readings, or half on each. With 32 ms in total, {split_counts(32)}. With 36 ms, {split_counts(36)}. With 40 ms, {split_counts(40)}. The robot easily loses balance at around 36 ms, and the outcome of a given trial may change on another computer. A real robot may also face signal jitter and lost packets, so these results must not be used to set a safe upper limit.</p>"""
 
 
 def _push_duration_note(inputs: ReportInputs) -> str:
@@ -178,12 +178,12 @@ def _push_duration_note(inputs: ReportInputs) -> str:
   early = [(steps, n) for steps, n in inputs.push_steps.items() if steps < full]
   if not early:
     return ""
-  durations = "，".join(
-    f"{n} 次施力 {steps * inputs.push_dt * 1000:.0f} 毫秒" for steps, n in early
+  durations = sections.join_and(
+    [f"{n} were pushed for {steps * inputs.push_dt * 1000:.0f} ms" for steps, n in early]
   )
   return (
-    f"<p>按每个回合的结束时间和物理步长复算，{sum(inputs.push_steps.values())} 次单推中有"
-    f" {sum(n for _, n in early)} 次没有推满 {duration} 秒。其中 {durations}。这些回合都计为失败。</p>"
+    f"<p>Recomputed from the end time and physics step of each trial, {sum(n for _, n in early)} of"
+    f" {sum(inputs.push_steps.values())} single-push trials ended before the full {duration} s push was applied. Of these, {durations}. All of them count as failures.</p>"
   )
 
 
@@ -203,40 +203,40 @@ def standing(inputs: ReportInputs) -> str:
   push_rows = final.suite("push")
   return f"""
 <section>
-  <h2 id="tests">MuJoCo 站立和受推测试</h2>
-  <p>机器人从球顶附近起步，前后、左右各随机偏移最多 4 厘米，朝向随机，关节角度也略有变化。骨盆离球顶不足 45 厘米，或者身体倾斜超过 60°，就算失败。</p>
-  <p>程序每 20 毫秒检查一次，使用上一个物理步的姿态，标准条件下相差 2 毫秒。脚部接触等异常单独记录，不参与判定。</p>
-  <p>主评测共 {final.total_episodes:,} 次，包括标准和对照 {counts["stand"]} 次、稳健性 {counts["robustness"]:,} 次、{len(diag)} 项模型参数诊断 {counts["diagnostic"]} 次、单推 {counts["push"]} 次。各组条件和时限有差别，也会重复使用相同的起始状态，因此分组报告成功率。</p>
-  <h3>能站多久</h3>
-  <p>每次最长 60 秒，站满即停。标准测试 {nominal.episodes} 次，平均站立 {nominal.mean_survival_time:.1f} 秒，最短 {nominal.min_survival_time:.1f} 秒。
-  即使这批样本全部站满，也不能保证下一次一定成功。按同样条件估算，成功率的 95% 置信区间下限为 {pct(nominal.wilson_lower)}。</p>
+  <h2 id="tests">Standing and push tests in MuJoCo</h2>
+  <p>The robot starts near the top of the ball, offset at random by up to 4 cm forward or back and left or right, facing a random direction and with slightly varied joint angles. A trial fails if the pelvis is less than 45 cm above the top of the ball or the body tilts more than 60°.</p>
+  <p>The program checks every 20 ms and uses the posture from the previous physics step, which is 2 ms old under standard conditions. Foot contact and other anomalies are recorded separately and do not affect the outcome.</p>
+  <p>The main evaluation has {final.total_episodes:,} trials: {counts["stand"]} standard and control trials, {counts["robustness"]:,} robustness trials, {counts["diagnostic"]} trials across {len(diag)} model parameter diagnostics, and {counts["push"]} single-push trials. Conditions and time limits differ between groups, and some starting states are reused, so success rates are reported per group.</p>
+  <h3>How long can it stand?</h3>
+  <p>Each trial lasts up to 60 s. In {nominal.episodes} standard trials, mean standing time was {nominal.mean_survival_time:.1f} s and the shortest was {nominal.min_survival_time:.1f} s.
+  Even if every trial in this sample lasted the full time, the next one is not guaranteed to. Under the same conditions, the lower bound of the 95% confidence interval for the success rate is {pct(nominal.wilson_lower)}.</p>
   {sections.condition_table(final.suite("stand"))}
   {_credibility(final)}
-  <h3>条件变化后还能站住吗</h3>
-  <p>我们改变了 {len(robustness)} 种条件，每种测 {robustness[0].episodes} 次，每次最多 60 秒。{_robustness_verdict(final)}</p>
-  <p><strong>这里只看能否站满一分钟。</strong>例如把关节控制的刚度和阻尼都调低 20%，{weaker.episodes} 次中有 {weaker.successes} 次站满，球心离起点的最远距离却平均达到 {weaker.mean_max_ball_excursion:.2f} 米。</p>
+  <h3>Can it still stand when conditions change?</h3>
+  <p>We changed {len(robustness)} conditions and tested each one {robustness[0].episodes} times, for up to 60 s per trial. {_robustness_verdict(final)}</p>
+  <p><strong>This only measures whether the robot stands for the full minute.</strong> For example, with joint stiffness and damping both lowered by 20%, {weaker.successes} of {weaker.episodes} trials lasted the full time, but the maximum excursion of the ball centre averaged {weaker.mean_max_ball_excursion:.2f} m.</p>
   {sections.condition_table(shown)}
-  <details><summary>查看全部 {len(robustness)} 项条件和参数</summary>
+  <details><summary>All {len(robustness)} conditions and parameters</summary>
   {sections.condition_table(robustness)}
   </details>
-  <p class="callout warn"><strong>脚底接触会影响漂移。</strong>只调软球与地面的接触，{floor.successes}/{floor.episodes} 次站满，球心平均最远偏移 {floor.mean_max_ball_excursion:.2f} 米。
-  保持这个设置，再调软脚与球的接触，补测 {soft[0].successes}/{soft[0].episodes} 次站满，平均最远偏移增至 {soft[0].mean_max_ball_excursion:.2f} 米。两组用相同的初始种子，球本身仍不会变形。</p>
-  <details><summary>软接触补测参数</summary>{sections.condition_table(soft)}</details>
+  <p class="callout warn"><strong>Sole contact affects drift.</strong> With only the contact between ball and floor softened, {floor.successes}/{floor.episodes} trials lasted the full time and the mean maximum excursion of the ball centre was {floor.mean_max_ball_excursion:.2f} m.
+  With that setting kept and the foot-ball contact softened as well, an additional test had {soft[0].successes}/{soft[0].episodes} full-length trials, and the mean maximum excursion rose to {soft[0].mean_max_ball_excursion:.2f} m. Both groups use the same starting seeds, and the ball itself still does not deform.</p>
+  <details><summary>Parameters of the additional soft-contact test</summary>{sections.condition_table(soft)}</details>
   {_delay_comparison(inputs)}
-  <h3>不同推力下的成功率</h3>
-  <p>机器人站 5 秒后，从随机方向水平推一下躯干。每个力度测 {push_rows[0].episodes} 次，每回合最多 {push_rows[0].duration_cap:.0f} 秒。开头录像的连续五推不计入统计。</p>
-  <p>图表按设定冲量分组。例如用 100 N 的力推 {final.push_duration_s} 秒，设定冲量就是 {100 * final.push_duration_s:.0f} N·s。程序一旦判定失败，仿真和施力同时停止。如果还没推满 {final.push_duration_s} 秒，实际冲量就会更小。</p>
+  <h3>Success rate at different push levels</h3>
+  <p>After the robot has stood for 5 s, its torso is pushed once horizontally from a random direction. Each level is tested {push_rows[0].episodes} times, with a limit of {push_rows[0].duration_cap:.0f} s per trial. The five pushes in the opening video are not included in these statistics.</p>
+  <p>The chart groups trials by set impulse. For example, a 100 N push for {final.push_duration_s} s has a set impulse of {100 * final.push_duration_s:.0f} N·s. The simulation and the push both stop as soon as a failure is detected. If that happens before the full {final.push_duration_s} s, the actual impulse is smaller.</p>
   <figure>{sections.push_chart([(inputs.final.name, final)])}
-  <figcaption>横轴是设定冲量，纵轴是站到第 {push_rows[0].duration_cap:.0f} 秒的比例。各档成功次数见下表。</figcaption></figure>
+  <figcaption>The horizontal axis is the set impulse. The vertical axis is the share of trials still up at {push_rows[0].duration_cap:.0f} s. The table below gives the number of successes at each level.</figcaption></figure>
   {sections.push_table(final)}
   {_push_duration_note(inputs)}
-  <h3 id="failure">150 牛推力下的失稳录像</h3>
+  <h3 id="failure">Failure after a 150 N push</h3>
   <figure class="failure">
-    <video aria-label="150 牛单推失稳回放" controls muted playsinline preload="metadata"
+    <video aria-label="Replay of a failure after a single 150 N push" controls muted playsinline preload="metadata"
       poster="{inputs.failure_video_poster}" src="{inputs.failure_video_data_uri}"></video>
-    <figcaption>第 5 秒，躯干受到 150 牛的水平推力，持续 {final.push_duration_s} 秒。
-    第 {inputs.failure_episode["survival_time"]:.2f} 秒，骨盆离球顶不足 45 厘米，仿真随即停止。画面到判定失败为止，没有继续模拟落地过程。<br>
-    这是主评测中该档第一回合（种子 {inputs.failure_episode["seed"]}）的原速重放，使用相同参数重新渲染，未重复计数。</figcaption>
+    <figcaption>At 5 s, a horizontal 150 N push acts on the torso for {final.push_duration_s} s.
+    At {inputs.failure_episode["survival_time"]:.2f} s, the pelvis is less than 45 cm above the top of the ball and the simulation stops. The video ends when the failure is detected and does not show the robot reaching the floor.<br>
+    This is an original-speed replay of the first trial at this level in the main evaluation (seed {inputs.failure_episode["seed"]}). It was rendered again in MuJoCo with the same parameters and is not counted twice.</figcaption>
   </figure>
 </section>"""
 
@@ -247,20 +247,20 @@ def drift(inputs: ReportInputs) -> str:
   rows = []
   for r in final.suite("stand"):
     rows.append((
-      CONDITION_TEXT[r.label][0], f"{r.mean_ball_speed:.3f} m/s", f"{r.mean_max_ball_excursion:.2f} 米",
+      CONDITION_TEXT[r.label][0], f"{r.mean_ball_speed:.3f} m/s", f"{r.mean_max_ball_excursion:.2f} m",
     ))
   long = inputs.endurance["summary"]
   return f"""
 <section>
-  <h2 id="drift">MuJoCo 里球滚了多远</h2>
-  <p>速度指令始终是零，但标准组有 {inputs.paired[0]["v3b"]["forward_count"]}/{nominal.episodes} 次，机器人沿自身朝向的平均速度为正。把每一步骨盆的移动按当时的朝向换算，平均每秒向前 {inputs.paired[0]["v3b"]["mean_forward"]:.3f} 米。策略不知道自己离起点多远。为什么它偏向前走，还没有查清。</p>
-  {sections.table(("同一份策略", "平均球速", "60 秒内平均最远偏移"), rows)}
-  <p>两组都在原生 MuJoCo 上运行。对照组沿用训练时的步长、关节控制和求解参数。多项设置同时改变，无法把差别归到其中某一项。</p>
-  <p>从上往下看，球心的轨迹大致呈环形。十分钟里，球心平均走了 {fmean(e["ball_travel"] for e in inputs.endurance["episodes"]):.0f} 米，但离起点最远的距离平均只有 {long["mean_max_excursion"]:.2f} 米。</p>
+  <h2 id="drift">How far the ball rolled in MuJoCo</h2>
+  <p>The velocity command is always zero, yet in {inputs.paired[0]["v3b"]["forward_count"]}/{nominal.episodes} standard trials the robot's mean velocity along its own heading was positive. Converting each movement of the pelvis to the heading at that moment gives a mean forward speed of {inputs.paired[0]["v3b"]["mean_forward"]:.3f} m/s. The policy does not know how far it is from the start. We have not found out why it tends to move forward.</p>
+  {sections.table(("Same policy", "Mean ball speed", "Mean maximum excursion in 60 s"), rows)}
+  <p>Both groups ran in native MuJoCo. The control group keeps the step size, joint control and solver settings used in training. Several settings differ at once, so the difference cannot be attributed to any single one.</p>
+  <p>Seen from above, the ball centre moves in rough loops. Over ten minutes it travelled {fmean(e["ball_travel"] for e in inputs.endurance["episodes"]):.0f} m on average, but its maximum distance from the start averaged only {long["mean_max_excursion"]:.2f} m.</p>
   <figure>{charts.track_plot(inputs.endurance["episodes"], inputs.endurance["track_interval_s"])}
-  <figcaption>交付策略 {long["episodes"]} 次 {long["duration_cap"] / 60:.0f} 分钟测试的球心轨迹俯视图，起点对齐到中心，圆点是结束位置，绿圈是 1 米范围。
-  最远的一次离起点 {long["max_excursion"]:.2f} 米。</figcaption></figure>
-  <p>这里的最大值只覆盖已测样本，不能用来确定真机的安全场地半径。加上定位能改善多少，见<a href="#position-hold">定位辅助实验</a>。</p>
+  <figcaption>Top view of the ball centre paths in {long["episodes"]} tests of {long["duration_cap"] / 60:.0f} minutes with the delivered policy. All starts are aligned at the centre, dots mark the end positions and the green circle has a radius of 1 m.
+  The greatest distance from the start in any trial was {long["max_excursion"]:.2f} m.</figcaption></figure>
+  <p>This maximum covers only the trials we ran and must not be used to set a safe radius for a real robot. For the effect of adding position feedback, see the <a href="#position-hold">position-assist experiment</a>.</p>
 </section>"""
 
 
@@ -274,42 +274,42 @@ def paired_comparison(inputs: ReportInputs) -> str:
     return (title, *(f'{case[p][field]}/{case["n"]}' for p in policies))
 
   def distance(title: str, case: dict, digits: int) -> tuple[str, ...]:
-    return (title, *(f'{case[p]["mean_excursion"]:.{digits}f} 米' for p in policies))
+    return (title, *(f'{case[p]["mean_excursion"]:.{digits}f} m' for p in policies))
 
   rows = [
-    count("标准脚底，站满 60 秒", nominal),
-    distance("标准脚底，平均最远偏移", nominal, 2),
-    count("标准脚底，全程在 1 米内", nominal, "within"),
-    count("四角着地，站满 60 秒", corners),
-    distance("四角着地，平均最远偏移", corners, 3),
-    count("四角着地，全程在 1 米内", corners, "within"),
-    count("100 牛单推，站满 15 秒", light),
-    count("150 牛单推，站满 15 秒", heavy),
+    count("Standard soles, lasted 60 s", nominal),
+    distance("Standard soles, mean maximum excursion", nominal, 2),
+    count("Standard soles, within 1 m throughout", nominal, "within"),
+    count("Corner contacts, lasted 60 s", corners),
+    distance("Corner contacts, mean maximum excursion", corners, 3),
+    count("Corner contacts, within 1 m throughout", corners, "within"),
+    count("Single 100 N push, lasted 15 s", light),
+    count("Single 150 N push, lasted 15 s", heavy),
   ]
   return f"""
 <section>
-  <h2 id="comparison">v3b 和 v4 的差别</h2>
-  <p>修正脚底接触代码后，重新训练得到 v4。两版在标准脚底下都站住了，但 v4 平均最远偏移
-  {nominal["v4"]["mean_excursion"]:.2f} 米，v3b 为 {nominal["v3b"]["mean_excursion"]:.2f} 米。按机器人自身朝向计算，每回合前向平均速度的中位数从 v3b 的 {nominal["v3b"]["median_forward"]:.2f} m/s 增至 v4 的 {nominal["v4"]["median_forward"]:.2f} m/s。考虑到场地需求，本次保留 v3b。</p>
-  <p>换成每只脚四个角点接触球面后，{corners["n"]} 对回合中，有 {corners["v4_only_within"]} 对只有 v4 全程留在起点 1 米内，有 {corners["v3b_only_within"]} 对只有 v3b 做到。还需要重复训练才能判断这个差别是否稳定。两档推力测试都用标准脚底，每次推 0.2 秒。</p>
-  {sections.table(("测试项目", "v3b（交付版）", "v4（对照版）"), rows)}
-  <p>共 {total} 对回合。两版使用同一台电脑、同一套验证程序和相同的随机种子，逐对比较。
-  v3b 的回合来自前面的主评测，v4 在本机选取这四组条件做对照。表中「全程在 1 米内」还要求站满 60 秒。</p>
-  <p>150 牛单推时，有 {heavy["v3b_only"]} 对只有 v3b 站住，有 {heavy["v4_only"]} 对只有 v4 站住。
-  单看成功次数，无法断定哪版抗推更好。</p>
-  <p>在 Linux 上另做的延迟测试中，v4 表现更好。不施加推力，让传感器读数和关节目标各晚 20 毫秒，v4 有 {delay["stand_v4.onnx", 0, 20, 20]}/100 次站满一分钟，v3b 是 {delay["stand_v3b.onnx", 0, 20, 20]}/100。两版都低于通过线。每版只比较了一份训练结果，无法把差异单独归因于脚底修正。</p>
+  <h2 id="comparison">How v3b and v4 differ</h2>
+  <p>We trained v4 after correcting the sole contact code. Both versions stayed up with standard soles, but the mean maximum excursion was
+  {nominal["v4"]["mean_excursion"]:.2f} m for v4 and {nominal["v3b"]["mean_excursion"]:.2f} m for v3b. Measured along the robot's own heading, the median of the mean forward velocity per trial rose from {nominal["v3b"]["median_forward"]:.2f} m/s for v3b to {nominal["v4"]["median_forward"]:.2f} m/s for v4. We kept v3b because it needs less space.</p>
+  <p>With four corner points per foot touching the ball, only v4 stayed within 1 m of the start throughout in {corners["v4_only_within"]} of {corners["n"]} pairs, and only v3b did so in {corners["v3b_only_within"]}. Repeated training runs are needed to tell whether this difference is stable. Both push tests used standard soles and a 0.2 s push.</p>
+  {sections.table(("Test", "v3b (delivered)", "v4 (comparison)"), rows)}
+  <p>There are {total} pairs of trials. Both versions used the same computer, validation program and random seeds, and were compared pair by pair.
+  The v3b trials come from the main evaluation above. For v4 we ran these four conditions on the same machine. “Within 1 m throughout” in the table also requires standing for the full 60 s.</p>
+  <p>With a single 150 N push, only v3b stayed up in {heavy["v3b_only"]} pairs and only v4 stayed up in {heavy["v4_only"]}.
+  The success counts alone do not show which version resists pushes better.</p>
+  <p>In separate delay tests on Linux, v4 did better. With no push, and with sensor readings and joint targets each 20 ms late, {delay["stand_v4.onnx", 0, 20, 20]}/100 trials with v4 lasted the full minute, compared with {delay["stand_v3b.onnx", 0, 20, 20]}/100 with v3b. Both are below the pass line. Only one training run of each version was compared, so the difference cannot be attributed to the sole correction alone.</p>
 </section>"""
 
 
 def _torque_sentence(group: dict, what: str) -> str:
   saturated = (
-    "没有一次达到上限"
+    "no trial reached a limit"
     if group["episodes_with_saturation"] == 0
-    else f"有 {group['episodes_with_saturation']} 次达到上限并被截断"
+    else f"{group['episodes_with_saturation']} trials reached a limit and were clipped"
   )
   return (
-    f"{what} {group['episodes']} 次，单个关节最高用到模型上限的 {pct(group['worst_utilization'])}"
-    f"（{sections.joint_text(group['worst_joint'])}，种子 {group['worst_seed']}），{saturated}。"
+    f"{what} ({group['episodes']} trials): the highest load on any joint was {pct(group['worst_utilization'])} of its model limit"
+    f" ({sections.joint_text(group['worst_joint'])}, seed {group['worst_seed']}), and {saturated}. "
   )
 
 
@@ -325,17 +325,17 @@ def endurance_and_torque(inputs: ReportInputs) -> str:
   exceed = sum(max(e["peak_torque"][i] for i in knees) > 90 for e in pushed)
   return f"""
 <section>
-  <h2>长时间站立和关节力矩</h2>
-  <p>把时间上限从 60 秒延长到 {long["duration_cap"] / 60:.0f} 分钟，测 {long["episodes"]} 次，{long["survived"]} 次站满，平均 {long["mean_survival_time"]:.0f} 秒，最短 {long["min_survival_time"]:.0f} 秒。
-  这组测试只用标准条件，没有推力，也没有模拟电机发热。</p>
-  <p>关节力矩每 2 毫秒记录一次。{_torque_sentence(torque["stand"], "静站 60 秒")}{_torque_sentence(torque["push"], "推 20 N·s")}
-  受推组中，单个关节达到或超过模型上限 {threshold:.0%} 的时间，单回合累计最多 {near * 1000:.0f} 毫秒。</p>
-  <p><strong>仿真中的力矩上限高于厂商公布的膝关节最大力矩。</strong>在 {inputs.torque["push"]["force_n"]:.0f} 牛推力组，右膝峰值为 {peak:.1f} N·m，约为<a href="https://www.unitree.com/g1/">宇树公布的 G1 EDU 膝关节最大力矩</a>（120 N·m）的 {peak / 120:.0%}。本策略控制 29 个关节，需核实具体机型的关节配置和实际出力。</p>
-  <details class="torque"><summary>查看关节峰值和模型上限</summary>
+  <h2>Long-duration standing and joint torque</h2>
+  <p>We raised the time limit from 60 s to {long["duration_cap"] / 60:.0f} minutes and ran {long["episodes"]} trials. {long["survived"]} lasted the full time, with a mean of {long["mean_survival_time"]:.0f} s and a minimum of {long["min_survival_time"]:.0f} s.
+  These tests cover standard conditions only, without pushes and without motor heating.</p>
+  <p>Joint torque was recorded every 2 ms. {_torque_sentence(torque["stand"], "Standing for 60 s")}{_torque_sentence(torque["push"], "A 20 N·s push")}
+  In the push group, the longest total time in one trial that a joint spent at or above {threshold:.0%} of its model limit was {near * 1000:.0f} ms.</p>
+  <p><strong>The knee torque limit in the simulation is higher than the maximum published by the manufacturer.</strong> In the {inputs.torque["push"]["force_n"]:.0f} N push group, the right knee peaked at {peak:.1f} N·m, about {peak / 120:.0%} of the <a href="https://www.unitree.com/g1/">maximum knee torque Unitree publishes for the G1 EDU</a> (120 N·m). This policy controls 29 joints, so the joint configuration and actual output of the specific robot must be checked.</p>
+  <details class="torque"><summary>Joint peaks and model limits</summary>
   {sections.torque_table(inputs.torque)}
-  <p>表中列出受推组最接近上限的六个关节。力矩和转速在整个回合内分别取峰值，可能发生在不同时间，甚至来自不同回合。</p>
-  <p>基础版 G1 有 23 个自由度，不能直接运行这份 29 关节策略。仅作数值对照，{len(pushed)} 次中有 {exceed} 次至少一侧膝关节超过基础版标称的 90 N·m。</p>
-  <p>本项目模型的膝关节限值为 {pushed[0]["torque_limit"][knees[1]]:.0f} N·m，踝关节俯仰限值为 {pushed[0]["torque_limit"][ankle]:.0f} N·m。宇树公开的<a href="https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf">29 关节模型文件</a>分别写作 139 和 35 N·m。真机出力还受转速、温度和持续时间影响。</p>
+  <p>The table lists the six joints that came closest to their limits in the push group. Peak torque and peak speed are taken separately over whole trials, so they may occur at different times or even in different trials.</p>
+  <p>The basic G1 has 23 degrees of freedom and cannot run this 29-joint policy directly. As a numerical comparison only, at least one knee exceeded the basic model's rated 90 N·m in {exceed} of {len(pushed)} trials.</p>
+  <p>In this project's model, the limit is {pushed[0]["torque_limit"][knees[1]]:.0f} N·m for the knee and {pushed[0]["torque_limit"][ankle]:.0f} N·m for ankle pitch. Unitree's public <a href="https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf">29-joint model file</a> lists 139 and 35 N·m. The output of a real robot also depends on speed, temperature and duration.</p>
   </details>
 </section>"""
 
@@ -345,16 +345,16 @@ def _walking(inputs: ReportInputs) -> str:
   backward = reference.row("walk", "backward").mean_heading_velocity_xy
   left_b = inputs.walk[1][1].row("walk", "left").mean_heading_velocity_xy
   return f"""
-  <h3>按速度指令行走</h3>
-  <p>另测两份能接收速度指令的策略，行走 A（walk_v2）和行走 B（walk_v3b）。前、后、左、右各测 {reference.suite("walk")[0].episodes} 次，每次 30 秒。
-  速度指令为 {reference.walk_speed} m/s。</p>
-  <p>前后左右随机器人转身而改变。我们按每一时刻的机身朝向计算骨盆速度，只列出沿指令方向的平均分量，负值代表反向移动。机器人可能一边前进一边转弯，最后又回到起点附近。</p>
+  <h3>Walking to velocity commands</h3>
+  <p>We also tested two policies that accept velocity commands, Walk A (walk_v2) and Walk B (walk_v3b). Forward, backward, left and right were each tested {reference.suite("walk")[0].episodes} times for 30 s.
+  The commanded speed was {reference.walk_speed} m/s.</p>
+  <p>The directions turn with the robot. We compute the pelvis velocity relative to the body heading at each moment and list only the mean component along the command. Negative values mean movement the opposite way. The robot may turn while it moves forward and end up near where it started.</p>
   {sections.walk_table(list(inputs.walk))}
-  <p>例如让行走 A 向后移动时，速度的向后分量平均为 {-backward[0]:.2f} m/s，向左分量为 {backward[1]:.2f} m/s。
-  行走 B 收到向左指令时，向左分量为 {left_b[1]:.2f} m/s，向前分量为 {left_b[0]:.2f} m/s。两份策略均未作为主交付。这组测试没有叠加推力。</p>
-  <details><summary>观看行走 A 的四向指令演示</summary>
+  <p>For example, when Walk A is told to move backward, its mean backward component is {-backward[0]:.2f} m/s and its mean leftward component is {backward[1]:.2f} m/s.
+  When Walk B is told to move left, its leftward component is {left_b[1]:.2f} m/s and its forward component is {left_b[0]:.2f} m/s. Neither policy is the main deliverable. No pushes were applied in this group.</p>
+  <details><summary>Watch Walk A follow commands in four directions</summary>
   <figure>
-    <video aria-label="行走 A 四向速度指令演示" controls muted playsinline preload="metadata"
+    <video aria-label="Walk A following velocity commands in four directions" controls muted playsinline preload="metadata"
       poster="{inputs.walk_video_poster}" src="{inputs.walk_video_data_uri}"></video>
     <figcaption>{escape(inputs.walk_video_description)}</figcaption>
   </figure>
@@ -377,20 +377,20 @@ def _position_hold(inputs: ReportInputs) -> str:
       cells += [f"{r['survived']}/{r['n']}", f"{r['within_1m']}/{r['n']}"]
     rows.append(tuple(cells))
   return f"""
-  <h3 id="position-hold">加入定位后的表现</h3>
-  <p class="callout">这次用行走 B 做实验，保留原来的网络权重。控制程序在固定速度指令的基础上，按照仿真器给出的骨盆位置和朝向调整速度，让机器人往起点走。结果单列。</p>
-  <p>标准条件下，零指令组平均最远偏移 {sections.hold_excursion(data, False):.2f} 米，只有固定指令时为 {bias_mean:.2f} 米，加上理想定位后为 {sections.hold_excursion(data, True):.2f} 米。三组全程留在 1 米内的次数分别为 {base["within_1m"]}/{base["n"]}、{bias_near}/{len(bias)} 和 {aided["within_1m"]}/{aided["n"]}。</p>
-  <p><strong>换另一份 G1 模型</strong>后，只有 {second["within_1m"]}/{second["n"]} 次站满并留在 1 米内。连续五次受推后为 {pushes["within_1m"]}/{pushes["n"]}。</p>
+  <h3 id="position-hold">Adding position feedback</h3>
+  <p class="callout">This experiment uses Walk B with its original network weights. The control program starts from a fixed velocity command and adjusts it using the pelvis position and heading given by the simulator, so that the robot walks back towards the start. These results are listed separately.</p>
+  <p>Under standard conditions, the mean maximum excursion was {sections.hold_excursion(data, False):.2f} m with a zero command, {bias_mean:.2f} m with only a fixed command, and {sections.hold_excursion(data, True):.2f} m with ideal position feedback added. The number of trials that stayed within 1 m throughout was {base["within_1m"]}/{base["n"]}, {bias_near}/{len(bias)} and {aided["within_1m"]}/{aided["n"]}.</p>
+  <p><strong>With the other G1 model</strong>, only {second["within_1m"]}/{second["n"]} trials lasted the full time and stayed within 1 m. With five pushes in a row, it was {pushes["within_1m"]}/{pushes["n"]}.</p>
   <figure>{charts.excursion_plot(data)}
-  <figcaption>每点是一个 60 秒回合，浅色区为起点 1 米内。三组使用相同的 {base["n"]} 个初始状态。中间一组只给固定的反向指令，不看位置。</figcaption></figure>
-  {sections.table(("测试", "零指令站满", "零指令 1 米内", "定位辅助站满", "定位辅助 1 米内"), rows)}
-  <p>「1 米内」要求全程没有摔倒。这里用的是仿真器给出的理想定位，没有噪声、丢失和延迟，真实定位下的效果还没有测过。控制参数是在修正观测错误之前用另外 8 个种子选定的，这次没有重新调整。</p>"""
+  <figcaption>Each dot is one 60 s trial. The shaded area is within 1 m of the start. All three groups use the same {base["n"]} starting states. The middle group gets only a fixed reverse command and ignores position.</figcaption></figure>
+  {sections.table(("Test", "Zero command, full time", "Zero command, within 1 m", "Position assist, full time", "Position assist, within 1 m"), rows)}
+  <p>“Within 1 m” also requires that the robot never fell. The position comes straight from the simulator, with no noise, dropouts or delay. Performance with a real positioning system has not been tested. The control parameters were chosen with 8 other seeds before the observation error was corrected, and were not retuned.</p>"""
 
 
 def walking_and_position_hold(inputs: ReportInputs) -> str:
   return f"""
 <section>
-  <h2>行走和定位辅助</h2>
+  <h2>Walking and position assist</h2>
   {_walking(inputs)}
   {_position_hold(inputs)}
 </section>"""
@@ -402,16 +402,16 @@ def engine_comparison(inputs: ReportInputs) -> str:
   keys = ("stand", "push_50N", "push_100N", "push_150N")
   rows = [
     (label, f'{native[key]["survived"]}/100', f'{main[key]["survived"]}/100')
-    for key, label in zip(keys, ("不推，60 秒", "推 50 牛", "推 100 牛", "推 150 牛"), strict=True)
+    for key, label in zip(keys, ("No push, 60 s", "50 N push", "100 N push", "150 N push"), strict=True)
   ]
   both = 100 - len(set(native["push_150N"]["failed"]) | set(main["push_150N"]["failed"]))
   corners = groups["corners"]["stand"]
   variants = [
-    ("标准脚底，2 毫秒", "main"),
-    ("脚底四角着地", "corners"),
-    ("5 毫秒，内置位置驱动", "matched_5ms"),
-    ("求解迭代次数加倍", "solver_32_8"),
-    ("步长缩短到 1 毫秒", "dt_1ms"),
+    ("Standard soles, 2 ms", "main"),
+    ("Corner contacts", "corners"),
+    ("5 ms, built-in position drive", "matched_5ms"),
+    ("Solver iterations doubled", "solver_32_8"),
+    ("Step shortened to 1 ms", "dt_1ms"),
   ]
   extra = [
     (label, f'{groups[key]["stand"]["survived"]}/100', f'{groups[key]["push_100N"]["survived"]}/100')
@@ -419,17 +419,17 @@ def engine_comparison(inputs: ReportInputs) -> str:
   ]
   return f"""
 <section>
-  <h2 id="physx">同一份策略在 Isaac Lab 里的表现</h2>
-  <p>我们把同一份站立策略交给另一套物理引擎 PhysX，没有重新训练。每组测 100 次，起始姿势和推力方向随机选，两边逐次对应。单推组在第 5 秒水平推躯干 0.2 秒，站到第 15 秒算成功。</p>
-  {sections.table(("测试", "MuJoCo", "PhysX"), rows)}
-  <p>不推时，两边都能站满一分钟，也都没有一次全程留在起点 1 米内。这里取 Linux 上前 100 次 MuJoCo 站立记录，球心平均最远偏移 {native["stand"]["mean_max_ball_excursion"]:.2f} 米，PhysX 为 {main["stand"]["mean_max_ball_excursion"]:.2f} 米。</p>
-  <p><strong>推力加到 150 牛时，100 对测试中只有 {both} 对在两边都站住了。</strong>脚底和球的接触算法不同，推之前机器人的姿势就可能有差别。单靠仿真还不能判断真机经得住多大的推力。</p>
-  <details><summary>换脚底和调整仿真参数后，结果怎么变</summary>
-  <p>下表是 PhysX 的结果。每行分别做 100 次站立测试和 100 次单推测试。</p>
-  {sections.table(("设置", "站满一分钟", "推 100 牛"), extra)}
-  <p>用四角脚底时，{corners["within_1m"]} 次都在起点 1 米内，但一分钟里球心平均走了 {corners["travel"]:.2f} 米，一直在小范围内滚动。受推时有 {groups["corners"]["push_100N"]["survived"]} 次站住，MuJoCo 同样换成四角脚底后有 {native["corners"]["survived"]} 次站住。改用 5 毫秒步长和内置位置驱动，PhysX 有 {groups["matched_5ms"]["push_100N"]["survived"]} 次站住，MuJoCo 有 {native["matched_5ms"]["survived"]} 次站住。两组 MuJoCo 单推在 Mac 上补测。</p>
-  <p>求解迭代次数加倍，单推站住的总数没变，摔倒的却是另外几次。只让关节目标晚 20 毫秒，或去掉球的附加滚动和自旋阻力，不推时分别有 {main["action_delay_20ms"]["survived"]} 次和 {main["no_rolling_resistance"]["survived"]} 次站满一分钟。关闭策略，只让关节维持默认站姿，最多观察 10 秒，平均 {main["no_policy"]["mean_survival_time"]:.2f} 秒就失稳了。</p></details>
-  <details><summary>两套程序有哪些差别</summary>
-  <p>PhysX 共测 1,500 次，单独统计。两套程序用同一段代码整理最近五次传感器读数、运行神经网络。关节按名称对应。PhysX 里的接触较硬，球的滚动和自旋阻力按静止时的总重量估算。真实的球受力后会变形，两个模型都没模拟这一点。</p>
-  <p>两边每 20 毫秒按相同的高度和倾角门槛判定。PhysX 读取当前姿态，MuJoCo 读取前一个物理步的姿态。标准单推时，PhysX 从第 5.000 秒开始施力，MuJoCo 从第 5.002 秒开始。</p></details>
+  <h2 id="physx">The same policy in Isaac Lab</h2>
+  <p>We gave the same standing policy to a different physics engine, PhysX, without retraining. Each group has 100 trials with random starting poses and push directions, matched one to one between the two engines. In the single-push groups, the torso is pushed horizontally for 0.2 s at 5 s, and a trial succeeds if the robot is still up at 15 s.</p>
+  {sections.table(("Test", "MuJoCo", "PhysX"), rows)}
+  <p>Without a push, every trial lasted the full minute in both engines, and none stayed within 1 m of the start throughout. For the first 100 standing trials in the Linux MuJoCo record, the mean maximum excursion of the ball centre was {native["stand"]["mean_max_ball_excursion"]:.2f} m. In PhysX it was {main["stand"]["mean_max_ball_excursion"]:.2f} m.</p>
+  <p><strong>With a 150 N push, only {both} of 100 pairs stayed up in both engines.</strong> The engines compute contact between the soles and the ball differently, so the robot's posture may already differ before the push. Simulation alone cannot show how strong a push a real robot could withstand.</p>
+  <details><summary>Results with other soles and simulation settings</summary>
+  <p>The table shows PhysX results. Each row has 100 standing trials and 100 single-push trials.</p>
+  {sections.table(("Setting", "Lasted the full minute", "100 N push"), extra)}
+  <p>With corner contacts, {corners["within_1m"]} trials stayed within 1 m of the start, but the ball centre travelled {corners["travel"]:.2f} m on average in one minute. It kept rolling within a small area. After a push, {groups["corners"]["push_100N"]["survived"]} trials stayed up, compared with {native["corners"]["survived"]} in MuJoCo with the same corner contacts. With a 5 ms step and the built-in position drive, {groups["matched_5ms"]["push_100N"]["survived"]} trials stayed up in PhysX and {native["matched_5ms"]["survived"]} in MuJoCo. Both of these MuJoCo push groups were additional tests on a Mac.</p>
+  <p>Doubling the solver iterations left the number of successful push trials unchanged, but different trials failed. Without a push, {main["action_delay_20ms"]["survived"]} trials lasted the full minute with only the joint targets 20 ms late, and {main["no_rolling_resistance"]["survived"]} did so with the ball's added rolling and spinning resistance removed. With the policy turned off and the joints only holding the default standing pose, the robot was observed for up to 10 s and lost its balance after {main["no_policy"]["mean_survival_time"]:.2f} s on average.</p></details>
+  <details><summary>How the two programs differ</summary>
+  <p>PhysX was tested 1,500 times, counted separately. Both programs use the same code to collect the last five sensor samples and run the neural network. Joints are matched by name. Contacts in PhysX are stiffer, and the ball's rolling and spinning resistance is estimated from the total weight at rest. A real ball deforms under load, which neither model simulates.</p>
+  <p>Both sides check the same height and tilt limits every 20 ms. PhysX reads the current posture, while MuJoCo reads the posture from the previous physics step. In the standard single-push test, the push starts at 5.000 s in PhysX and at 5.002 s in MuJoCo.</p></details>
 </section>"""

@@ -156,7 +156,7 @@ def test_report_links_and_comparison_are_visible():
   assert set(re.findall(r'href="#([^"]+)"', html)) <= set(targets)
   visible = re.sub(r"<details\b.*?</details>", "", html, flags=re.DOTALL)
   assert 'id="failure"' in visible and 'id="comparison"' in visible
-  assert all(s in visible for s in ("5.44 秒", "17.51 米", "4.65 米", "96/100", "30/100"))
+  assert all(s in visible for s in ("5.44 s", "17.51 m", "4.65 m", "96/100", "30/100"))
 
 
 @pytest.mark.parametrize("name", ["stand_v3b", "walk_v2"])
@@ -184,20 +184,20 @@ def test_report_shows_limits_without_opening_details():
   html = (ROOT / "report/report.html").read_text()
   visible = re.sub(r"<details\b.*?</details>", "", html, flags=re.DOTALL)
   assert 'href="#delay"' in visible and 'id="delay"' in visible
-  for fact in ("0/20", "10.27 秒", "4.11 米", "17.59 米", "真机测试", "6 项模型参数诊断 300 次"):
+  for fact in ("0/20", "10.27 s", "4.11 m", "17.59 m", "not on a real robot", "300 trials across 6 model parameter diagnostics"):
     assert fact in visible
-  assert "700 次单推中有 32 次没有推满 0.2 秒" in visible
-  assert "17 次施力 178 毫秒" in visible and "15 次施力 198 毫秒" in visible
+  assert "32 of 700 single-push trials ended before the full 0.2 s push was applied" in visible
+  assert "17 were pushed for 178 ms" in visible and "15 were pushed for 198 ms" in visible
 
 
 def test_published_report_preserves_policy_order_and_hardware_caveats():
   html = (ROOT / "report/report.html").read_text()
   comparison = html.split('id="comparison"', 1)[1].split("</section>", 1)[0]
   rows = [" ".join(re.sub(r"<[^>]+>", " ", r).split()) for r in re.findall("<tr>(.*?)</tr>", comparison)]
-  assert "测试项目 v3b（交付版） v4（对照版）" in rows
-  assert "四角着地，全程在 1 米内 89/100 96/100" in rows
-  assert "150 牛单推，站满 15 秒 36/100 30/100" in rows
-  assert "v4 有 13/100 次站满一分钟，v3b 是 0/100" in comparison
-  assert "从 100 次降到 94 次" in html
-  assert "116.6 N·m" in html and "13 次至少一侧膝关节" in html
-  assert "平均相差 1.20 米，单次最多相差 4.94 米" in html
+  assert "Test v3b (delivered) v4 (comparison)" in rows
+  assert "Corner contacts, within 1 m throughout 89/100 96/100" in rows
+  assert "Single 150 N push, lasted 15 s 36/100 30/100" in rows
+  assert "13/100 trials with v4 lasted the full minute, compared with 0/100 with v3b" in comparison
+  assert "still up at 15 s fell from 100 to 94" in html
+  assert "116.6 N·m" in html and "at least one knee exceeded the basic model's rated 90 N·m in 13 of 100 trials" in html
+  assert "the mean difference was 1.20 m and the largest single difference was 4.94 m" in html
