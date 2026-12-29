@@ -195,7 +195,7 @@ tr:hover { background-color: var(--bg); }
   <p class="callout warn"><strong>延迟会影响平衡。</strong>不加推力，只让传感器读数和关节目标各晚 20 毫秒，0/20 次站满一分钟，平均站立 10.27 秒。<a href="#delay">查看四组对照</a>。</p>
   <p class="callout">两套仿真用的都是 <strong>stand_v3b</strong>。训练时脚底四角的接触点没有生效。修正场景后，我们保留原来的网络权重，重新跑了测试。
   重新训练的 <a href="#comparison">v4</a> 也能站满一分钟，但在标准条件下球滚得更远。<br>
-  <a href="https://github.com/WANG-Pei777/g1-yoga-ball">代码仓库</a>需要读权限。交付包里也有完整的代码和模型。</p>
+  <a href="https://github.com/WANG-Pei777/g1-yoga-ball">GitHub 仓库</a>里有代码、模型、逐回合记录和复现步骤。</p>
   <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#physx">Isaac Lab</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
 </header>
 <section>
@@ -292,7 +292,7 @@ tr:hover { background-color: var(--bg); }
   </figure>
 </section>
 <section>
-  <h2 id="physx">换到 Isaac Lab，G1 还能站稳吗？</h2>
+  <h2 id="physx">同一份策略在 Isaac Lab 里的表现</h2>
   <p>我们把同一份站立策略交给另一套物理引擎 PhysX，没有重新训练。每组测 100 次，起始姿势和推力方向随机选，两边逐次对应。单推组在第 5 秒水平推躯干 0.2 秒，站到第 15 秒算成功。</p>
   <div class="table-wrap"><table><thead><tr><th>测试</th><th class="num">MuJoCo</th><th class="num">PhysX</th></tr></thead><tbody><tr><td>不推，60 秒</td><td class="num">100/100</td><td class="num">100/100</td></tr><tr><td>推 50 牛</td><td class="num">100/100</td><td class="num">100/100</td></tr><tr><td>推 100 牛</td><td class="num">100/100</td><td class="num">97/100</td></tr><tr><td>推 150 牛</td><td class="num">36/100</td><td class="num">22/100</td></tr></tbody></table></div>
   <p>不推时，两边都能站满一分钟，也都没有一次全程留在起点 1 米内。这里取 Linux 上前 100 次 MuJoCo 站立记录，球心平均最远偏移 4.67 米，PhysX 为 3.19 米。</p>
@@ -303,7 +303,7 @@ tr:hover { background-color: var(--bg); }
   <p>用四角脚底时，100 次都在起点 1 米内，但一分钟里球心平均走了 21.51 米，一直在小范围内滚动。受推时有 78 次站住，MuJoCo 同样换成四角脚底后有 99 次站住。改用 5 毫秒步长和内置位置驱动，PhysX 有 89 次站住，MuJoCo 有 100 次站住。两组 MuJoCo 单推在 Mac 上补测。</p>
   <p>求解迭代次数加倍，单推站住的总数没变，摔倒的却是另外几次。只让关节目标晚 20 毫秒，或去掉球的附加滚动和自旋阻力，不推时分别有 100 次和 100 次站满一分钟。关闭策略，只让关节维持默认站姿，最多观察 10 秒，平均 0.83 秒就失稳了。</p></details>
   <details><summary>两套程序有哪些差别</summary>
-  <p>PhysX 共测 1,500 次，单独统计。两套程序共用传感器历史整理和神经网络推理代码，关节按名称对应。PhysX 里的接触较硬，球的滚动和自旋阻力按静止时的总重量估算。真实的球受力后会变形，两个模型都没模拟这一点。</p>
+  <p>PhysX 共测 1,500 次，单独统计。两套程序用同一段代码整理最近五次传感器读数、运行神经网络。关节按名称对应。PhysX 里的接触较硬，球的滚动和自旋阻力按静止时的总重量估算。真实的球受力后会变形，两个模型都没模拟这一点。</p>
   <p>两边每 20 毫秒按相同的高度和倾角门槛判定。PhysX 读取当前姿态，MuJoCo 读取前一个物理步的姿态。标准单推时，PhysX 从第 5.000 秒开始施力，MuJoCo 从第 5.002 秒开始。</p></details>
 </section>
 <section>
@@ -440,7 +440,7 @@ tr:hover { background-color: var(--bg); }
 </section>
 <section>
   <h2>参考资料和项目分工</h2>
-  <p><a href="https://eureka-research.github.io/dr-eureka/">DrEureka</a>（Ma 等，RSS 2024）让四足机器人 Go1 站在能自由滚动的球上。这里换成人形 G1，沿用机器人只靠自身传感器保持平衡的设定，也在训练时改变了摩擦等参数。没有使用论文代码，也没有用论文中的大模型流程生成奖励。题目提到的「同济子豪兄」视频没有用作实现参考。</p>
+  <p><a href="https://eureka-research.github.io/dr-eureka/">DrEureka</a>（Ma 等，RSS 2024）让四足机器人 Go1 站在能自由滚动的球上。这里换成人形 G1，沿用机器人只靠自身传感器保持平衡的设定，也在训练时改变了摩擦等参数。没有使用论文代码，也没有用论文中的大模型流程生成奖励。</p>
   <h3>代码和模型</h3>
   <ul>
     <li>训练从 <a href="https://github.com/mujocolab/mjlab">mjlab</a> 的 G1 平地行走任务改起，沿用它的机器人模型、电机参数、观测、部分奖励和 PPO 配置。mjlab 按 Apache-2.0 许可发布。PPO 算法用 <a href="https://github.com/leggedrobotics/rsl_rl">rsl_rl</a> 的实现。</li>
@@ -449,8 +449,8 @@ tr:hover { background-color: var(--bg); }
   </ul>
   <h3>AI 工具</h3>
   <p>我确定了任务目标和验收要求。具体推力档位和失稳阈值由 AI 协助拟定。复测时保留原来的策略权重和失败判定，失败的回合也要记录。</p>
-  <p><strong>Claude Code</strong> 协助阅读 mjlab 源码，编写训练任务和第一版验证程序，跟踪训练与评测，起草报告。后来又协助修正脚底碰撞、核对 v4 的训练记录，编写延迟和硬件误差测试，在 Linux 上复测。Isaac Lab 的场景转换、控制程序和 GPU 评测也由 Claude Code 协助完成。</p>
-  <p><strong>OpenAI Codex</strong> 协助整合训练和部署代码，检查观测、脚底受力和成败判定，在 Mac 上复测、录像并比较两版策略。还协助补测传感器与关节指令延迟，核对 Linux 依赖、GPU 单步结果、多项误差叠加和关闭网络的对照组，修改报告并检查复现步骤。另从逐回合记录复算 PhysX 成绩，在 MuJoCo 补测四角脚底和 5 毫秒步长下的单推。</p>
+  <p><strong>Claude Code</strong> 协助阅读 mjlab 源码，编写训练任务和第一版验证程序，跟踪训练与评测，起草报告。后续工作包括修正脚底碰撞、核对 v4 的训练记录、编写延迟和硬件误差测试、在 Linux 上复测，以及为 Isaac Lab 转换场景、编写控制程序和运行 GPU 评测。</p>
+  <p><strong>OpenAI Codex</strong> 协助整合训练和部署代码，检查观测、脚底受力和成败判定，在 Mac 上复测、录像并比较两版策略，用 Blender 渲染了仓库里的演示视频。还协助补测传感器与关节指令延迟，核对 Linux 依赖、GPU 单步结果、多项误差叠加和关闭网络的对照组，修改报告并检查复现步骤。另从逐回合记录复算 PhysX 成绩，在 MuJoCo 补测四角脚底和 5 毫秒步长下的单推。</p>
   <p>传感器读取时序、指令历史、耐久和力矩测试的早期记录不全，无法逐项区分两个工具的贡献。</p>
   <h3 id="repeat">如何复现</h3>
   <p>以下命令复跑原生 MuJoCo，不需要 GPU。安装 uv 和 Git 后，在仓库或配套交付包的根目录依次运行下列命令。首次安装依赖需要联网。第二份 G1 模型已随交付包提供，从 GitHub 取得源码时脚本会下载同一版本并校验文件。</p>

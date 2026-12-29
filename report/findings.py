@@ -72,7 +72,7 @@ def header(inputs: ReportInputs) -> str:
   <p class="callout warn"><strong>延迟会影响平衡。</strong>不加推力，只让传感器读数和关节目标各晚 20 毫秒，{delay["survived"]}/{delay["episodes"]} 次站满一分钟，平均站立 {delay["mean_survival_time"]:.2f} 秒。<a href="#delay">查看四组对照</a>。</p>
   <p class="callout">两套仿真用的都是 <strong>stand_v3b</strong>。训练时脚底四角的接触点没有生效。修正场景后，我们保留原来的网络权重，重新跑了测试。
   重新训练的 <a href="#comparison">v4</a> 也能站满一分钟，但在标准条件下球滚得更远。<br>
-  <a href="{url}">代码仓库</a>需要读权限。交付包里也有完整的代码和模型。</p>
+  <a href="{url}">GitHub 仓库</a>里有代码、模型、逐回合记录和复现步骤。</p>
   <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#physx">Isaac Lab</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
 </header>"""
 
@@ -419,7 +419,7 @@ def engine_comparison(inputs: ReportInputs) -> str:
   ]
   return f"""
 <section>
-  <h2 id="physx">换到 Isaac Lab，G1 还能站稳吗？</h2>
+  <h2 id="physx">同一份策略在 Isaac Lab 里的表现</h2>
   <p>我们把同一份站立策略交给另一套物理引擎 PhysX，没有重新训练。每组测 100 次，起始姿势和推力方向随机选，两边逐次对应。单推组在第 5 秒水平推躯干 0.2 秒，站到第 15 秒算成功。</p>
   {sections.table(("测试", "MuJoCo", "PhysX"), rows)}
   <p>不推时，两边都能站满一分钟，也都没有一次全程留在起点 1 米内。这里取 Linux 上前 100 次 MuJoCo 站立记录，球心平均最远偏移 {native["stand"]["mean_max_ball_excursion"]:.2f} 米，PhysX 为 {main["stand"]["mean_max_ball_excursion"]:.2f} 米。</p>
@@ -430,6 +430,6 @@ def engine_comparison(inputs: ReportInputs) -> str:
   <p>用四角脚底时，{corners["within_1m"]} 次都在起点 1 米内，但一分钟里球心平均走了 {corners["travel"]:.2f} 米，一直在小范围内滚动。受推时有 {groups["corners"]["push_100N"]["survived"]} 次站住，MuJoCo 同样换成四角脚底后有 {native["corners"]["survived"]} 次站住。改用 5 毫秒步长和内置位置驱动，PhysX 有 {groups["matched_5ms"]["push_100N"]["survived"]} 次站住，MuJoCo 有 {native["matched_5ms"]["survived"]} 次站住。两组 MuJoCo 单推在 Mac 上补测。</p>
   <p>求解迭代次数加倍，单推站住的总数没变，摔倒的却是另外几次。只让关节目标晚 20 毫秒，或去掉球的附加滚动和自旋阻力，不推时分别有 {main["action_delay_20ms"]["survived"]} 次和 {main["no_rolling_resistance"]["survived"]} 次站满一分钟。关闭策略，只让关节维持默认站姿，最多观察 10 秒，平均 {main["no_policy"]["mean_survival_time"]:.2f} 秒就失稳了。</p></details>
   <details><summary>两套程序有哪些差别</summary>
-  <p>PhysX 共测 1,500 次，单独统计。两套程序共用传感器历史整理和神经网络推理代码，关节按名称对应。PhysX 里的接触较硬，球的滚动和自旋阻力按静止时的总重量估算。真实的球受力后会变形，两个模型都没模拟这一点。</p>
+  <p>PhysX 共测 1,500 次，单独统计。两套程序用同一段代码整理最近五次传感器读数、运行神经网络。关节按名称对应。PhysX 里的接触较硬，球的滚动和自旋阻力按静止时的总重量估算。真实的球受力后会变形，两个模型都没模拟这一点。</p>
   <p>两边每 20 毫秒按相同的高度和倾角门槛判定。PhysX 读取当前姿态，MuJoCo 读取前一个物理步的姿态。标准单推时，PhysX 从第 5.000 秒开始施力，MuJoCo 从第 5.002 秒开始。</p></details>
 </section>"""

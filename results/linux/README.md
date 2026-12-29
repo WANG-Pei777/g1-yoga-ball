@@ -1,6 +1,6 @@
 # Linux 与 macOS 的复测结果
 
-评测用的是提交 `568d944` 的策略、模型和原生 MuJoCo 程序。报告首页用的是 Mac 上的结果。Mac 和 Linux 都用 MuJoCo 3.16.0。Linux 为 x86_64，Python 3.12.15，ONNX Runtime 1.32.0，NumPy 2.5.5。
+评测用的是提交 `568d944` 的策略、模型和原生 MuJoCo 程序。报告首页的 200 次标准站立取自 Mac。与 PhysX 比较时用的是 Linux 上前 100 个种子。Mac 和 Linux 都用 MuJoCo 3.16.0。Linux 为 x86_64，Python 3.12.15，ONNX Runtime 1.32.0，NumPy 2.5.5。
 
 在仓库根目录执行以下命令。第一条校验存档和扫描脚本。比较程序退出码 1 代表有回合改变了成败或失败原因，可以用 `--out` 查看对应的条件和种子。
 

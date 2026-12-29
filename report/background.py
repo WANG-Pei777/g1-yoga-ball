@@ -216,7 +216,7 @@ def credits(inputs: ReportInputs) -> str:
   return f"""
 <section>
   <h2>参考资料和项目分工</h2>
-  <p><a href="https://eureka-research.github.io/dr-eureka/">DrEureka</a>（Ma 等，RSS 2024）让四足机器人 Go1 站在能自由滚动的球上。这里换成人形 G1，沿用机器人只靠自身传感器保持平衡的设定，也在训练时改变了摩擦等参数。没有使用论文代码，也没有用论文中的大模型流程生成奖励。题目提到的「同济子豪兄」视频没有用作实现参考。</p>
+  <p><a href="https://eureka-research.github.io/dr-eureka/">DrEureka</a>（Ma 等，RSS 2024）让四足机器人 Go1 站在能自由滚动的球上。这里换成人形 G1，沿用机器人只靠自身传感器保持平衡的设定，也在训练时改变了摩擦等参数。没有使用论文代码，也没有用论文中的大模型流程生成奖励。</p>
   <h3>代码和模型</h3>
   <ul>
     <li>训练从 <a href="https://github.com/mujocolab/mjlab">mjlab</a> 的 G1 平地行走任务改起，沿用它的机器人模型、电机参数、观测、部分奖励和 PPO 配置。mjlab 按 Apache-2.0 许可发布。PPO 算法用 <a href="https://github.com/leggedrobotics/rsl_rl">rsl_rl</a> 的实现。</li>
@@ -225,8 +225,8 @@ def credits(inputs: ReportInputs) -> str:
   </ul>
   <h3>AI 工具</h3>
   <p>我确定了任务目标和验收要求。具体推力档位和失稳阈值由 AI 协助拟定。复测时保留原来的策略权重和失败判定，失败的回合也要记录。</p>
-  <p><strong>Claude Code</strong> 协助阅读 mjlab 源码，编写训练任务和第一版验证程序，跟踪训练与评测，起草报告。后来又协助修正脚底碰撞、核对 v4 的训练记录，编写延迟和硬件误差测试，在 Linux 上复测。Isaac Lab 的场景转换、控制程序和 GPU 评测也由 Claude Code 协助完成。</p>
-  <p><strong>OpenAI Codex</strong> 协助整合训练和部署代码，检查观测、脚底受力和成败判定，在 Mac 上复测、录像并比较两版策略。还协助补测传感器与关节指令延迟，核对 Linux 依赖、GPU 单步结果、多项误差叠加和关闭网络的对照组，修改报告并检查复现步骤。另从逐回合记录复算 PhysX 成绩，在 MuJoCo 补测四角脚底和 5 毫秒步长下的单推。</p>
+  <p><strong>Claude Code</strong> 协助阅读 mjlab 源码，编写训练任务和第一版验证程序，跟踪训练与评测，起草报告。后续工作包括修正脚底碰撞、核对 v4 的训练记录、编写延迟和硬件误差测试、在 Linux 上复测，以及为 Isaac Lab 转换场景、编写控制程序和运行 GPU 评测。</p>
+  <p><strong>OpenAI Codex</strong> 协助整合训练和部署代码，检查观测、脚底受力和成败判定，在 Mac 上复测、录像并比较两版策略，用 Blender 渲染了仓库里的演示视频。还协助补测传感器与关节指令延迟，核对 Linux 依赖、GPU 单步结果、多项误差叠加和关闭网络的对照组，修改报告并检查复现步骤。另从逐回合记录复算 PhysX 成绩，在 MuJoCo 补测四角脚底和 5 毫秒步长下的单推。</p>
   <p>传感器读取时序、指令历史、耐久和力矩测试的早期记录不全，无法逐项区分两个工具的贡献。</p>
   <h3 id="repeat">如何复现</h3>
   <p>以下命令复跑原生 MuJoCo，不需要 GPU。安装 uv 和 Git 后，在仓库或配套交付包的根目录依次运行下列命令。首次安装依赖需要联网。第二份 G1 模型已随交付包提供，从 GitHub 取得源码时脚本会下载同一版本并校验文件。</p>
