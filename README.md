@@ -1,35 +1,35 @@
-# Unitree G1 站瑜伽球
+# Balancing a Unitree G1 on a yoga ball
 
-站立时，我给 G1 的速度指令一直是零。球一滚，它就得挪脚。在原生 MuJoCo 里不加推力测了 200 次，每次都站满一分钟，球心却没有一次能全程留在起点 1 米内。每次取球心离起点最远的距离，平均是 4.65 米。目前只做了仿真，还没上真机。
+I gave the robot a constant speed command of zero. As the ball rolled, G1 kept stepping to stay on top. It stayed upright for a full minute in **200 out of 200** standard MuJoCo trials. The ball left a one-metre circle around the start in **every trial**. Its greatest distance from the start averaged 4.65 m.
 
-[![G1 在球上受推后调整脚步，点击看完整录像](media/stand_v3b_blender.jpg)](media/stand_v3b_blender.mp4)
+[![Unitree G1 recovering from a push on a rolling ball](media/stand_v3b_blender.jpg)](media/stand_v3b_blender.mp4)
 
-第 52 秒是第五次受推。G1 的身体歪了一下，连挪几步才稳住。点击图片可以看完整的一分钟。画面用 Blender Cycles 渲染，镜头跟着球走。想看球实际滚了多远，可以看[原生 MuJoCo 录像](media/stand_v3b_demo.mp4)左上角的坐标。两段视频都用相同的起始姿势，从第 12 秒起每隔 10 秒推一次，每次 100 N，持续 0.2 秒。
+[Watch the full minute in MuJoCo](media/stand_v3b_blender.mp4). The first push comes at 12 seconds. Four more follow at 22, 32, 42 and 52 seconds, each from a different direction. Each push applies 100 N for 0.2 s. The last one tips the pelvis about 29° before G1 steps back under its weight. The camera follows the ball. The [raw MuJoCo recording](media/stand_v3b_demo.mp4) shows its coordinates and the force arrows.
 
-[实验报告](report/report.html)内嵌了原始录像、失稳回放和球心轨迹。下载后用浏览器打开，断网也能看。
+[Compare MuJoCo and Isaac Lab side by side](media/stand_v3b_comparison.mp4). At 5 seconds, both robots get the same 100 N push. Watch their feet as the ball rolls away. Both finish the 15-second trial. The [Isaac Lab replay](media/stand_v3b_physx.mp4) shows the right-hand run on its own. These Blender videos use recorded simulation poses. See [how the recordings were made](media/README.md). Download the [offline report](report/report.html) and open it in a browser for the test results, trajectories and simulation replays.
 
-## 同一份策略在两个物理引擎里的表现
+## How well does the same policy work in two engines?
 
-我用 [mjlab](https://github.com/mujocolab/mjlab) 和 MuJoCo-Warp 训练 G1，导出 [stand_v3b.onnx](checkpoints/stand_v3b.onnx)，再用[单独写的控制程序](sim2sim/rollout.py)在原生 MuJoCo 里测试。训练时每 5 毫秒算一步，测试时每 2 毫秒算一次关节力矩。后来又把这份策略放进 Isaac Lab，换用 PhysX，没有重新训练。
+I trained G1 with PPO in [mjlab](https://github.com/mujocolab/mjlab) using MuJoCo-Warp on a GPU. I exported [the policy](checkpoints/stand_v3b.onnx) and wrote a [separate control loop](sim2sim/rollout.py) for native MuJoCo on a CPU. Training used a 5 ms physics step and built-in joint drives. The native loop computes joint torques every 2 ms. I then ran the same weights in Isaac Lab to see how the controller handled a different physics engine, PhysX.
 
-下表每组各测 100 次，起始姿势和推力方向按种子一一对应。单推组在第 5 秒水平推躯干 0.2 秒，站到第 15 秒算成功。开头的五次连推录像单独录制。
+Each row uses 100 matched starting poses per engine. In the push tests, a horizontal force acts on the torso for 0.2 s at the 5-second mark. The robot has to stay up through 15 seconds. The videos above come from separate runs.
 
-| 测试 | 原生 MuJoCo | Isaac Lab（PhysX） |
+| Test | Native MuJoCo | Isaac Lab (PhysX) |
 | --- | ---: | ---: |
-| 不推，站满 60 秒 | 100/100 | 100/100 |
-| 推一次，50 N | 100/100 | 100/100 |
-| 推一次，100 N | 100/100 | 97/100 |
-| 推一次，150 N | 36/100 | 22/100 |
+| Stand for 60 s without a push | 100/100 | 100/100 |
+| One 50 N push | 100/100 | 100/100 |
+| One 100 N push | 100/100 | 97/100 |
+| One 150 N push | 36/100 | 22/100 |
 
-150 N 组里，两边都站住的只有 15 对。[MuJoCo 第一回合](media/stand_v3b_failure.mp4)到第 5.44 秒就结束了，骨盆离球顶不足 45 厘米。另一种判负条件是骨盆倾斜超过 60°。
+At 150 N, only 15 of the 100 pairs finished in both engines. In the [first MuJoCo trial](media/fall_replay.mp4), the pelvis dropped below 45 cm above the top of the ball at 5.44 s. A pelvic tilt over 60° also ends a trial.
 
-脚底怎么接触球面也影响结果。把脚底的胶囊形碰撞体换成四角接触点，再用 100 N 推一次，MuJoCo 站住了 99 次，PhysX 站住了 78 次。[逐回合记录和复算方法](results/physx/README.md)
+Foot geometry mattered. With four contact points under each foot in place of the standard capsules, G1 survived the 100 N push in 99 MuJoCo trials and 78 PhysX trials. [Paired results and scripts](results/physx/README.md)
 
-MuJoCo 另有完整的[七档单推记录](results/README.md#单推的实际施力时长)。200 N 组有 11/100 次站住。300 N 和 400 N 两组里有 32 次提前失稳，没推满 0.2 秒，都算失败。
+The [full MuJoCo sweep](results/README.md#push-duration) also includes stronger pushes. G1 finished 11/100 trials at 200 N. In the 300 N and 400 N groups, 32 trials ended before the force had acted for the full 0.2 s. All 32 count as failures.
 
-## 运行仿真
+## Run the simulation
 
-原生 MuJoCo 只需要 CPU。先装 Git 和 [uv](https://docs.astral.sh/uv/)，首次安装依赖需要联网。用配套压缩包时，解压后进入 `g1-yoga-ball`，从 `uv sync` 开始。
+Native MuJoCo runs on a CPU. Install Git and [uv](https://docs.astral.sh/uv/) and connect to the internet for the initial setup. If you have the project ZIP, open the extracted `g1-yoga-ball` directory and start at `uv sync`.
 
 ```bash
 git clone --branch main https://github.com/WANG-Pei777/g1-yoga-ball.git
@@ -40,13 +40,13 @@ bash scripts/fetch_menagerie.sh
 uv run --locked python -m pytest -q
 ```
 
-在交互窗口里看 G1 站球。macOS 下把 `python` 换成 `mjpython`。
+Open the viewer. On macOS, replace `python` with `mjpython` for this command.
 
 ```bash
 uv run --locked python -m sim2sim.play --policy checkpoints/stand_v3b.onnx
 ```
 
-不打开窗口，抽测 122 个回合并对照存档。
+To run 122 trials without a viewer and compare them with the archive, use the following commands.
 
 ```bash
 uv run --locked python -m sim2sim.evaluate \
@@ -57,45 +57,45 @@ uv run --locked python -m sim2sim.compare \
   results/stand_v3b.json runs/quick.json --subset
 ```
 
-本机输出为 `Compared 122, missing 2678, changed outcomes 0`。`missing` 是这次没选的回合。默认环境不装 mjlab，测试时会跳过训练模块。
+My run printed `Compared 122, missing 2678, changed outcomes 0`. The other 2,678 trials were outside the sample. The default installation skips the training tests that require mjlab.
 
-用 `uv run --locked python -m report.physx` 可以从存档复算上面的跨引擎对照表。重新运行 PhysX 另需 NVIDIA GPU、Isaac Sim 5.1.0 和 Isaac Lab 2.3.2。
+Run `uv run --locked python -m report.physx` to recalculate the table from the archived data. Running PhysX itself requires an NVIDIA GPU, Isaac Sim 5.1.0 and Isaac Lab 2.3.2.
 
-完整评测中，v3b 在 Mac 和 Linux 上的 2,800 个回合成败一致。有一回合两边都摔了，记录的原因不同，完整比较会返回 1。[逐回合对照](results/linux/README.md)
+All 2,800 v3b trials had the same pass or fail outcome on macOS and Linux. In one failure the recorded reason differed, so the full comparison returns exit code 1. [Linux replay](results/linux/README.md)
 
-[复现实验](REPRODUCE.md)列出了完整评测、录像和训练命令。[原始记录](results/README.md)按实验分组。
+[Reproduction guide](REPRODUCE.md) covers the full evaluation, recordings and training. The [results index](results/README.md) lists the experiments and their inputs.
 
-## 为什么默认用 v3b
+## Why I kept v3b
 
-训练 v3b 时，原本想让一半环境用脚底四角着地。查了接触记录才发现，四角的碰撞体没有生效。修好后重新训练了 v4，两份策略都在修正后的场景里测过。
+During v3b training, half the environments were meant to use four contacts per foot. The contact logs showed that the corner shapes never touched the ball. I fixed the collision settings, trained v4 and tested both policies in the updated scene.
 
-标准脚底下，两版各测 200 次，都站满了一分钟。v4 平均最远偏移 17.51 米，v3b 是 4.65 米。考虑到球会滚多远，我保留了 v3b。另用 v3b 把时长延到十分钟，20 次也都站满了。
+With the standard feet, both versions finished all 200 one-minute trials. The average maximum distance from the start was 17.51 m for v4 and 4.65 m for v3b. I kept v3b for its lower drift. It also finished all 20 ten-minute endurance trials.
 
-换成四角着地，v4 有 96/100 次全程留在 1 米内，v3b 有 89/100 次。每版只测了一份训练结果，训练本身的随机性也会影响差距。[500 对测试记录](results/v4/README.md)
+With corner contacts, v4 kept the ball within one metre in 96/100 trials, compared with 89/100 for v3b. Only one trained checkpoint per version was tested, so training variability could explain part of the difference. [500 matched trials](results/v4/README.md)
 
-[行走录像](media/walk_v2_demo.mp4)用的是另一份策略 `walk_v2`。录像里依次给了向前、向左、向后和向右的指令。实际走的方向还有偏差。
+The [walking experiment](media/walk_replay.mp4) uses a separate policy, `walk_v2`. It receives commands to move forward, left, backward and right. Direction tracking is still inconsistent.
 
-## 真机还没测
+## What remains untested on hardware
 
-在 Mac 上分别把传感器读数、关节目标延迟 20 毫秒，两组各 20 次都站满了。两处一起延迟，20 次都没站满，平均只站了 10.27 秒。[延迟实验](results/diagnostics/sensor_delay.json)
+In a [Mac timing test](results/diagnostics/sensor_delay.json), G1 finished all 20 trials with a 20 ms delay on sensor readings alone and all 20 with the same delay on joint targets alone. With both delays, it fell in every trial, averaging 10.27 s upright.
 
-在 Linux 上把两处都延迟 20 毫秒，不加推力，v3b 站满一分钟的有 0/100 次，v4 有 13/100 次。[两版的延迟测试](results/linux/README.md#固定延迟与受推)
+On Linux, with both delays and no push, v3b finished 0/100 one-minute trials and v4 finished 13/100. [Delay tests](results/linux/README.md)
 
-把关节摩擦调大、力矩上限调低，同时加上 2° 姿态误差和 20 毫秒目标延迟，再用 100 N 推一次，Linux 上站住了 67/100 次，Mac 上是 65/100 次。[这些参数](results/README.md#硬件敏感性补测)还没用真机校准。
+I also increased friction, reduced torque limits, added a 2° attitude error and delayed joint targets by 20 ms. With a 100 N push, G1 finished 67/100 trials on Linux and 65/100 on macOS. These [settings](results/README.md#hardware-sensitivity) have yet to be calibrated on a real robot.
 
-100 N 单推组的[右膝峰值](results/torque_stand_v3b.json)是 116.6 N·m。模型上限是 139 N·m，[G1 EDU 公布的最大值](https://www.unitree.com/g1/)是 120 N·m。还要核对具体机型的关节配置，测量不同转速和温度下的出力。
+[Peak right knee torque](results/torque_stand_v3b.json) reached 116.6 N·m in the 100 N tests. The simulated limit was 139 N·m. [Unitree lists](https://www.unitree.com/g1/) 120 N·m for the G1 EDU knee. The specific joint configuration and available torque at operating speed and temperature still need checking.
 
-两种仿真都把球当作刚体。真实瑜伽球踩下去会变形，形变和回弹还没测。每次测试都从球顶开始，没做自主上下球和跌落保护。
+Both engines treat the ball as rigid. A real exercise ball deforms and rebounds under load. All trials start on top of the ball. Mounting, dismounting and fall protection remain untested. I have not run this policy on hardware.
 
-## 参考和分工
+## Sources and contributions
 
-[DrEureka](https://arxiv.org/abs/2406.01967) 里做这个实验的是四足机器人 Go1。这里换成人形 G1，沿用[自由滚动的空心球设定](https://github.com/eureka-research/DrEureka/blob/1d4e00700423170717654516f4ef4b24cb0f3a84/globe_walking/go1_gym/envs/base/legged_robot_config.py#L391-L396)。G1 这组实验用直径 90 厘米、质量 2.5 公斤的球。[球的模型](sim2sim/ball.py)按薄球壳计算转动惯量。项目没用论文代码，也没用论文里的方法自动生成奖励。
+[DrEureka](https://arxiv.org/abs/2406.01967) used a four-legged Go1. I adapted the task to a humanoid and kept the [freely rolling hollow sphere](https://github.com/eureka-research/DrEureka/blob/1d4e00700423170717654516f4ef4b24cb0f3a84/globe_walking/go1_gym/envs/base/legged_robot_config.py#L391-L396). The [G1 model](sim2sim/ball.py) uses a 90 cm ball weighing 2.5 kg with thin-shell inertia. I did not use the paper's code or its automated reward design method.
 
-[训练任务](src/g1_yoga_ball/)从 mjlab 的 G1 平地行走任务改起，加入瑜伽球，调整了起始姿势、奖励和失败条件。PPO 用 rsl_rl 的实现。[部署和评测程序](sim2sim/)负责读传感器、算关节力矩和记录每次测试的结果。站立策略只看身体和关节的状态、上一步动作和速度指令，读不到球心和起点的位置。
+The [training task](src/g1_yoga_ball/) builds on mjlab's flat-ground G1 locomotion example. I added the ball and changed the initial pose, rewards and termination rules. PPO comes from rsl_rl. The [deployment code](sim2sim/) reads sensors, computes torques and logs each trial. The policy receives body and joint measurements, previous actions and velocity commands. It has no input for the ball centre or the starting position.
 
-我确定任务目标和验收要求。推力档位和失稳阈值由 AI 协助拟定。
+I set the task and acceptance criteria. AI tools helped choose push levels and failure thresholds.
 
-- Claude Code 协助编写训练任务、初版验证程序和 Isaac Lab 适配程序，修正脚底碰撞，做延迟、硬件误差和 Linux 复测，起草报告。
-- OpenAI Codex 协助整合代码、检查控制逻辑，在 Mac 上补测，复算 PhysX 数据，录制并渲染视频，整理报告。
+- Claude Code helped implement the training task, initial evaluator and Isaac Lab adapter, fix foot collisions, run delay and hardware sensitivity tests, repeat the tests on Linux and write the report.
+- OpenAI Codex helped integrate the code, check the controller, run macOS tests, recalculate the PhysX results, record and render the videos and edit the report.
 
-mjlab 采用 [Apache 2.0 许可](licenses/mjlab-Apache-2.0.txt)。两份 G1 模型共用 35 个 [Unitree 网格文件](scripts/menagerie_g1.sha256)，见 [Unitree 许可](licenses/Unitree-G1.txt)。
+mjlab uses the [Apache 2.0 licence](licenses/mjlab-Apache-2.0.txt). The two G1 models share [35 Unitree meshes](scripts/menagerie_g1.sha256). See the [Unitree licence](licenses/Unitree-G1.txt).

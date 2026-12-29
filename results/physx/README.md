@@ -1,55 +1,55 @@
-# G1 在 Isaac Lab 里的表现
+# G1 in Isaac Lab
 
-用训练好的 `stand_v3b.onnx` 在 Isaac Lab 2.3.2 和 Isaac Sim 5.1.0 里运行。PhysX 在 GPU 上计算运动和接触，ONNX Runtime 在 CPU 上计算动作。这 1,500 个回合单独统计，不计入原生 MuJoCo 的 2,800 个回合。
+Isaac Lab 2.3.2 and Isaac Sim 5.1.0 ran the unchanged `stand_v3b.onnx` policy. PhysX computed motion and contacts on the GPU. ONNX Runtime computed actions on the CPU. These 1,500 trials are separate from the 2,800 native MuJoCo trials.
 
-## 从存档复算
+## Recalculate the results
 
-在仓库根目录运行。第一条命令检查文件，第二条从每个回合的记录重新统计站满次数、平均站立时间和平均最远偏移。两条命令都不运行仿真。
+Run from the repository root. The first command verifies the files. The second counts completed trials and computes average standing time and mean maximum drift from saved episodes. Neither starts a simulation.
 
 ```bash
 shasum -a 256 -c results/physx/SHA256SUMS
 uv run --locked python -m report.physx
 ```
 
-每组用种子 0 到 99。主测的原生 MuJoCo 对照取自 [Linux 存档](../linux/stand_v3b.json)。按种子配对，起始姿态和推力方向相同。两边都不推时，平均最远偏移分别为 MuJoCo 4.67 米、PhysX 3.19 米。README 开头的 4.65 米是 Mac 上全部 200 次的均值。
+Each group uses seeds 0–99. For the main comparison, [Linux MuJoCo records](../linux/stand_v3b.json) supply the same initial poses and push directions as PhysX. Mean maximum drift without pushes was 4.67 m in MuJoCo and 3.19 m in PhysX. The 4.65 m in the project README covers all 200 standard Mac trials.
 
-| 条件 | PhysX 站满次数 | 原生 MuJoCo 站满次数 |
+| Condition | PhysX passes | Native MuJoCo passes |
 | --- | ---: | ---: |
-| [标准站立](main.json)，60 秒 | 100 | 100 |
-| 50 N 单推 | 100 | 100 |
-| 100 N 单推 | 97 | 100 |
-| 150 N 单推 | 22 | 36 |
-| [四角脚底](corners.json)，100 N 单推 | 78 | 99 |
-| [5 毫秒步长和内置驱动](matched_5ms.json)，100 N 单推 | 89 | 100 |
+| [Standard standing](main.json), 60 s | 100 | 100 |
+| One 50 N push | 100 | 100 |
+| One 100 N push | 97 | 100 |
+| One 150 N push | 22 | 36 |
+| [Corner contacts](corners.json), 100 N | 78 | 99 |
+| [5 ms step and built-in drives](matched_5ms.json), 100 N | 89 | 100 |
 
-后两行的 MuJoCo 对照在 Mac 上[另测 200 次](native_push.json)。以下命令会新建结果文件。
+The last two MuJoCo rows come from [200 additional Mac trials](native_push.json). To run them again, choose a new output path.
 
 ```bash
 uv run --locked python -m scripts.physx.native_push --out runs/native_push.json
 ```
 
-150 N 组有 15 对都站住，21 对只有 MuJoCo 站住，7 对只有 PhysX 站住，57 对都倒了。相同初始姿态不能保证受推时两边姿态相同。
+At 150 N, both engines passed in 15 pairs, only MuJoCo passed in 21, only PhysX passed in seven and both failed in 57. Starting from identical poses does not guarantee identical poses by the time the push arrives.
 
-[迭代次数加倍](solver_32_8.json)后，100 N 单推仍有 97 次站住，失败的种子从 0、1、40 换成了 21、91、95。[步长减到 1 毫秒](dt_1ms.json)后有 99 次站住。这两组以及四角脚底、5 毫秒组的不推测试，各有 100 次站满 60 秒。四角脚底的 100 次全程都在起点 1 米内，球心平均累计走了 21.51 米。
+[Doubling the solver iterations](solver_32_8.json) kept the 100 N result at 97 passes but changed the failures from seeds 0, 1 and 40 to 21, 91 and 95. [Reducing the step to 1 ms](dt_1ms.json) gave 99 passes. Both changes, corner contacts and the 5 ms setup each passed 100/100 without pushes for 60 s. In all 100 corner trials, the ball stayed within 1 m of the start despite travelling 21.51 m on average.
 
-`main.json` 另有三组。只延迟关节目标 20 毫秒、取消球的附加滚动和自旋阻力，各有 100 次站满一分钟。关闭策略后仍有默认站姿的关节控制，100 次都在 10 秒内失稳，平均站了 0.83 秒。
+In `main.json`, delaying joint targets by 20 ms and removing added rolling and spin resistance each gave 100/100 unforced passes. With policy output set to zero, joint control still held the default targets. All 100 trials failed within 10 s, averaging 0.83 s upright.
 
-## 哪些条件没法完全对齐
+## Differences between the engines
 
-- [适配程序](../../scripts/physx/code/evaluate_physx.py)沿用 MuJoCo 程序的观测历史和 ONNX 推理。两边都每 20 毫秒更新目标角度，标准设置下每 2 毫秒计算一次力矩。关节顺序不同，按名字映射。[胶囊脚底](check_capsules.json)和[四角脚底](check_corners.json)各用 8 组姿态检查关节、质量和运动学。检查程序用 100 N 推 0.1 秒核对动量，正式单推持续 0.2 秒。
-- PhysX 接触较硬。球与地面的滚动和自旋阻力由[附加力矩](../../scripts/physx/code/rolling.py)近似，按机器人和球的总重量计算，不随实际接触力变化。两边都是直径 90 厘米、质量 2.5 公斤的刚性球。没有测过真球的形变和回弹。
-- 标准单推在 PhysX 从 5.000 秒开始，原生 MuJoCo 因浮点计时从 5.002 秒开始，均施力 100 步，观察至 15 秒。骨盆离球顶不足 45 厘米或倾角超过 60° 判负。两边每 20 毫秒检查一次，MuJoCo 用前一物理步的姿态，PhysX 用当前姿态。PhysX 按几何间隙估计脚底接触，未用接触时长判定成败。
-- 同名 NPZ 中的 `trace` 按时间、回合、分量排列。回合顺序与 JSON 的 `episodes` 相同，三个分量是球心水平位移 x、y 和骨盆相对球心的高度，单位为米。从 0.02 秒起每 0.1 秒存一帧，使用时截到各自的 `survival_time`。最大偏移取 JSON 的 50 Hz 记录。50 N 组种子 83 按轨迹只能看到 0.997 米，实际记录为 1.002 米。
+- The [adapter](../../scripts/physx/code/evaluate_physx.py) reuses MuJoCo observation history and ONNX inference. Both update target angles every 20 ms and compute torques every 2 ms by default. Joints map by name. Checks for [capsules](check_capsules.json) and [corners](check_corners.json) compare joints, mass and kinematics across eight poses each. The momentum check uses 100 N for 0.1 s. The evaluation uses 0.2 s.
+- PhysX contacts are stiffer. An [extra torque](../../scripts/physx/code/rolling.py) approximates rolling and spin resistance using the static weight of the robot and ball. It does not track actual contact force. Both simulations use a rigid ball, 90 cm across and 2.5 kg. Deformation and rebound remain unmeasured.
+- The standard push starts at 5.000 s in PhysX and 5.002 s in native MuJoCo because of floating-point timing. Both apply force for 100 steps and observe until 15 s. A pelvis less than 45 cm above the ball's top or tilted more than 60° ends the trial. Both check every 20 ms. MuJoCo uses the previous physics step's pose and PhysX uses the current pose. PhysX estimates foot contact from geometric gaps. Contact duration does not determine success.
+- Each matching NPZ file stores `trace` by time, episode and component. Episode order matches the JSON. Components give horizontal ball displacement in x and y and pelvis height relative to the ball centre, in metres. Samples start at 0.02 s and repeat every 0.1 s. Trim at each episode's `survival_time`. Use the 50 Hz JSON summaries for maxima. At 50 N, seed 83 reaches 0.997 m in the trace but 1.002 m in the full record.
 
-## 重新运行 PhysX
+## Run PhysX
 
-本次在 Linux 上用 RTX 6000 Ada 做主测，RTX 4090 跑其余四批。另备 NVIDIA GPU 和已装好 [Isaac Lab](https://github.com/isaac-sim/IsaacLab) 2.3.2、Isaac Sim 5.1.0、NumPy、ONNX Runtime 的环境。项目的 `uv sync` 只安装原生评测依赖。以下命令从仓库根目录执行，`ISAAC_PYTHON` 指向能导入上述组件的 Python 或 Isaac Sim 的 python.sh。用存档的两个模型可省去导出步骤。
+The main Linux batch used an RTX 6000 Ada. The other four used an RTX 4090. Use an NVIDIA GPU and a separate Python environment with [Isaac Lab](https://github.com/isaac-sim/IsaacLab) 2.3.2, Isaac Sim 5.1.0, NumPy and ONNX Runtime. The project's `uv sync` installs the native dependencies only. Run from the repository root. Set `ISAAC_PYTHON` to a compatible Python executable or Isaac Sim's python.sh. Skip this export if using the two archived models.
 
 ```bash
 uv run --locked python scripts/physx/export_model.py --repo . --out runs/export
 ```
 
-重新导出时不同平台的浮点舍入可能改变文件摘要。下面的命令用存档模型。我按这次评测的实际参数整理了命令，还没在新环境里逐条重跑。实际评测还用 `--kit_args=--/app/extensions/registryEnabled=false` 关闭了在线扩展库。运行前请设置 `ISAAC_PYTHON`。每批会启动独立的仿真进程，输出目录应为空。
+Platform rounding can change exported hashes. These commands use archived models and the recorded settings. I have not replayed the entire sequence in a fresh environment. The original run also disabled the online extension registry with `--kit_args=--/app/extensions/registryEnabled=false`. Each batch starts its own process. Use a fresh output directory.
 
 ```bash
 set -eu
@@ -79,4 +79,4 @@ run_physx solver_32_8 capsules --conditions stand push_100N --solver 32 8
 run_physx dt_1ms capsules --conditions stand push_100N --dt 0.001
 ```
 
-比较时按批次、条件和种子看 `episodes`，不要把不同批次的站立次数加在一起当作同一组。GPU、求解设置和并行环境的布局都可能影响结果。
+Compare `episodes` by batch, condition and seed. Do not pool standing trials across batches. GPU model, solver settings and the layout of parallel environments can all affect outcomes. The [video runs](../../media/README.md) are separate.

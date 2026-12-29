@@ -49,6 +49,8 @@ class ReportInputs:
   video_poster: str
   failure_video_data_uri: str
   failure_video_poster: str
+  comparison_video_data_uri: str
+  comparison_video_poster: str
   failure_episode: dict
   push_steps: dict[int, int]  # Applied physics steps -> number of single-push trials.
   push_dt: float  # Nominal physics timestep in seconds.
@@ -242,6 +244,8 @@ def load_inputs(config_path: Path) -> ReportInputs:
     video_poster=_poster_data_uri(root / config["video"]),
     failure_video_data_uri=_video_data_uri(root / config["failure_video"]),
     failure_video_poster=_poster_data_uri(root / config["failure_video"]),
+    comparison_video_data_uri=_video_data_uri(root / config["comparison_video"]),
+    comparison_video_poster=_poster_data_uri(root / config["comparison_video"]),
     failure_episode=failure,
     push_steps=push_step_counts(current),
     push_dt=current["conditions"]["nominal"]["timestep"],

@@ -81,7 +81,7 @@ def demo(inputs: ReportInputs) -> str:
   return f"""
 <section>
   <h2 id="demo">One-minute demo</h2>
-  <p>This video was recorded directly in MuJoCo. It runs for 60 s without a break, at original speed and without cuts. Time and ball centre coordinates are at the top left, and red arrows show the push direction.</p>
+  <p>This is one uninterrupted minute of native MuJoCo simulation at normal speed. The camera follows the ball, so the replay understates how far it rolls. All videos in this report use Blender to show recorded poses. The original simulator recordings are in the repository.</p>
   <figure>
     <video aria-label="G1 standing on a ball for one minute with five pushes" controls muted playsinline preload="metadata"
       poster="{inputs.video_poster}" src="{inputs.video_data_uri}"></video>
@@ -236,7 +236,7 @@ def standing(inputs: ReportInputs) -> str:
       poster="{inputs.failure_video_poster}" src="{inputs.failure_video_data_uri}"></video>
     <figcaption>At 5 s, a horizontal 150 N push acts on the torso for {final.push_duration_s} s.
     At {inputs.failure_episode["survival_time"]:.2f} s, the pelvis is less than 45 cm above the top of the ball and the simulation stops. The video ends when the failure is detected and does not show the robot reaching the floor.<br>
-    This is an original-speed replay of the first trial at this level in the main evaluation (seed {inputs.failure_episode["seed"]}). It was rendered again in MuJoCo with the same parameters and is not counted twice.</figcaption>
+    This is an original-speed replay of the first trial at this level in the main evaluation (seed {inputs.failure_episode["seed"]}). The replay uses the same MuJoCo settings and does not add another trial to the count.</figcaption>
   </figure>
 </section>"""
 
@@ -420,6 +420,12 @@ def engine_comparison(inputs: ReportInputs) -> str:
   return f"""
 <section>
   <h2 id="physx">The same policy in Isaac Lab</h2>
+  <figure>
+    <video aria-label="MuJoCo on the left and Isaac Lab on the right, with one 100 N push at five seconds" controls muted playsinline preload="metadata"
+      poster="{inputs.comparison_video_poster}" src="{inputs.comparison_video_data_uri}"></video>
+    <figcaption>Left, MuJoCo. Right, Isaac Lab. From the same starting pose, G1 takes a 100 N push at 5 s and finishes the 15 s test in both engines. The ball ends farther from the start in MuJoCo. This example uses seed 2 from a separate recording run.</figcaption>
+  </figure>
+  <p>For filming, we repeated eight PhysX trials with a different GPU and a smaller batch. Two outcomes changed, one at each push level. The table below uses the original evaluation. The recording runs do not contribute to the totals.</p>
   <p>We gave the same standing policy to a different physics engine, PhysX, without retraining. Each group has 100 trials with random starting poses and push directions, matched one to one between the two engines. In the single-push groups, the torso is pushed horizontally for 0.2 s at 5 s, and a trial succeeds if the robot is still up at 15 s.</p>
   {sections.table(("Test", "MuJoCo", "PhysX"), rows)}
   <p>Without a push, every trial lasted the full minute in both engines, and none stayed within 1 m of the start throughout. For the first 100 standing trials in the Linux MuJoCo record, the mean maximum excursion of the ball centre was {native["stand"]["mean_max_ball_excursion"]:.2f} m. In PhysX it was {main["stand"]["mean_max_ball_excursion"]:.2f} m.</p>

@@ -9,7 +9,7 @@ import imageio_ffmpeg
 
 ROOT = Path(__file__).resolve().parents[1]
 # Zero-based frame numbers at 30 fps: fifth push, loss of balance, backward command.
-FRAMES = {"video": 1563, "failure_video": 161, "walk_video": 1125}
+FRAMES = {"video": 1563, "failure_video": 161, "comparison_video": 162, "walk_video": 1125}
 
 
 def main() -> None:

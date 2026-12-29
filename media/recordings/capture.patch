@@ -1,0 +1,22 @@
+--- a/scripts/physx/code/evaluate_physx.py
++++ b/scripts/physx/code/evaluate_physx.py
+@@ -143,2 +143,9 @@
+
++  frames = []
++  def record_pose():
++    data = torch.cat([robot.data.root_link_pos_w - origins, robot.data.root_link_quat_w,
++                      robot.data.joint_pos[:,jids], ball.data.root_link_pos_w - origins,
++                      ball.data.root_link_quat_w], dim=1)
++    frames.append(data.detach().clone())
++  record_pose()
+   for step in range(round(caps.max() / CONTROL_DT)):
+@@ -170,2 +177,4 @@
+       robot.update(dt); ball.update(dt)
++      if tick % 5 == 0:
++        record_pose()
+       foot_gap, other_gap = gaps(robot, ball, table, model["ball"]["radius"])
+@@ -205,2 +214,4 @@
+
++  np.savez_compressed(args.out.with_name("poses.npz"), poses=torch.stack(frames).cpu().numpy(),
++                      dt=dt*5, joints=np.asarray(model["joint_names"]), push=push.cpu().numpy())
+   col = lambda t: t.cpu().numpy().astype(float)

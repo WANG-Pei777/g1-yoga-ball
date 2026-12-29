@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_covers_embedded_next_to_the_matching_video(tmp_path):
   html = build(load_inputs(ROOT / "report/report_config.json"))
   videos = re.findall(r"<video\b[^>]*>", html)
-  names = ("stand_v3b_demo_small", "stand_v3b_failure", "walk_v2_demo_small")
+  names = ("stand_replay", "fall_replay", "engines_replay", "walk_replay")
   subprocess.run(
     [sys.executable, str(ROOT / "scripts/extract_posters.py"), "--out", str(tmp_path)],
     check=True,

@@ -4,10 +4,10 @@
   "hardware": "results/hardware_gaps.json",
   "hardware_mac": "results/diagnostics/hardware_gaps_mac.json",
   "repo_url": "https://github.com/WANG-Pei777/g1-yoga-ball",
-  "video": "media/stand_v3b_demo_small.mp4",
-  "failure_video": "media/stand_v3b_failure.mp4",
+  "video": "media/stand_replay.mp4",
+  "failure_video": "media/fall_replay.mp4",
   "paired_stand": "results/v4/stand_v4_selected.json",
-  "video_description": "Standard conditions, seed 0. Pushes at 12, 22, 32, 42 and 52 s, in directions 0°, 90°, 180°, 270° and 45° in that order, each 100 N for 0.2 s. After each push, the text at the top right stays for about 1 s and says that the push has finished.",
+  "video_description": "Seed 0. Five 100 N pushes last 0.2 s each. They start at 12, 22, 32, 42 and 52 seconds, from directions 0°, 90°, 180°, 270° and 45°. The label turns orange during each push. Watch G1 take several steps after the last one.",
   "hold": "results/position_hold.json",
   "parity": "results/parity_stand_v3b.json",
   "walk": [
@@ -28,8 +28,8 @@
       "curve": "results/curve_stand_v3b.json"
     }
   ],
-  "walk_video": "media/walk_v2_demo_small.mp4",
-  "walk_video_description": "Walk A runs for 60 s without cuts. The command is zero for the first 8 s, then 0.2 m/s forward, left, backward and right in turn (10–12 s each), then zero again. The current command and ball centre position are shown at the top. Commands are relative to the robot's own heading, so the direction of movement on screen changes when the robot turns.",
+  "walk_video": "media/walk_replay.mp4",
+  "walk_video_description": "Walk A starts with a zero velocity command. At 8, 20, 32 and 44 seconds the command changes to forward, left, backward and right at 0.2 m/s. It returns to zero at 54 seconds. These directions turn with the robot.",
   "before_fix": "results/archive_524da5e/stand_v3b_macos.json",
   "hold_before_fix": "results/archive_524da5e/position_hold.json",
   "cross_platform": "results/archive_524da5e/replay_macos.json",
@@ -60,5 +60,6 @@
   "after_sync": "results/archive_a6278df/stand_v3b.json",
   "hold_after_sync": "results/archive_a6278df/position_hold.json",
   "feet": "results/diagnostics/feet.json",
-  "quick": "results/diagnostics/quick_stand_v3b.json"
+  "quick": "results/diagnostics/quick_stand_v3b.json",
+  "comparison_video": "media/engines_replay.mp4"
 }

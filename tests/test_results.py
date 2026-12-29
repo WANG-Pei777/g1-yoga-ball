@@ -143,7 +143,7 @@ def test_report_regenerates_and_contains_all_videos():
 
   assert html == (ROOT / "report/report.html").read_text()
   videos = re.findall(r'src="data:video/mp4;base64,([^"]+)"', html)
-  names = ["stand_v3b_demo_small", "stand_v3b_failure", "walk_v2_demo_small"]
+  names = ["stand_replay", "fall_replay", "engines_replay", "walk_replay"]
   for name, data in zip(names, videos, strict=True):
     expected = (ROOT / f"media/{name}.mp4").read_bytes()
     assert base64.b64decode(data, validate=True) == expected
@@ -160,7 +160,7 @@ def test_report_links_and_comparison_are_visible():
 
 
 @pytest.mark.parametrize("name", ["stand_v3b", "walk_v2"])
-def test_original_and_embedded_video_metadata(name):
+def test_native_video_metadata(name):
   for suffix in ("", "_small"):
     path = ROOT / f"media/{name}_demo{suffix}.mp4"
     with closing(imageio_ffmpeg.read_frames(str(path))) as frames:
@@ -201,3 +201,16 @@ def test_published_report_preserves_policy_order_and_hardware_caveats():
   assert "still up at 15 s fell from 100 to 94" in html
   assert "116.6 N·m" in html and "at least one knee exceeded the basic model's rated 90 N·m in 13 of 100 trials" in html
   assert "the mean difference was 1.20 m and the largest single difference was 4.94 m" in html
+
+
+@pytest.mark.parametrize(
+  ("name", "seconds"),
+  [("stand_replay", 60), ("fall_replay", 164 / 30), ("engines_replay", 15), ("walk_replay", 1801 / 30),
+   ("stand_v3b_physx", 15), ("stand_v3b_comparison", 15), ("stand_v3b_blender", 60)],
+)
+def test_rendered_video_metadata(name, seconds):
+  with closing(imageio_ffmpeg.read_frames(str(ROOT / f"media/{name}.mp4"))) as frames:
+    metadata = next(frames)
+  assert metadata["codec"] == "h264"
+  assert metadata["fps"] == 30
+  assert metadata["duration"] == pytest.approx(seconds, abs=0.01)
