@@ -246,15 +246,15 @@ uv run --locked python -m sim2sim.compare results/archive_a6278df/stand_v3b.json
 ```
 src/g1_yoga_ball/   mjlab environment, rewards, termination, randomisation and PPO settings
 sim2sim/            Native MuJoCo deployment and evaluation without mjlab
-ball.py feet.py     Shared shape definitions with different switching rules
-policy.py           ONNX metadata, joint order, PD gains, initial pose and action scale
-sensing.py          Synchronised sensor reads without changing physics
-observation.py      Observation order and history
-scene.py            Model loading and test settings
-rollout.py          Closed-loop inference, torque calculation and stepping
-conditions.py       Test conditions
-monitor.py          Contact and numerical diagnostics, independent of pass criteria
-provenance.py       Policy hash, software versions, platform and evaluator identity
+  ball.py feet.py   Shared shape definitions with different switching rules
+  policy.py         ONNX metadata, joint order, PD gains, initial pose and action scale
+  sensing.py        Synchronised sensor reads without changing physics
+  observation.py    Observation order and history
+  scene.py          Model loading and test settings
+  rollout.py        Closed-loop inference, torque calculation and stepping
+  conditions.py     Test conditions
+  monitor.py        Contact and numerical diagnostics, independent of pass criteria
+  provenance.py     Policy hash, software versions, platform and evaluator identity
   evaluate.py compare.py endurance.py actuator_diagnostics.py position_hold.py record.py play.py
 scripts/            Scene export, step comparisons, training curves and Slurm templates
 report/             Offline report built from results/

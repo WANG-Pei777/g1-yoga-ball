@@ -4,11 +4,13 @@ import base64
 import hashlib
 import json
 import re
+import subprocess
 from contextlib import closing
 from dataclasses import asdict
 from pathlib import Path
 
 import imageio_ffmpeg
+import numpy as np
 import pytest
 
 from report.build_report import build, load_inputs
@@ -208,9 +210,24 @@ def test_published_report_preserves_policy_order_and_hardware_caveats():
   [("stand_replay", 60), ("fall_replay", 164 / 30), ("engines_replay", 15), ("walk_replay", 1801 / 30),
    ("stand_v3b_physx", 15), ("stand_v3b_comparison", 15), ("stand_v3b_blender", 60)],
 )
-def test_rendered_video_metadata(name, seconds):
+def test_rendered_video_metadata_and_visibility(name, seconds):
   with closing(imageio_ffmpeg.read_frames(str(ROOT / f"media/{name}.mp4"))) as frames:
     metadata = next(frames)
   assert metadata["codec"] == "h264"
   assert metadata["fps"] == 30
   assert metadata["duration"] == pytest.approx(seconds, abs=0.01)
+
+  # A camera outside the studio can still produce a valid MP4 with a visible timer.
+  # Ignore the overlay and check each half of the side-by-side replay separately.
+  raw = subprocess.check_output([
+    imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-xerror", "-nostdin",
+    "-i", str(ROOT / f"media/{name}.mp4"), "-vf", "scale=96:54",
+    "-pix_fmt", "gray", "-f", "rawvideo", "-",
+  ])
+  frames = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 54, 96)
+  assert len(frames) == round(seconds * 30)
+  views = 2 if name in {"stand_v3b_comparison", "engines_replay"} else 1
+  for view, pixels in enumerate(np.split(frames[:, 6:], views, axis=2)):
+    contrast = np.ptp(pixels[:, :, 2:-2], axis=(1, 2))
+    blank = np.flatnonzero(contrast < 80)
+    assert not blank.size, f"{name}, view {view}: low contrast at {blank[0] / 30:.2f} s"

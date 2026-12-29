@@ -4,7 +4,7 @@ I gave the robot a constant speed command of zero. As the ball rolled, G1 kept s
 
 [![Unitree G1 recovering from a push on a rolling ball](media/stand_v3b_blender.jpg)](media/stand_v3b_blender.mp4)
 
-[Watch the full minute in MuJoCo](media/stand_v3b_blender.mp4). The first push comes at 12 seconds. Four more follow at 22, 32, 42 and 52 seconds, each from a different direction. Each push applies 100 N for 0.2 s. The last one tips the pelvis about 29° before G1 steps back under its weight. The camera follows the ball. The [raw MuJoCo recording](media/stand_v3b_demo.mp4) shows its coordinates and the force arrows.
+[Watch the full minute in MuJoCo](media/stand_v3b_blender.mp4). The first push comes at 12 seconds. Four more follow at 22, 32, 42 and 52 seconds, each in a different direction. Each push applies 100 N for 0.2 s. The last one tips the pelvis about 29° before G1 steps back under its weight. The camera follows the ball. The [raw MuJoCo recording](media/stand_v3b_demo.mp4) shows its coordinates and the force arrows.
 
 [Compare MuJoCo and Isaac Lab side by side](media/stand_v3b_comparison.mp4). At 5 seconds, both robots get the same 100 N push. Watch their feet as the ball rolls away. Both finish the 15-second trial. The [Isaac Lab replay](media/stand_v3b_physx.mp4) shows the right-hand run on its own. These Blender videos use recorded simulation poses. See [how the recordings were made](media/README.md). Download the [offline report](report/report.html) and open it in a browser for the test results, trajectories and simulation replays.
 

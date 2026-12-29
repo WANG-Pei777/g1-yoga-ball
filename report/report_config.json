@@ -7,7 +7,7 @@
   "video": "media/stand_replay.mp4",
   "failure_video": "media/fall_replay.mp4",
   "paired_stand": "results/v4/stand_v4_selected.json",
-  "video_description": "Seed 0. Five 100 N pushes last 0.2 s each. They start at 12, 22, 32, 42 and 52 seconds, from directions 0°, 90°, 180°, 270° and 45°. The label turns orange during each push. Watch G1 take several steps after the last one.",
+  "video_description": "Seed 0. Five 100 N pushes last 0.2 s each. They start at 12, 22, 32, 42 and 52 seconds. The force points at 0°, 90°, 180°, 270° and 45° respectively, measured from the positive x-axis. The label turns orange during each push. Watch G1 take several steps after the last one.",
   "hold": "results/position_hold.json",
   "parity": "results/parity_stand_v3b.json",
   "walk": [
