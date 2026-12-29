@@ -74,7 +74,7 @@ def load_linux(root: Path, main: dict, v4: dict) -> dict:
       ).hexdigest()
       or record["task_source_sha256"] != {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in (root / "src/g1_yoga_ball").glob("*.py")
+        for p in (root / "src/g1_yoga_ball").glob("*.py") if not p.name.startswith("._")
       }
     ):
       raise ValueError(f"GPU check {index + 1}: configuration or source differs from the archived parity_check.py and src/g1_yoga_ball/*.py")

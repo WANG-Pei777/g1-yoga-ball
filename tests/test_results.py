@@ -37,12 +37,13 @@ CURRENT = {
   "directions_walk_v3b": "walk_v3b",
   "position_hold": "walk_v3b",
 }
+# macOS creates binary ._ sidecars alongside JSON and Python files on exFAT.
 # Unchanged by the fixes after 524da5e: the policies must never be edited or retrained silently.
 POLICY_SHA256 = {
   payload["policy_file"]: payload["policy_sha256"]
   for payload in (
     json.loads(p.read_text())
-    for p in (ROOT / "results/archive_524da5e").glob("*_v*.json")
+    for p in (ROOT / "results/archive_524da5e").glob("*_v*.json") if not p.name.startswith("._")
   )
   if "policy_file" in payload
 }
@@ -70,7 +71,7 @@ def test_parity_scope_and_sources():
   payload = json.loads((ROOT / "results/parity_stand_v3b.json").read_text())
   assert payload["parity_script_sha256"] == file_sha256(ROOT / "scripts/parity_check.py")
   assert payload["task_source_sha256"] == {
-    p.name: file_sha256(p) for p in (ROOT / "src/g1_yoga_ball").glob("*.py")
+    p.name: file_sha256(p) for p in (ROOT / "src/g1_yoga_ball").glob("*.py") if not p.name.startswith("._")
   }
   assert payload["training_task"] == "G1-YogaBall-Stand"
   assert payload["training_device"] == "cpu"

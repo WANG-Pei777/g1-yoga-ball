@@ -73,7 +73,7 @@ def load_physx(root: Path, policy_sha: str) -> dict:
   scripts = root / "scripts/physx"
   if policy_sha != _digest(root / "checkpoints/stand_v3b.onnx"):
     raise ValueError("Unexpected stand_v3b checkpoint")
-  code = {p.name: _digest(p) for p in (scripts / "code").glob("*.py")}
+  code = {p.name: _digest(p) for p in (scripts / "code").glob("*.py") if not p.name.startswith("._")}
   runs = {}
   for name in RUNS:
     data = json.loads((base / f"{name}.json").read_text())

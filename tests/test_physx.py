@@ -57,4 +57,8 @@ def test_physx_evidence_manifest():
     digest, relative = line.split("  ")
     assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest
     files.add(relative)
-  assert {str(p.relative_to(ROOT)) for p in BASE.rglob("*") if p.suffix in (".json", ".npz")} <= files
+  artifacts = {
+    str(p.relative_to(ROOT)) for p in BASE.rglob("*")
+    if not p.name.startswith("._") and p.suffix in (".json", ".npz")
+  }
+  assert artifacts <= files
