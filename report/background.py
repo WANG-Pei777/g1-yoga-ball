@@ -61,7 +61,7 @@ def sim2sim(inputs: ReportInputs) -> str:
   <p>训练时，机器人在仿真里反复练习，学会根据身体姿态调整动作。测试时，我们把训练好的神经网络存成文件，交给另一套仿真程序运行，不再训练。这个过程叫 <strong>sim2sim</strong>。</p>
   <p>训练用 GPU 上的 MuJoCo-Warp。验证时，另写的程序在 CPU 上运行原生 MuJoCo，重新读取传感器、计算每个关节的力矩。物理计算的间隔从 5 毫秒缩短到 2 毫秒，还换过一份 G1 模型。</p>
   <p>在训练环境里能站稳，换个控制程序却可能刚迈步就摔倒。先在仿真里试，能提前发现传感器读数滞后、关节控制不一致这类问题，避免拿真机冒险。</p>
-  <p><strong>sim2sim 不能替代真机测试。</strong>两边的物理计算都基于 MuJoCo。如果两边对球面接触的模拟有相同偏差，这项测试就发现不了。</p>
+  <p>训练和第一轮验证都用 MuJoCo。脚踩在球上，球会往哪儿滚，取决于程序怎么算接触力。我们又在 NVIDIA Isaac Lab 里换用 PhysX，重测了同一份站立策略。两套程序都从仿真里读取姿态，都把瑜伽球当作不会变形的硬球。</p>
   <details><summary>训练和标准验证的参数差异</summary>{_setup_table(inputs)}
   <p>站立表里的对照组和标准组都在原生 MuJoCo 上运行。对照组沿用训练时的步长、关节控制和求解参数。两组同时改变了多项设置，无法单独看出某一项的影响。</p></details>
   <details><summary>两套程序的逐步核对</summary>{_parity(inputs)}</details>
@@ -160,7 +160,7 @@ def limitations(inputs: ReportInputs) -> str:
   <h2 id="limits">真机测试前还缺哪些数据</h2>
   <p class="callout warn"><strong>现有策略不能直接用于真机上球。</strong>每次仿真都从球顶附近开始。机器人不会自己上下球，也没有跌落保护。</p>
   <h3>几种误差一起出现时会怎样</h3>
-  <p>在 Linux 上每组测 100 次。同时增大关节摩擦、降低部分关节的力矩上限，让姿态读数偏 2°，再让关节目标晚 20 毫秒。不推时有 {wins["stand_combined"]} 次站满一分钟。用 100 牛推 0.2 秒，站到第 15 秒的次数从原来的 {wins["push100"]} 次降到 {wins["push100_combined"]} 次。相同的组合推力测试在 Mac 上有 {scan["mac_combined"]} 次站住，逐对比较有 {scan["changed"]} 次成败不同。</p>
+  <p>在 Linux 上用原生 MuJoCo 每组测 100 次。同时增大关节摩擦、降低部分关节的力矩上限，让姿态读数偏 2°，再让关节目标晚 20 毫秒。不推时有 {wins["stand_combined"]} 次站满一分钟。用 100 牛推 0.2 秒，站到第 15 秒的次数从原来的 {wins["push100"]} 次降到 {wins["push100_combined"]} 次。相同的组合推力测试在 Mac 上有 {scan["mac_combined"]} 次站住，逐对比较有 {scan["changed"]} 次成败不同。</p>
   <p>这些参数没有用实测数据校准，结果不能当作真机成功率。</p>
   <details><summary>单独改变一个条件的结果和参数来源</summary>
   <p>同样用 100 牛推，只降低力矩上限时站住 {wins["push100_limits"]} 次，只加摩擦 {wins["push100_friction"]} 次，只加 2° 偏差 {wins["push100_tilt_2deg"]} 次，只延迟关节目标 {wins["push100_delay_20ms"]} 次。无推力时，只把姿态读数偏差设为 3°、4°、5°，依次有 {wins["stand_tilt_3deg"]}、{wins["stand_tilt_4deg"]}、{wins["stand_tilt_5deg"]} 次站满一分钟。</p>
@@ -171,7 +171,6 @@ def limitations(inputs: ReportInputs) -> str:
     <li><strong>姿态来自仿真器。</strong>程序直接用骨盆姿态计算重力方向。真机需要从惯性传感器估计姿态，测量偏差、时钟错位和丢包都可能影响平衡。</li>
     <li><strong>无法保证活动范围。</strong>标准测试中没有一次全程留在起点 1 米内，仿真测到的最大偏移也不能用作真机安全距离。</li>
     <li><strong>电机过于理想。</strong>没有模拟力矩随转速下降、发热降额、齿轮间隙和传动弹性。</li>
-    <li><strong>两边都用 MuJoCo。</strong>训练和验证可能共享同样的物理偏差，尚未做跨引擎验证。</li>
   </ul>
   <h3>上真机前的验证计划</h3>
   <ol>
@@ -225,19 +224,20 @@ def credits(inputs: ReportInputs) -> str:
   </ul>
   <h3>AI 工具</h3>
   <p>我确定了任务目标和验收要求。具体推力档位和失稳阈值由 AI 协助拟定。复测时保留原来的策略权重和失败判定，失败的回合也要记录。</p>
-  <p><strong>Claude Code</strong> 协助阅读 mjlab 源码，编写训练任务和第一版验证程序，跟踪训练与评测，起草报告。后来又协助修正脚底碰撞、核对 v4 的训练记录，编写延迟和硬件误差测试，在 Linux 上复测。</p>
-  <p><strong>OpenAI Codex</strong> 协助整合训练和部署代码，检查观测、脚底受力和成败判定，在 Mac 上复测、录像并比较两版策略。还协助补测传感器与关节指令延迟，核对 Linux 依赖、GPU 单步结果、多项误差叠加和关闭网络的对照组，修改报告并检查复现步骤。</p>
+  <p><strong>Claude Code</strong> 协助阅读 mjlab 源码，编写训练任务和第一版验证程序，跟踪训练与评测，起草报告。后来又协助修正脚底碰撞、核对 v4 的训练记录，编写延迟和硬件误差测试，在 Linux 上复测。Isaac Lab 的场景转换、控制程序和 GPU 评测也由 Claude Code 协助完成。</p>
+  <p><strong>OpenAI Codex</strong> 协助整合训练和部署代码，检查观测、脚底受力和成败判定，在 Mac 上复测、录像并比较两版策略。还协助补测传感器与关节指令延迟，核对 Linux 依赖、GPU 单步结果、多项误差叠加和关闭网络的对照组，修改报告并检查复现步骤。另从逐回合记录复算 PhysX 成绩，在 MuJoCo 补测四角脚底和 5 毫秒步长下的单推。</p>
   <p>传感器读取时序、指令历史、耐久和力矩测试的早期记录不全，无法逐项区分两个工具的贡献。</p>
   <h3 id="repeat">如何复现</h3>
-  <p>复测不需要 GPU。安装 uv 和 Git 后，在仓库或配套交付包的根目录依次运行下列命令。首次安装依赖需要联网。第二份 G1 模型已随交付包提供，从 GitHub 取得源码时脚本会下载同一版本并校验文件。</p>
+  <p>以下命令复跑原生 MuJoCo，不需要 GPU。安装 uv 和 Git 后，在仓库或配套交付包的根目录依次运行下列命令。首次安装依赖需要联网。第二份 G1 模型已随交付包提供，从 GitHub 取得源码时脚本会下载同一版本并校验文件。</p>
   <pre><code>uv sync --locked
 bash scripts/fetch_menagerie.sh
 uv run --locked python -m sim2sim.evaluate --policy checkpoints/{policy} --workers 4 --require-complete --out runs/check.json
 uv run --locked python scripts/verify_eval.py --task stand --policy checkpoints/{policy} --results runs/check.json --require-current
 uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json</code></pre>
-  <p>完整评测 {final.total_episodes} 个回合。另在解压目录内独立抽查了 {inputs.quick_count} 个回合，全部记录字段与对应的主评测回合一致。抽查命令见 README.md。其余实验的命令见 REPRODUCE.md。</p>
+  <p>用 <code>uv run --locked python -m report.physx</code> 可从存档复算两套仿真的对照表。重新运行 PhysX 需要另装 Isaac Sim 和 Isaac Lab，使用 NVIDIA GPU。版本与命令见 <code>results/physx/README.md</code>。</p>
+  <p>MuJoCo 主评测 {final.total_episodes} 个回合。另在解压目录内独立抽查了 {inputs.quick_count} 个回合，全部记录字段与对应的主评测回合一致。抽查命令见 README.md。其余实验的命令见 REPRODUCE.md。</p>
   {_cross_platform(inputs)}
 </section>
 <footer>策略文件 SHA-256 <code>{final.policy_sha256}</code><br>
-验证程序版本 <code>{final.simulation_sha256[:16]}</code>，MuJoCo {escape(final.mujoco_version)}，Python {escape(final.software["python"])}，{escape(final.platform)}<br>
+原生 MuJoCo 验证程序版本 <code>{final.simulation_sha256[:16]}</code>，MuJoCo {escape(final.mujoco_version)}，Python {escape(final.software["python"])}，{escape(final.platform)}<br>
 本报告由 <code>report/build_report.py</code> 从结果文件生成。</footer>"""

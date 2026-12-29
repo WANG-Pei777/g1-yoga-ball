@@ -1,4 +1,6 @@
-# 原生 MuJoCo 评测记录
+# 评测记录
+
+[Isaac Lab 交叉验证](physx/README.md)包含 1,500 个 PhysX 回合和另补的 200 个 MuJoCo 单推回合。以下是原生 MuJoCo 的主评测及其他实验。
 
 报告使用 [stand_v3b.json](stand_v3b.json) 里的 2,800 个回合。复测前修正了读取传感器的时机，更新了训练场景，`checkpoints/stand_v3b.onnx` 的权重没变。旧结果在两个 `archive_*` 目录中。
 

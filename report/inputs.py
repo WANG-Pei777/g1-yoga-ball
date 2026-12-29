@@ -10,6 +10,7 @@ from statistics import fmean
 from report.data import WALK_TEXT, Evaluation, load_evaluation
 from report.linux import load_linux
 from report.paired import load_pair
+from report.physx import load_physx
 from report.push_timing import push_step_counts
 from sim2sim.compare import check_exact, compare
 
@@ -52,6 +53,7 @@ class ReportInputs:
   push_steps: dict[int, int]  # Applied physics steps -> number of single-push trials.
   push_dt: float  # Nominal physics timestep in seconds.
   linux: dict
+  physx: dict
   paired: list[dict]
   video_description: str
   walk_video_data_uri: str | None
@@ -244,6 +246,7 @@ def load_inputs(config_path: Path) -> ReportInputs:
     push_steps=push_step_counts(current),
     push_dt=current["conditions"]["nominal"]["timestep"],
     linux=load_linux(root, current, selected),
+    physx=load_physx(root, current["policy_sha256"]),
     paired=paired,
     video_description=config["video_description"],
     walk_video_data_uri=_video_data_uri(root / walk_video) if walk_video else None,

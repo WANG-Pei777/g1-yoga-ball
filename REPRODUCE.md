@@ -1,6 +1,6 @@
 # 复现实验
 
-先按 [README](README.md#运行仿真) 安装依赖并校验模型。以下命令都在项目根目录运行。只验证现有策略时，用 CPU 即可，不用训练。
+先按 [README](README.md#运行仿真) 安装依赖并校验模型。以下命令都在项目根目录运行。复跑原生 MuJoCo 和复算已有记录都只需要 CPU。另见 [Isaac Lab 的环境和运行命令](results/physx/README.md)。
 
 ```bash
 mkdir -p runs
@@ -147,6 +147,8 @@ uv run --locked python -m scripts.audit_feet --policy checkpoints/stand_v3b.onnx
 行走速度按每个时刻机身的朝向计算，表示骨盆沿指令方向的速度分量。机器人转身时，前进方向也会跟着变。
 
 ## 训练和验证的差别
+
+下表比较训练和原生 MuJoCo 验证。另用 Isaac Lab 的 PhysX 测了同一份站立策略。两套验证程序共用观测历史和 ONNX 推理代码，物理引擎和关节驱动实现不同。
 
 训练用 mjlab，验证用原生 MuJoCo。两者主要有以下差别。
 

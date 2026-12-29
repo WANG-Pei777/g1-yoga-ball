@@ -23,6 +23,7 @@ def build(inputs: ReportInputs) -> str:
     findings.capabilities(inputs),
     background.sim2sim(inputs),
     findings.standing(inputs),
+    findings.engine_comparison(inputs),
     findings.drift(inputs),
     findings.paired_comparison(inputs),
     findings.endurance_and_torque(inputs),

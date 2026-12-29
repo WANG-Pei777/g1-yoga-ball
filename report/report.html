@@ -185,17 +185,18 @@ tr:hover { background-color: var(--bg); }
 <main>
 
 <header>
-  <p class="meta">MuJoCo 仿真验证　王佩　<time>2026 年 12 月 29 日</time></p>
+  <p class="meta">MuJoCo 与 Isaac Lab 仿真验证　王佩　<time>2026 年 12 月 29 日</time></p>
   <h1>宇树 G1 瑜伽球平衡测试</h1>
   <p class="lead">每次开始时，G1 已经站在直径 90 厘米的球上。球可以自由滚动，G1 靠迈小步保持平衡。
-  标准测试中，200/200 次站满了一分钟。没有一次能让球心全程留在起点 1 米内。每次取球心离起点最远的距离，平均为 4.65 米。</p>
+  在原生 MuJoCo 的标准测试中，200/200 次站满了一分钟。没有一次能让球心全程留在起点 1 米内。每次取球心离起点最远的距离，平均为 4.65 米。</p>
   <p><strong>目前只做了仿真，还没做真机测试。</strong>机器人不会自己上下球，也没有跌落保护。</p>
   <div class="tiles"><div class="tile"><span class="label">站满一分钟</span><span class="value">200/200</span><span class="note">平均站立 60.0 秒，限时 60 秒</span></div><div class="tile"><span class="label">球心全程在起点 1 米内</span><span class="value">0/200</span><span class="note">平均最远偏移 4.65 米</span></div><div class="tile"><span class="label">水平推 100 牛</span><span class="value">100/100</span><span class="note">推 0.2 秒，站到第 15 秒</span></div><div class="tile"><span class="label">水平推 150 牛</span><span class="value">36/100</span><span class="note">推 0.2 秒，站到第 15 秒</span></div></div>
+  <p>换到 <a href="#physx">Isaac Lab</a> 后，不推时 100/100 次站满一分钟。用 150 牛的力推一次，站到第 15 秒的有 22 次，原生 MuJoCo 有 36 次。</p>
   <p class="callout warn"><strong>延迟会影响平衡。</strong>不加推力，只让传感器读数和关节目标各晚 20 毫秒，0/20 次站满一分钟，平均站立 10.27 秒。<a href="#delay">查看四组对照</a>。</p>
-  <p class="callout">上面的结果用的是 <strong>stand_v3b</strong>。训练时脚底四角的接触点没有生效。修正场景后，我们保留原来的网络权重，重新跑了测试。
+  <p class="callout">两套仿真用的都是 <strong>stand_v3b</strong>。训练时脚底四角的接触点没有生效。修正场景后，我们保留原来的网络权重，重新跑了测试。
   重新训练的 <a href="#comparison">v4</a> 也能站满一分钟，但在标准条件下球滚得更远。<br>
   <a href="https://github.com/WANG-Pei777/g1-yoga-ball">代码仓库</a>需要读权限。交付包里也有完整的代码和模型。</p>
-  <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
+  <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#physx">Isaac Lab</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
 </header>
 <section>
   <h2 id="demo">一分钟演示</h2>
@@ -207,7 +208,7 @@ tr:hover { background-color: var(--bg); }
   </figure>
 </section>
 <section>
-  <h2>各项测试结果</h2>
+  <h2>MuJoCo 测试结果</h2>
   <div class="table-wrap"><table><thead><tr><th>能力</th><th>现状</th><th>依据</th></tr></thead><tbody><tr><td>站满一分钟</td><td>能</td><td>200/200 次站满 60 秒</td></tr><tr><td>站满十分钟</td><td>能</td><td>20/20 次站满 10 分钟</td></tr><tr><td>改变模型参数或脚底形状</td><td>能</td><td>14 项改变条件的测试中，14 项成功率不低于 95%</td></tr><tr><td>合计延迟 40 毫秒</td><td>不能</td><td>读数和目标各晚 20 毫秒，超出训练范围，0/20 次站满一分钟</td></tr><tr><td>受推后保持平衡</td><td>有限</td><td>躯干被推一下（冲量 20 N·s）时，100 次里有 100 次没有掉下来。加到 30 N·s 时是 36/100</td></tr><tr><td>留在原地</td><td>不能</td><td>0/200 次全程留在起点 1 米内</td></tr><tr><td>按指令走</td><td>初步</td><td>另外训练的行走策略能接收速度指令，实测速度和目标有偏差</td></tr><tr><td>自己上球、下球</td><td>没有做</td><td>每次测试都从站在球顶开始</td></tr><tr><td>真机</td><td>没有测</td><td>上真机前要做的工作见后文</td></tr></tbody></table></div>
   <p>在 Linux 上，关闭神经网络，让关节一直保持默认站姿，0/100 次站满一分钟，平均只站了 0.74 秒。用交付策略从同一批起始状态出发，100/100 次站满。</p>
   <p>这里把单项成功率达到 95% 记为通过。这个标准只用于本次仿真。</p>
@@ -217,7 +218,7 @@ tr:hover { background-color: var(--bg); }
   <p>训练时，机器人在仿真里反复练习，学会根据身体姿态调整动作。测试时，我们把训练好的神经网络存成文件，交给另一套仿真程序运行，不再训练。这个过程叫 <strong>sim2sim</strong>。</p>
   <p>训练用 GPU 上的 MuJoCo-Warp。验证时，另写的程序在 CPU 上运行原生 MuJoCo，重新读取传感器、计算每个关节的力矩。物理计算的间隔从 5 毫秒缩短到 2 毫秒，还换过一份 G1 模型。</p>
   <p>在训练环境里能站稳，换个控制程序却可能刚迈步就摔倒。先在仿真里试，能提前发现传感器读数滞后、关节控制不一致这类问题，避免拿真机冒险。</p>
-  <p><strong>sim2sim 不能替代真机测试。</strong>两边的物理计算都基于 MuJoCo。如果两边对球面接触的模拟有相同偏差，这项测试就发现不了。</p>
+  <p>训练和第一轮验证都用 MuJoCo。脚踩在球上，球会往哪儿滚，取决于程序怎么算接触力。我们又在 NVIDIA Isaac Lab 里换用 PhysX，重测了同一份站立策略。两套程序都从仿真里读取姿态，都把瑜伽球当作不会变形的硬球。</p>
   <details><summary>训练和标准验证的参数差异</summary><div class="table-wrap"><table><thead><tr><th></th><th>训练</th><th>验证</th></tr></thead><tbody><tr><td>物理引擎</td><td>MuJoCo-Warp，GPU，单精度，4096 个环境并行</td><td>原生 MuJoCo 3.16.0，CPU，双精度，一次一个机器人</td></tr><tr><td>控制程序</td><td>mjlab 自带的观测、动作和电机模块</td><td>本项目的 Python 程序，只依赖 MuJoCo、ONNX Runtime 和 NumPy</td></tr><tr><td>物理步长</td><td>5 ms</td><td>2 ms</td></tr><tr><td>电机控制</td><td>仿真器内置的位置伺服</td><td>每个物理步计算力矩（刚度 × 角度误差 − 阻尼 × 角速度），超过上限就截断</td></tr><tr><td>求解迭代上限</td><td>10 次</td><td>100 次</td></tr><tr><td>物理参数</td><td>球的质量、摩擦、电机增益、延迟等随机变化</td><td>固定，再逐项改变，部分超出训练范围</td></tr><tr><td>机器人模型</td><td>mjlab 自带的 G1</td><td>同一份 G1，另测 DeepMind Menagerie 发布的 G1</td></tr></tbody></table></div>
   <p>站立表里的对照组和标准组都在原生 MuJoCo 上运行。对照组沿用训练时的步长、关节控制和求解参数。两组同时改变了多项设置，无法单独看出某一项的影响。</p></details>
   <details><summary>两套程序的逐步核对</summary>
@@ -244,7 +245,7 @@ tr:hover { background-color: var(--bg); }
   它看不到球，也没有对地位置和对地线速度信息。</p></details>
 </section>
 <section>
-  <h2 id="tests">站立和受推测试</h2>
+  <h2 id="tests">MuJoCo 站立和受推测试</h2>
   <p>机器人从球顶附近起步，前后、左右各随机偏移最多 4 厘米，朝向随机，关节角度也略有变化。骨盆离球顶不足 45 厘米，或者身体倾斜超过 60°，就算失败。</p>
   <p>程序每 20 毫秒检查一次，使用上一个物理步的姿态，标准条件下相差 2 毫秒。脚部接触等异常单独记录，不参与判定。</p>
   <p>主评测共 2,800 次，包括标准和对照 400 次、稳健性 1,400 次、6 项模型参数诊断 300 次、单推 700 次。各组条件和时限有差别，也会重复使用相同的起始状态，因此分组报告成功率。</p>
@@ -290,7 +291,22 @@ tr:hover { background-color: var(--bg); }
   </figure>
 </section>
 <section>
-  <h2 id="drift">球滚了多远</h2>
+  <h2 id="physx">换到 Isaac Lab，G1 还能站稳吗？</h2>
+  <p>我们把同一份站立策略交给另一套物理引擎 PhysX，没有重新训练。每组测 100 次，起始姿势和推力方向随机选，两边逐次对应。单推组在第 5 秒水平推躯干 0.2 秒，站到第 15 秒算成功。</p>
+  <div class="table-wrap"><table><thead><tr><th>测试</th><th class="num">MuJoCo</th><th class="num">PhysX</th></tr></thead><tbody><tr><td>不推，60 秒</td><td class="num">100/100</td><td class="num">100/100</td></tr><tr><td>推 50 牛</td><td class="num">100/100</td><td class="num">100/100</td></tr><tr><td>推 100 牛</td><td class="num">100/100</td><td class="num">97/100</td></tr><tr><td>推 150 牛</td><td class="num">36/100</td><td class="num">22/100</td></tr></tbody></table></div>
+  <p>不推时，两边都能站满一分钟，也都没有一次全程留在起点 1 米内。这里取 Linux 上前 100 次 MuJoCo 站立记录，球心平均最远偏移 4.67 米，PhysX 为 3.19 米。</p>
+  <p><strong>推力加到 150 牛时，100 对测试中只有 15 对在两边都站住了。</strong>脚底和球的接触算法不同，推之前机器人的姿势就可能有差别。单靠仿真还不能判断真机经得住多大的推力。</p>
+  <details><summary>换脚底和调整仿真参数后，结果怎么变</summary>
+  <p>下表是 PhysX 的结果。每行分别做 100 次站立测试和 100 次单推测试。</p>
+  <div class="table-wrap"><table><thead><tr><th>设置</th><th class="num">站满一分钟</th><th class="num">推 100 牛</th></tr></thead><tbody><tr><td>标准脚底，2 毫秒</td><td class="num">100/100</td><td class="num">97/100</td></tr><tr><td>脚底四角着地</td><td class="num">100/100</td><td class="num">78/100</td></tr><tr><td>5 毫秒，内置位置驱动</td><td class="num">100/100</td><td class="num">89/100</td></tr><tr><td>求解迭代次数加倍</td><td class="num">100/100</td><td class="num">97/100</td></tr><tr><td>步长缩短到 1 毫秒</td><td class="num">100/100</td><td class="num">99/100</td></tr></tbody></table></div>
+  <p>用四角脚底时，100 次都在起点 1 米内，但一分钟里球心平均走了 21.51 米，一直在小范围内滚动。受推时有 78 次站住，MuJoCo 同样换成四角脚底后有 99 次站住。改用 5 毫秒步长和内置位置驱动，PhysX 有 89 次站住，MuJoCo 有 100 次站住。两组 MuJoCo 单推在 Mac 上补测。</p>
+  <p>求解迭代次数加倍，单推站住的总数没变，摔倒的却是另外几次。只让关节目标晚 20 毫秒，或去掉球的附加滚动和自旋阻力，不推时分别有 100 次和 100 次站满一分钟。关闭策略，只让关节维持默认站姿，最多观察 10 秒，平均 0.83 秒就失稳了。</p></details>
+  <details><summary>两套程序有哪些差别</summary>
+  <p>PhysX 共测 1,500 次，单独统计。两套程序共用传感器历史整理和神经网络推理代码，关节按名称对应。PhysX 里的接触较硬，球的滚动和自旋阻力按静止时的总重量估算。真实的球受力后会变形，两个模型都没模拟这一点。</p>
+  <p>两边每 20 毫秒按相同的高度和倾角门槛判定。PhysX 读取当前姿态，MuJoCo 读取前一个物理步的姿态。标准单推时，PhysX 从第 5.000 秒开始施力，MuJoCo 从第 5.002 秒开始。</p></details>
+</section>
+<section>
+  <h2 id="drift">MuJoCo 里球滚了多远</h2>
   <p>速度指令始终是零，但标准组有 200/200 次，机器人沿自身朝向的平均速度为正。把每一步骨盆的移动按当时的朝向换算，平均每秒向前 0.144 米。策略不知道自己离起点多远。为什么它偏向前走，还没有查清。</p>
   <div class="table-wrap"><table><thead><tr><th>同一份策略</th><th class="num">平均球速</th><th class="num">60 秒内平均最远偏移</th></tr></thead><tbody><tr><td>对照组（5 ms）</td><td class="num">0.182 m/s</td><td class="num">3.53 米</td></tr><tr><td>标准组（2 ms）</td><td class="num">0.169 m/s</td><td class="num">4.65 米</td></tr></tbody></table></div>
   <p>两组都在原生 MuJoCo 上运行。对照组沿用训练时的步长、关节控制和求解参数。多项设置同时改变，无法把差别归到其中某一项。</p>
@@ -400,7 +416,7 @@ tr:hover { background-color: var(--bg); }
   <h2 id="limits">真机测试前还缺哪些数据</h2>
   <p class="callout warn"><strong>现有策略不能直接用于真机上球。</strong>每次仿真都从球顶附近开始。机器人不会自己上下球，也没有跌落保护。</p>
   <h3>几种误差一起出现时会怎样</h3>
-  <p>在 Linux 上每组测 100 次。同时增大关节摩擦、降低部分关节的力矩上限，让姿态读数偏 2°，再让关节目标晚 20 毫秒。不推时有 100 次站满一分钟。用 100 牛推 0.2 秒，站到第 15 秒的次数从原来的 100 次降到 67 次。相同的组合推力测试在 Mac 上有 65 次站住，逐对比较有 4 次成败不同。</p>
+  <p>在 Linux 上用原生 MuJoCo 每组测 100 次。同时增大关节摩擦、降低部分关节的力矩上限，让姿态读数偏 2°，再让关节目标晚 20 毫秒。不推时有 100 次站满一分钟。用 100 牛推 0.2 秒，站到第 15 秒的次数从原来的 100 次降到 67 次。相同的组合推力测试在 Mac 上有 65 次站住，逐对比较有 4 次成败不同。</p>
   <p>这些参数没有用实测数据校准，结果不能当作真机成功率。</p>
   <details><summary>单独改变一个条件的结果和参数来源</summary>
   <p>同样用 100 牛推，只降低力矩上限时站住 100 次，只加摩擦 100 次，只加 2° 偏差 100 次，只延迟关节目标 94 次。无推力时，只把姿态读数偏差设为 3°、4°、5°，依次有 100、80、56 次站满一分钟。</p>
@@ -411,7 +427,6 @@ tr:hover { background-color: var(--bg); }
     <li><strong>姿态来自仿真器。</strong>程序直接用骨盆姿态计算重力方向。真机需要从惯性传感器估计姿态，测量偏差、时钟错位和丢包都可能影响平衡。</li>
     <li><strong>无法保证活动范围。</strong>标准测试中没有一次全程留在起点 1 米内，仿真测到的最大偏移也不能用作真机安全距离。</li>
     <li><strong>电机过于理想。</strong>没有模拟力矩随转速下降、发热降额、齿轮间隙和传动弹性。</li>
-    <li><strong>两边都用 MuJoCo。</strong>训练和验证可能共享同样的物理偏差，尚未做跨引擎验证。</li>
   </ul>
   <h3>上真机前的验证计划</h3>
   <ol>
@@ -433,17 +448,18 @@ tr:hover { background-color: var(--bg); }
   </ul>
   <h3>AI 工具</h3>
   <p>我确定了任务目标和验收要求。具体推力档位和失稳阈值由 AI 协助拟定。复测时保留原来的策略权重和失败判定，失败的回合也要记录。</p>
-  <p><strong>Claude Code</strong> 协助阅读 mjlab 源码，编写训练任务和第一版验证程序，跟踪训练与评测，起草报告。后来又协助修正脚底碰撞、核对 v4 的训练记录，编写延迟和硬件误差测试，在 Linux 上复测。</p>
-  <p><strong>OpenAI Codex</strong> 协助整合训练和部署代码，检查观测、脚底受力和成败判定，在 Mac 上复测、录像并比较两版策略。还协助补测传感器与关节指令延迟，核对 Linux 依赖、GPU 单步结果、多项误差叠加和关闭网络的对照组，修改报告并检查复现步骤。</p>
+  <p><strong>Claude Code</strong> 协助阅读 mjlab 源码，编写训练任务和第一版验证程序，跟踪训练与评测，起草报告。后来又协助修正脚底碰撞、核对 v4 的训练记录，编写延迟和硬件误差测试，在 Linux 上复测。Isaac Lab 的场景转换、控制程序和 GPU 评测也由 Claude Code 协助完成。</p>
+  <p><strong>OpenAI Codex</strong> 协助整合训练和部署代码，检查观测、脚底受力和成败判定，在 Mac 上复测、录像并比较两版策略。还协助补测传感器与关节指令延迟，核对 Linux 依赖、GPU 单步结果、多项误差叠加和关闭网络的对照组，修改报告并检查复现步骤。另从逐回合记录复算 PhysX 成绩，在 MuJoCo 补测四角脚底和 5 毫秒步长下的单推。</p>
   <p>传感器读取时序、指令历史、耐久和力矩测试的早期记录不全，无法逐项区分两个工具的贡献。</p>
   <h3 id="repeat">如何复现</h3>
-  <p>复测不需要 GPU。安装 uv 和 Git 后，在仓库或配套交付包的根目录依次运行下列命令。首次安装依赖需要联网。第二份 G1 模型已随交付包提供，从 GitHub 取得源码时脚本会下载同一版本并校验文件。</p>
+  <p>以下命令复跑原生 MuJoCo，不需要 GPU。安装 uv 和 Git 后，在仓库或配套交付包的根目录依次运行下列命令。首次安装依赖需要联网。第二份 G1 模型已随交付包提供，从 GitHub 取得源码时脚本会下载同一版本并校验文件。</p>
   <pre><code>uv sync --locked
 bash scripts/fetch_menagerie.sh
 uv run --locked python -m sim2sim.evaluate --policy checkpoints/stand_v3b.onnx --workers 4 --require-complete --out runs/check.json
 uv run --locked python scripts/verify_eval.py --task stand --policy checkpoints/stand_v3b.onnx --results runs/check.json --require-current
 uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json</code></pre>
-  <p>完整评测 2800 个回合。另在解压目录内独立抽查了 122 个回合，全部记录字段与对应的主评测回合一致。抽查命令见 README.md。其余实验的命令见 REPRODUCE.md。</p>
+  <p>用 <code>uv run --locked python -m report.physx</code> 可从存档复算两套仿真的对照表。重新运行 PhysX 需要另装 Isaac Sim 和 Isaac Lab，使用 NVIDIA GPU。版本与命令见 <code>results/physx/README.md</code>。</p>
+  <p>MuJoCo 主评测 2800 个回合。另在解压目录内独立抽查了 122 个回合，全部记录字段与对应的主评测回合一致。抽查命令见 README.md。其余实验的命令见 REPRODUCE.md。</p>
 
   <h3>换一台电脑，结果一样吗</h3>
   <p>首页数据来自 Mac（arm64）。在 Linux 上用相同的 v3b 策略、模型和验证程序重跑，2,800/2,800 个回合的成败一致。有 1 个回合在两边都失败，但程序记录的失败原因不同。</p>
@@ -454,7 +470,7 @@ uv run --locked python -m sim2sim.compare results/stand_v3b.json runs/check.json
   最远偏移在标准条件下平均相差 0.15 米，多项叠加时平均相差 1.36 米，单个回合最多相差 5.95 米。</p></details>
 </section>
 <footer>策略文件 SHA-256 <code>5e9e3730ddbaa620b60cb8b5d075c04824e5f682692a0cae2a4ac55c974b8130</code><br>
-验证程序版本 <code>63fc5712a42fe7b0</code>，MuJoCo 3.16.0，Python 3.12.13，macOS-27.3.1-arm64-arm-64bit<br>
+原生 MuJoCo 验证程序版本 <code>63fc5712a42fe7b0</code>，MuJoCo 3.16.0，Python 3.12.13，macOS-27.3.1-arm64-arm-64bit<br>
 本报告由 <code>report/build_report.py</code> 从结果文件生成。</footer>
 </main>
 </body>

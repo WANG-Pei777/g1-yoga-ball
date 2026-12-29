@@ -1,0 +1,40 @@
+{
+ "bodies": 30,
+ "joints": 29,
+ "isaac_joint_order_equals_policy_order": false,
+ "mass_max_abs_error_kg": 6.370544429756819e-07,
+ "total_mass_kg": 33.34114456176758,
+ "com_max_abs_error_m": 7.243156435743359e-09,
+ "armature_rel_error": 1.5351189720899713e-08,
+ "limit_max_abs_error_rad": 1.5716552725919541e-07,
+ "kp_rel_error": 8.622698595871127e-09,
+ "kd_rel_error": 1.3906805718799374e-08,
+ "torque_limit_rel_error": 0.0,
+ "fk_position_max_error_m": 1.1555694478249112e-06,
+ "fk_rotation_max_error_deg": 0.06033178528000452,
+ "mass_matrix_rel_error": 6.028212184363644e-07,
+ "mass_matrix_excludes_armature": true,
+ "push_impulse_Ns": {
+  "expected": [
+   10.0,
+   0.0,
+   -32.707662815094
+  ],
+  "min": [
+   9.999983787536621,
+   -3.2782554626464844e-07,
+   -32.70768737792969
+  ],
+  "max": [
+   10.000005722045898,
+   3.5762786865234375e-07,
+   -32.7076301574707
+  ]
+ },
+ "ball_speed_after_roll": {
+  "expected": 0.9738400005847215,
+  "min": 0.9738475680351257,
+  "max": 0.9738606214523315
+ },
+ "failed": []
+}

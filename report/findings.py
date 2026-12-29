@@ -62,17 +62,18 @@ def header(inputs: ReportInputs) -> str:
   delay = inputs.sensor_delay["summary"]["both_delay_20ms"]
   return f"""
 <header>
-  <p class="meta">MuJoCo 仿真验证　{escape(inputs.author)}　<time>{escape(inputs.date)}</time></p>
+  <p class="meta">MuJoCo 与 Isaac Lab 仿真验证　{escape(inputs.author)}　<time>{escape(inputs.date)}</time></p>
   <h1>宇树 G1 瑜伽球平衡测试</h1>
   <p class="lead">每次开始时，G1 已经站在直径 90 厘米的球上。球可以自由滚动，G1 靠迈小步保持平衡。
-  标准测试中，{nominal.successes}/{nominal.episodes} 次站满了一分钟。{near_start}。每次取球心离起点最远的距离，平均为 {nominal.mean_max_ball_excursion:.2f} 米。</p>
+  在原生 MuJoCo 的标准测试中，{nominal.successes}/{nominal.episodes} 次站满了一分钟。{near_start}。每次取球心离起点最远的距离，平均为 {nominal.mean_max_ball_excursion:.2f} 米。</p>
   <p><strong>目前只做了仿真，还没做真机测试。</strong>机器人不会自己上下球，也没有跌落保护。</p>
   {sections.summary_tiles(final)}
+  <p>换到 <a href="#physx">Isaac Lab</a> 后，不推时 {inputs.physx["main"]["stand"]["survived"]}/100 次站满一分钟。用 150 牛的力推一次，站到第 15 秒的有 {inputs.physx["main"]["push_150N"]["survived"]} 次，原生 MuJoCo 有 {inputs.physx["native"]["push_150N"]["survived"]} 次。</p>
   <p class="callout warn"><strong>延迟会影响平衡。</strong>不加推力，只让传感器读数和关节目标各晚 20 毫秒，{delay["survived"]}/{delay["episodes"]} 次站满一分钟，平均站立 {delay["mean_survival_time"]:.2f} 秒。<a href="#delay">查看四组对照</a>。</p>
-  <p class="callout">上面的结果用的是 <strong>stand_v3b</strong>。训练时脚底四角的接触点没有生效。修正场景后，我们保留原来的网络权重，重新跑了测试。
+  <p class="callout">两套仿真用的都是 <strong>stand_v3b</strong>。训练时脚底四角的接触点没有生效。修正场景后，我们保留原来的网络权重，重新跑了测试。
   重新训练的 <a href="#comparison">v4</a> 也能站满一分钟，但在标准条件下球滚得更远。<br>
   <a href="{url}">代码仓库</a>需要读权限。交付包里也有完整的代码和模型。</p>
-  <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
+  <nav aria-label="跳转到报告章节"><a href="#demo">一分钟视频</a><a href="#tests">站立与推力</a><a href="#failure">失稳回放</a><a href="#physx">Isaac Lab</a><a href="#drift">漂移</a><a href="#comparison">版本对照</a><a href="#limits">实机限制</a><a href="#repeat">如何复现</a></nav>
 </header>"""
 
 
@@ -113,7 +114,7 @@ def capabilities(inputs: ReportInputs) -> str:
   ]
   return f"""
 <section>
-  <h2>各项测试结果</h2>
+  <h2>MuJoCo 测试结果</h2>
   {sections.table(("能力", "现状", "依据"), rows, text_columns=3)}
   <p>在 Linux 上，关闭神经网络，让关节一直保持默认站姿，{inputs.hardware["wins"]["stand_no_policy"]}/100 次站满一分钟，平均只站了 {inputs.hardware["no_policy_time"]:.2f} 秒。用交付策略从同一批起始状态出发，{inputs.hardware["wins"]["stand"]}/100 次站满。</p>
   <p>这里把单项成功率达到 95% 记为通过。这个标准只用于本次仿真。</p>
@@ -202,7 +203,7 @@ def standing(inputs: ReportInputs) -> str:
   push_rows = final.suite("push")
   return f"""
 <section>
-  <h2 id="tests">站立和受推测试</h2>
+  <h2 id="tests">MuJoCo 站立和受推测试</h2>
   <p>机器人从球顶附近起步，前后、左右各随机偏移最多 4 厘米，朝向随机，关节角度也略有变化。骨盆离球顶不足 45 厘米，或者身体倾斜超过 60°，就算失败。</p>
   <p>程序每 20 毫秒检查一次，使用上一个物理步的姿态，标准条件下相差 2 毫秒。脚部接触等异常单独记录，不参与判定。</p>
   <p>主评测共 {final.total_episodes:,} 次，包括标准和对照 {counts["stand"]} 次、稳健性 {counts["robustness"]:,} 次、{len(diag)} 项模型参数诊断 {counts["diagnostic"]} 次、单推 {counts["push"]} 次。各组条件和时限有差别，也会重复使用相同的起始状态，因此分组报告成功率。</p>
@@ -251,7 +252,7 @@ def drift(inputs: ReportInputs) -> str:
   long = inputs.endurance["summary"]
   return f"""
 <section>
-  <h2 id="drift">球滚了多远</h2>
+  <h2 id="drift">MuJoCo 里球滚了多远</h2>
   <p>速度指令始终是零，但标准组有 {inputs.paired[0]["v3b"]["forward_count"]}/{nominal.episodes} 次，机器人沿自身朝向的平均速度为正。把每一步骨盆的移动按当时的朝向换算，平均每秒向前 {inputs.paired[0]["v3b"]["mean_forward"]:.3f} 米。策略不知道自己离起点多远。为什么它偏向前走，还没有查清。</p>
   {sections.table(("同一份策略", "平均球速", "60 秒内平均最远偏移"), rows)}
   <p>两组都在原生 MuJoCo 上运行。对照组沿用训练时的步长、关节控制和求解参数。多项设置同时改变，无法把差别归到其中某一项。</p>
@@ -392,4 +393,43 @@ def walking_and_position_hold(inputs: ReportInputs) -> str:
   <h2>行走和定位辅助</h2>
   {_walking(inputs)}
   {_position_hold(inputs)}
+</section>"""
+
+
+def engine_comparison(inputs: ReportInputs) -> str:
+  groups = inputs.physx
+  main, native = groups["main"], groups["native"]
+  keys = ("stand", "push_50N", "push_100N", "push_150N")
+  rows = [
+    (label, f'{native[key]["survived"]}/100', f'{main[key]["survived"]}/100')
+    for key, label in zip(keys, ("不推，60 秒", "推 50 牛", "推 100 牛", "推 150 牛"), strict=True)
+  ]
+  both = 100 - len(set(native["push_150N"]["failed"]) | set(main["push_150N"]["failed"]))
+  corners = groups["corners"]["stand"]
+  variants = [
+    ("标准脚底，2 毫秒", "main"),
+    ("脚底四角着地", "corners"),
+    ("5 毫秒，内置位置驱动", "matched_5ms"),
+    ("求解迭代次数加倍", "solver_32_8"),
+    ("步长缩短到 1 毫秒", "dt_1ms"),
+  ]
+  extra = [
+    (label, f'{groups[key]["stand"]["survived"]}/100', f'{groups[key]["push_100N"]["survived"]}/100')
+    for label, key in variants
+  ]
+  return f"""
+<section>
+  <h2 id="physx">换到 Isaac Lab，G1 还能站稳吗？</h2>
+  <p>我们把同一份站立策略交给另一套物理引擎 PhysX，没有重新训练。每组测 100 次，起始姿势和推力方向随机选，两边逐次对应。单推组在第 5 秒水平推躯干 0.2 秒，站到第 15 秒算成功。</p>
+  {sections.table(("测试", "MuJoCo", "PhysX"), rows)}
+  <p>不推时，两边都能站满一分钟，也都没有一次全程留在起点 1 米内。这里取 Linux 上前 100 次 MuJoCo 站立记录，球心平均最远偏移 {native["stand"]["mean_max_ball_excursion"]:.2f} 米，PhysX 为 {main["stand"]["mean_max_ball_excursion"]:.2f} 米。</p>
+  <p><strong>推力加到 150 牛时，100 对测试中只有 {both} 对在两边都站住了。</strong>脚底和球的接触算法不同，推之前机器人的姿势就可能有差别。单靠仿真还不能判断真机经得住多大的推力。</p>
+  <details><summary>换脚底和调整仿真参数后，结果怎么变</summary>
+  <p>下表是 PhysX 的结果。每行分别做 100 次站立测试和 100 次单推测试。</p>
+  {sections.table(("设置", "站满一分钟", "推 100 牛"), extra)}
+  <p>用四角脚底时，{corners["within_1m"]} 次都在起点 1 米内，但一分钟里球心平均走了 {corners["travel"]:.2f} 米，一直在小范围内滚动。受推时有 {groups["corners"]["push_100N"]["survived"]} 次站住，MuJoCo 同样换成四角脚底后有 {native["corners"]["survived"]} 次站住。改用 5 毫秒步长和内置位置驱动，PhysX 有 {groups["matched_5ms"]["push_100N"]["survived"]} 次站住，MuJoCo 有 {native["matched_5ms"]["survived"]} 次站住。两组 MuJoCo 单推在 Mac 上补测。</p>
+  <p>求解迭代次数加倍，单推站住的总数没变，摔倒的却是另外几次。只让关节目标晚 20 毫秒，或去掉球的附加滚动和自旋阻力，不推时分别有 {main["action_delay_20ms"]["survived"]} 次和 {main["no_rolling_resistance"]["survived"]} 次站满一分钟。关闭策略，只让关节维持默认站姿，最多观察 10 秒，平均 {main["no_policy"]["mean_survival_time"]:.2f} 秒就失稳了。</p></details>
+  <details><summary>两套程序有哪些差别</summary>
+  <p>PhysX 共测 1,500 次，单独统计。两套程序共用传感器历史整理和神经网络推理代码，关节按名称对应。PhysX 里的接触较硬，球的滚动和自旋阻力按静止时的总重量估算。真实的球受力后会变形，两个模型都没模拟这一点。</p>
+  <p>两边每 20 毫秒按相同的高度和倾角门槛判定。PhysX 读取当前姿态，MuJoCo 读取前一个物理步的姿态。标准单推时，PhysX 从第 5.000 秒开始施力，MuJoCo 从第 5.002 秒开始。</p></details>
 </section>"""
