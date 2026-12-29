@@ -218,7 +218,8 @@ tr:hover { background-color: var(--bg); }
   <p>训练时，机器人在仿真里反复练习，学会根据身体姿态调整动作。测试时，我们把训练好的神经网络存成文件，交给另一套仿真程序运行，不再训练。这个过程叫 <strong>sim2sim</strong>。</p>
   <p>训练用 GPU 上的 MuJoCo-Warp。验证时，另写的程序在 CPU 上运行原生 MuJoCo，重新读取传感器、计算每个关节的力矩。物理计算的间隔从 5 毫秒缩短到 2 毫秒，还换过一份 G1 模型。</p>
   <p>在训练环境里能站稳，换个控制程序却可能刚迈步就摔倒。先在仿真里试，能提前发现传感器读数滞后、关节控制不一致这类问题，避免拿真机冒险。</p>
-  <p>训练和第一轮验证都用 MuJoCo。脚踩在球上，球会往哪儿滚，取决于程序怎么算接触力。我们又在 NVIDIA Isaac Lab 里换用 PhysX，重测了同一份站立策略。两套程序都从仿真里读取姿态，都把瑜伽球当作不会变形的硬球。</p>
+  <p>训练和第一轮验证都用 MuJoCo。脚踩在球上，球会往哪儿滚，取决于程序怎么算接触力。我们又在 NVIDIA Isaac Lab 里换用 PhysX，重测了同一份站立策略。</p>
+  <p><strong>sim2sim 不能替代真机测试。</strong>两套程序都从仿真里读取姿态，都把瑜伽球当作不会变形的硬球。</p>
   <details><summary>训练和标准验证的参数差异</summary><div class="table-wrap"><table><thead><tr><th></th><th>训练</th><th>验证</th></tr></thead><tbody><tr><td>物理引擎</td><td>MuJoCo-Warp，GPU，单精度，4096 个环境并行</td><td>原生 MuJoCo 3.16.0，CPU，双精度，一次一个机器人</td></tr><tr><td>控制程序</td><td>mjlab 自带的观测、动作和电机模块</td><td>本项目的 Python 程序，只依赖 MuJoCo、ONNX Runtime 和 NumPy</td></tr><tr><td>物理步长</td><td>5 ms</td><td>2 ms</td></tr><tr><td>电机控制</td><td>仿真器内置的位置伺服</td><td>每个物理步计算力矩（刚度 × 角度误差 − 阻尼 × 角速度），超过上限就截断</td></tr><tr><td>求解迭代上限</td><td>10 次</td><td>100 次</td></tr><tr><td>物理参数</td><td>球的质量、摩擦、电机增益、延迟等随机变化</td><td>固定，再逐项改变，部分超出训练范围</td></tr><tr><td>机器人模型</td><td>mjlab 自带的 G1</td><td>同一份 G1，另测 DeepMind Menagerie 发布的 G1</td></tr></tbody></table></div>
   <p>站立表里的对照组和标准组都在原生 MuJoCo 上运行。对照组沿用训练时的步长、关节控制和求解参数。两组同时改变了多项设置，无法单独看出某一项的影响。</p></details>
   <details><summary>两套程序的逐步核对</summary>

@@ -49,7 +49,7 @@ uv run --locked python -m scripts.physx.native_push --out runs/native_push.json
 uv run --locked python scripts/physx/export_model.py --repo . --out runs/export
 ```
 
-重新导出时不同平台的浮点舍入可能改变文件摘要。下面的命令使用存档模型，运行前请设置 `ISAAC_PYTHON`。每批会启动独立的仿真进程，输出目录应为空。
+重新导出时不同平台的浮点舍入可能改变文件摘要。下面的命令使用存档模型，按本次运行参数整理，未在新环境中逐条重跑。实际评测还用 `--kit_args=--/app/extensions/registryEnabled=false` 关闭了在线扩展库。运行前请设置 `ISAAC_PYTHON`。每批会启动独立的仿真进程，输出目录应为空。
 
 ```bash
 set -eu
