@@ -193,9 +193,9 @@ def test_published_report_preserves_policy_order_and_hardware_caveats():
   html = (ROOT / "report/report.html").read_text()
   comparison = html.split('id="comparison"', 1)[1].split("</section>", 1)[0]
   rows = [" ".join(re.sub(r"<[^>]+>", " ", r).split()) for r in re.findall("<tr>(.*?)</tr>", comparison)]
-  assert "测试项目 v3b · 交付 v4 · 对照" in rows
-  assert "四角着地 · 全程在 1 米内 89/100 96/100" in rows
-  assert "150 牛单推 · 站满 15 秒 36/100 30/100" in rows
+  assert "测试项目 v3b（交付版） v4（对照版）" in rows
+  assert "四角着地，全程在 1 米内 89/100 96/100" in rows
+  assert "150 牛单推，站满 15 秒 36/100 30/100" in rows
   assert "v4 有 13/100 次站满一分钟，v3b 是 0/100" in comparison
   assert "从 100 次降到 94 次" in html
   assert "116.6 N·m" in html and "13 次至少一侧膝关节" in html

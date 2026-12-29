@@ -23,7 +23,7 @@
   "versions": [
     {
       "name": "站立 v3b",
-      "change": "0–20 ms 随机动作延迟；关节摩擦随机；脚底碰撞体高度随机（原计划是两种脚底模型，实现有误）",
+      "change": "随机改变动作延迟（0–20 毫秒）、关节摩擦和脚底高度。原计划切换两种脚底，但角点未参与碰撞",
       "evaluation": "results/stand_v3b.json",
       "curve": "results/curve_stand_v3b.json"
     }
@@ -40,19 +40,19 @@
   "history": [
     {
       "name": "第一版",
-      "change": "基础任务：站稳得分，球的质量、摩擦和脚底摩擦随机变化",
+      "change": "站稳得分，球的质量、摩擦和脚底摩擦随机变化",
       "evaluation": "results/archive_524da5e/stand_v1.json",
       "curve": "results/curve_stand_v1.json"
     },
     {
       "name": "第二版",
-      "change": "加强「保持原地」奖励；训练中的随机推搡加大；电机增益 ±10% 随机",
+      "change": "增加原地站立的奖励，加大训练时的推力，电机增益在原值上下 10% 内随机变化",
       "evaluation": "results/archive_524da5e/stand_v2.json",
       "curve": "results/curve_stand_v2.json"
     },
     {
       "name": "第三版 v3b",
-      "change": "0–20 ms 随机动作延迟；关节摩擦随机；脚底碰撞体高度随机（原计划是两种脚底模型，实现有误）",
+      "change": "随机改变动作延迟（0–20 毫秒）、关节摩擦和脚底高度。原计划切换两种脚底，但角点未参与碰撞",
       "evaluation": "results/archive_524da5e/stand_v3b.json",
       "curve": "results/curve_stand_v3b.json"
     }

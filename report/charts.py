@@ -104,7 +104,7 @@ def excursion_plot(data: dict) -> str:
       cy = y + (i % 5 - 2) * 5
       parts.append(
         f'<circle cx="{x:.2f}" cy="{cy}" r="3.8" fill="{color}" opacity=".74">'
-        f'<title>种子 {ep["seed"]} · {distance:.2f} 米</title></circle>'
+        f'<title>种子 {ep["seed"]}，{distance:.2f} 米</title></circle>'
       )
     avg = sum(e["max_ball_excursion"] for e in eps) / len(eps)
     parts.append(f'<text x="707" y="{y+5}" text-anchor="end" class="direct-label">{avg:.2f} 米</text>')
