@@ -66,11 +66,15 @@ uv run --locked python -m sim2sim.compare \
 
 用默认的胶囊脚底，两版各测 200 次，都站满了一分钟。v4 平均最远偏移 17.51 米，v3b 是 4.65 米。换成四角着地，v4 有 96/100 次全程留在 1 米内，v3b 有 89/100 次。每版只测了一个训练结果，训练本身的随机性也会影响差距。[两版的 500 对记录](results/v4/README.md)
 
+v4 在[延迟测试](results/linux/README.md#固定延迟与受推)里也有改善。在 Linux 上不加推力，让读数和关节目标各晚 20 毫秒，v4 站满一分钟的有 13/100 次，v3b 是 0/100。两版都经常失稳。默认选 v3b，主要考虑标准条件下球滚出的范围更小。
+
 [行走录像](media/walk_v2_demo.mp4)用的是另一份策略 `walk_v2`。录像里依次给了向前、向左、向后和向右的指令。实际走的方向还有偏差。
 
 ## 真机还没测
 
 传感器读数和关节目标各晚 20 毫秒时，即使没人推，20 次也都没站满一分钟，平均只站了 10.27 秒。单独延迟其中一项，两组各 20 次都站满了。[延迟实验](results/diagnostics/sensor_delay.json)
+
+把关节摩擦调大、力矩上限调低，同时加上 2° 姿态误差和 20 毫秒目标延迟，再用 100 N 推一次，Linux 上站住了 67/100 次，Mac 上是 65/100 次。[这些参数](results/README.md#硬件敏感性补测)还没用真机校准。
 
 100 N 单推组的[右膝峰值](results/torque_stand_v3b.json)是 116.6 N·m。模型上限是 139 N·m，[G1 EDU 公布的最大值](https://www.unitree.com/g1/)是 120 N·m。还要核对具体机型的关节配置，测量不同转速和温度下的出力。
 
@@ -80,6 +84,6 @@ uv run --locked python -m sim2sim.compare \
 
 球上平衡的设定参考了 [DrEureka](https://arxiv.org/abs/2406.01967) 的四足机器人实验。这里用人形 G1，没用论文代码。训练从 [mjlab 的 G1 平地行走任务](https://github.com/mujocolab/mjlab) 改起，PPO 用 rsl_rl 的实现。[训练任务](src/g1_yoga_ball/)里改了场景、奖励和失败条件。[部署和评测程序](sim2sim/)单独实现了观测、力矩控制和测试流程。
 
-我按题目要求定了测试条件和判定标准。Claude Code 协助写训练任务、初版验证程序、延迟和硬件误差测试，在 Linux 上复测。OpenAI Codex 协助整合代码、核对控制逻辑，在 Mac 上复测、录制视频并整理报告。详细分工见报告末节。
+我确定了任务目标和验收要求。具体推力档位和失稳阈值由 AI 协助拟定。Claude Code 协助写训练任务、初版验证程序、延迟测试和硬件误差测试，修正脚底碰撞，在 Linux 上复测并起草报告。OpenAI Codex 协助整合代码、核对控制逻辑，在 Mac 上复测、录制视频并整理报告。详细分工见报告末节。
 
 mjlab 采用 [Apache 2.0 许可](licenses/mjlab-Apache-2.0.txt)。两份 G1 模型共用 35 个 [Unitree 网格文件](scripts/menagerie_g1.sha256)，见 [Unitree 许可](licenses/Unitree-G1.txt)。
