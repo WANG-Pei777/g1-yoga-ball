@@ -98,7 +98,9 @@ Run `uv run --locked python scripts/extract_posters.py --out runs/posters` to ex
 uv run --locked python -m report.build_report --out runs/report.html
 ```
 
-Without `--out`, the build replaces `report/report.html`. Both macOS and Linux can rebuild it from the archive. Keep the supplied configuration because the text uses the Mac results. Compare new files with `sim2sim.compare`. Substituting other JSON files can fail the consistency checks. Standing, supplementary tests and walking must use the same simulation core. Walking A is `walk_v2.onnx` and B is `walk_v3b.onnx`. The builder checks policy names and model hashes and rejects duplicate walking data. Historical groups serve only as references.
+Without `--out`, the builder writes `report/report.html`. Git ignores this local copy. The test suite rebuilds the report and checks its SHA-256 digest against the version linked in the README.
+
+Keep the supplied configuration because the text uses the Mac results. Compare new files with `sim2sim.compare`. Substituting other JSON files can fail the consistency checks. Standing, supplementary tests and walking must use the same simulation core. Walking A is `walk_v2.onnx` and B is `walk_v3b.onnx`. The builder checks policy names and model hashes and rejects duplicate walking data. Historical groups serve only as references.
 
 ## Additional experiments
 
@@ -257,7 +259,7 @@ sim2sim/            Native MuJoCo deployment and evaluation without mjlab
   provenance.py     Policy hash, software versions, platform and evaluator identity
   evaluate.py compare.py endurance.py actuator_diagnostics.py position_hold.py record.py play.py
 scripts/            Scene export, step comparisons, training curves and Slurm templates
-report/             Offline report built from results/
+report/             Offline report builder and HTML template
 tests/              Unit tests
 assets/scene_train/ MJCF scene exported from training and loaded by the evaluator
 ```

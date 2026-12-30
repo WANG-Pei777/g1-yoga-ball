@@ -6,7 +6,9 @@ I gave the robot a constant speed command of zero. As the ball rolled, G1 kept s
 
 [Watch the full minute in MuJoCo](media/stand_v3b_blender.mp4). The first push comes at 12 seconds. Four more follow at 22, 32, 42 and 52 seconds, each in a different direction. Each push applies 100 N for 0.2 s. The last one tips the pelvis about 29° before G1 steps back under its weight. The camera follows the ball. The [raw MuJoCo recording](media/stand_v3b_demo.mp4) shows its coordinates and the force arrows.
 
-[Compare MuJoCo and Isaac Lab side by side](media/stand_v3b_comparison.mp4). At 5 seconds, both robots get the same 100 N push. Watch their feet as the ball rolls away. Both finish the 15-second trial. The [Isaac Lab replay](media/stand_v3b_physx.mp4) shows the right-hand run on its own. These Blender videos use recorded simulation poses. See [how the recordings were made](media/README.md). Download the [offline report](report/report.html) and open it in a browser for the test results, trajectories and simulation replays.
+[Compare MuJoCo and Isaac Lab side by side](media/stand_v3b_comparison.mp4). At 5 seconds, both robots get the same 100 N push. Watch their feet as the ball rolls away. Both finish the 15-second trial. The [Isaac Lab replay](media/stand_v3b_physx.mp4) shows the right-hand run on its own. These Blender videos use recorded simulation poses. See [how the recordings were made](media/README.md).
+
+The [offline report](https://github.com/WANG-Pei777/g1-yoga-ball/blob/882884a319b4c8ff4207ae39c772728c72b94ae2/report/report.html) includes the results, ball trajectories and four replays. Click **Download raw file** on GitHub, then open the HTML file in a browser. You can also [build it locally](REPRODUCE.md#report-inputs).
 
 ## How well does the same policy work in two engines?
 

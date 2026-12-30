@@ -140,10 +140,15 @@ def test_torque_summary_matches_episodes_and_the_main_push_test():
       assert (e["survived"], e["survival_time"]) == (ref["survived"], ref["survival_time"])
 
 
-def test_report_regenerates_and_contains_all_videos():
-  html = build(load_inputs(ROOT / "report/report_config.json"))
+@pytest.fixture(scope="module")
+def html():
+  return build(load_inputs(ROOT / "report/report_config.json"))
 
-  assert html == (ROOT / "report/report.html").read_text()
+
+def test_report_regenerates_and_contains_all_videos(html):
+  # SHA-256 of the offline report linked in README.md.
+  expected_digest = "4e523fd7fb5efb6ca6a93f873e477b90fdbb379a9f936e6c2cd0221c4f5bb7c3"
+  assert hashlib.sha256(html.encode("utf-8")).hexdigest() == expected_digest
   videos = re.findall(r'src="data:video/mp4;base64,([^"]+)"', html)
   names = ["stand_replay", "fall_replay", "engines_replay", "walk_replay"]
   for name, data in zip(names, videos, strict=True):
@@ -151,8 +156,7 @@ def test_report_regenerates_and_contains_all_videos():
     assert base64.b64decode(data, validate=True) == expected
 
 
-def test_report_links_and_comparison_are_visible():
-  html = (ROOT / "report/report.html").read_text()
+def test_report_links_and_comparison_are_visible(html):
   targets = re.findall(r' id="([^"]+)"', html)
   assert len(set(targets)) == len(targets)
   assert set(re.findall(r'href="#([^"]+)"', html)) <= set(targets)
@@ -173,17 +177,14 @@ def test_native_video_metadata(name):
     assert metadata["duration"] == pytest.approx(60, abs=0.04)
 
 
-def test_report_is_self_contained():
-  html = (ROOT / "report/report.html").read_text()
-
+def test_report_is_self_contained(html):
   sources = re.findall(r'(?:src|srcset|poster)="([^"]{0,40})', html)
   assert all(source.startswith("data:") for source in sources)
   assert "<script" not in html and "<link" not in html and "@import" not in html
   assert "/Users/" not in html
 
 
-def test_report_shows_limits_without_opening_details():
-  html = (ROOT / "report/report.html").read_text()
+def test_report_shows_limits_without_opening_details(html):
   visible = re.sub(r"<details\b.*?</details>", "", html, flags=re.DOTALL)
   assert 'href="#delay"' in visible and 'id="delay"' in visible
   for fact in ("0/20", "10.27 s", "4.11 m", "17.59 m", "not on a real robot", "300 trials across 6 model parameter diagnostics"):
@@ -192,8 +193,7 @@ def test_report_shows_limits_without_opening_details():
   assert "17 were pushed for 178 ms" in visible and "15 were pushed for 198 ms" in visible
 
 
-def test_published_report_preserves_policy_order_and_hardware_caveats():
-  html = (ROOT / "report/report.html").read_text()
+def test_published_report_preserves_policy_order_and_hardware_caveats(html):
   comparison = html.split('id="comparison"', 1)[1].split("</section>", 1)[0]
   rows = [" ".join(re.sub(r"<[^>]+>", " ", r).split()) for r in re.findall("<tr>(.*?)</tr>", comparison)]
   assert "Test v3b (delivered) v4 (comparison)" in rows

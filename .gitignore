@@ -9,4 +9,5 @@ wandb/
 .DS_Store
 third_party/
 report/_preview.html
+report/report.html
 runs/
